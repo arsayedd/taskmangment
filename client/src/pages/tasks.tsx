@@ -183,19 +183,20 @@ export default function Tasks() {
         body: JSON.stringify(data),
       });
     },
-    onSuccess: (_, { status, title }) => {
+    onSuccess: (result, variables) => {
       // Invalidate all relevant queries to ensure sync across dashboard and tasks
       queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
       queryClient.invalidateQueries({ queryKey: ["/api/tasks/insights"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks/recommendations"] });
       
       setEditingTask(null);
       resetForm();
       
-      if (status === 'completed') {
+      if (variables.status === 'completed') {
         toast({
           title: "Task Completed! ✅",
-          description: `"${title}" has been marked as done and synced across your dashboard!`,
+          description: `Task has been marked as done and synced across your dashboard!`,
         });
       } else {
         toast({
@@ -203,6 +204,14 @@ export default function Tasks() {
           description: "Task updated successfully and synced",
         });
       }
+    },
+    onError: (error) => {
+      console.error('Task update error:', error);
+      toast({
+        title: "Error",
+        description: "Failed to update task. Please try again.",
+        variant: "destructive",
+      });
     },
   });
 
