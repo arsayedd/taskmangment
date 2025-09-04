@@ -83,7 +83,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Lie on bench with eyes under bar\n2. Grip bar slightly wider than shoulders\n3. Unrack and lower to chest with control\n4. Press bar up powerfully\n5. Rerack safely',
         videoUrl: 'https://www.youtube.com/watch?v=gRVjAtPip0Y',
-        imageUrl: 'https://i.imgur.com/bench-press.gif',
+        imageUrl: 'https://media.giphy.com/media/26uf2JHNV0Tq3ugkE/giphy.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['compound', 'strength', 'mass-builder']
@@ -97,7 +97,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Start in plank position\n2. Lower body until chest nearly touches ground\n3. Push back up to starting position\n4. Keep core tight throughout',
         videoUrl: 'https://www.youtube.com/watch?v=IODxDxX7oi4',
-        imageUrl: 'https://i.imgur.com/pushups.gif',
+        imageUrl: 'https://media.giphy.com/media/3o7TKQJSt8hYnA1AOs/giphy.gif',
         caloriesPerMinute: 6,
         isCardio: false,
         tags: ['bodyweight', 'compound', 'beginner-friendly']
@@ -111,7 +111,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Set bench to 30-45 degree incline\n2. Hold dumbbells at chest level\n3. Press up and slightly inward\n4. Lower with control',
         videoUrl: 'https://www.youtube.com/watch?v=8iPEnn-ltC8',
-        imageUrl: 'https://i.imgur.com/incline-db-press.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/incline-db-press.gif',
         caloriesPerMinute: 7,
         isCardio: false,
         tags: ['isolation', 'upper-chest', 'dumbbells']
@@ -125,7 +125,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Grip dip bars with arms straight\n2. Lower body by bending elbows\n3. Go down until shoulders below elbows\n4. Push back up to start',
         videoUrl: 'https://www.youtube.com/watch?v=2z8JmcrW-As',
-        imageUrl: 'https://i.imgur.com/dips.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/dips.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['bodyweight', 'compound', 'lower-chest']
@@ -141,7 +141,7 @@ async function seedExerciseDatabase() {
         difficulty: 'advanced',
         instructions: '1. Stand with bar over mid-foot\n2. Grip bar just outside legs\n3. Keep chest up, shoulders back\n4. Drive through heels to stand\n5. Lower bar with control',
         videoUrl: 'https://www.youtube.com/watch?v=ytGaGIn3SjE',
-        imageUrl: 'https://i.imgur.com/deadlift.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/deadlift.gif',
         caloriesPerMinute: 12,
         isCardio: false,
         tags: ['compound', 'full-body', 'strength', 'powerlifting']
@@ -155,7 +155,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Hang from bar with overhand grip\n2. Pull body up until chin over bar\n3. Lower with control\n4. Full range of motion',
         videoUrl: 'https://www.youtube.com/watch?v=eGo4IYlbE5g',
-        imageUrl: 'https://i.imgur.com/pullups.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/pullups.gif',
         caloriesPerMinute: 10,
         isCardio: false,
         tags: ['bodyweight', 'compound', 'lat-focused']
@@ -169,7 +169,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Hinge at hips, slight knee bend\n2. Grip bar with overhand grip\n3. Row bar to lower chest\n4. Squeeze shoulder blades together',
         videoUrl: 'https://www.youtube.com/watch?v=FWJR5Ve8bnQ',
-        imageUrl: 'https://i.imgur.com/barbell-row.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/barbell-row.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['compound', 'horizontal-pull', 'back-thickness']
@@ -185,7 +185,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Position bar on upper back\n2. Feet shoulder-width apart\n3. Lower by sitting back and down\n4. Go to parallel or below\n5. Drive through heels to stand',
         videoUrl: 'https://www.youtube.com/watch?v=zvGr7VmHw1A',
-        imageUrl: 'https://i.imgur.com/squat.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/squat.gif',
         caloriesPerMinute: 10,
         isCardio: false,
         tags: ['compound', 'leg-mass', 'powerlifting', 'full-body']
@@ -199,7 +199,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Place rear foot on bench behind you\n2. Lower front leg until thigh parallel\n3. Drive through front heel to return\n4. Complete all reps before switching',
         videoUrl: 'https://www.youtube.com/watch?v=2C-uNgKwPLE',
-        imageUrl: 'https://i.imgur.com/bulgarian-split.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/bulgarian-split.gif',
         caloriesPerMinute: 9,
         isCardio: false,
         tags: ['unilateral', 'functional', 'glute-focused']
@@ -213,7 +213,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Start standing with bar at hip level\n2. Hinge at hips, push butt back\n3. Lower bar along legs\n4. Feel stretch in hamstrings\n5. Return to standing',
         videoUrl: 'https://www.youtube.com/watch?v=jEy_czb3RKA',
-        imageUrl: 'https://i.imgur.com/romanian-dl.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/romanian-dl.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['posterior-chain', 'hip-hinge', 'hamstring-focused']
@@ -229,7 +229,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Start with bar at shoulder level\n2. Press straight up overhead\n3. Keep core tight throughout\n4. Lower with control to shoulders',
         videoUrl: 'https://www.youtube.com/watch?v=wol7Hko8RhY',
-        imageUrl: 'https://i.imgur.com/overhead-press.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/overhead-press.gif',
         caloriesPerMinute: 7,
         isCardio: false,
         tags: ['compound', 'shoulder-mass', 'functional']
@@ -243,7 +243,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Hold dumbbells at sides\n2. Raise arms out to sides\n3. Stop at shoulder height\n4. Lower with control',
         videoUrl: 'https://www.youtube.com/watch?v=3VcKaXpzqRo',
-        imageUrl: 'https://i.imgur.com/lateral-raise.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/lateral-raise.gif',
         caloriesPerMinute: 4,
         isCardio: false,
         tags: ['isolation', 'side-delts', 'shoulder-width']
@@ -259,7 +259,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Hold weights with underhand grip\n2. Curl weights toward shoulders\n3. Squeeze biceps at top\n4. Lower with control',
         videoUrl: 'https://www.youtube.com/watch?v=ykJmrZ5v0Oo',
-        imageUrl: 'https://i.imgur.com/bicep-curls.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/bicep-curls.gif',
         caloriesPerMinute: 3,
         isCardio: false,
         tags: ['isolation', 'biceps', 'arm-mass']
@@ -273,7 +273,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Sit on edge of bench, hands beside hips\n2. Slide forward off bench\n3. Lower body by bending elbows\n4. Push back up to start',
         videoUrl: 'https://www.youtube.com/watch?v=0326dy_-CzM',
-        imageUrl: 'https://i.imgur.com/tricep-dips.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/tricep-dips.gif',
         caloriesPerMinute: 6,
         isCardio: false,
         tags: ['bodyweight', 'triceps', 'beginner-friendly']
@@ -289,7 +289,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Start with light jog\n2. Maintain steady pace\n3. Land on midfoot\n4. Keep shoulders relaxed\n5. Breathe rhythmically',
         videoUrl: 'https://www.youtube.com/watch?v=kVnyY17VS9Y',
-        imageUrl: 'https://i.imgur.com/running.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/running.gif',
         caloriesPerMinute: 12,
         isCardio: true,
         tags: ['cardio', 'endurance', 'fat-burning']
@@ -303,7 +303,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Start standing\n2. Drop to squat, hands on floor\n3. Jump feet back to plank\n4. Do push-up (optional)\n5. Jump feet forward\n6. Jump up with arms overhead',
         videoUrl: 'https://www.youtube.com/watch?v=auBLPXO8Fww',
-        imageUrl: 'https://i.imgur.com/burpees.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/burpees.gif',
         caloriesPerMinute: 15,
         isCardio: true,
         tags: ['hiit', 'full-body', 'metabolic']
@@ -317,7 +317,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Start in plank position\n2. Bring one knee to chest\n3. Quickly switch legs\n4. Keep hips level\n5. Maintain fast pace',
         videoUrl: 'https://www.youtube.com/watch?v=nmwgirgXLYM',
-        imageUrl: 'https://i.imgur.com/mountain-climbers.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/mountain-climbers.gif',
         caloriesPerMinute: 10,
         isCardio: true,
         tags: ['cardio', 'core', 'hiit']
@@ -333,7 +333,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Start in push-up position\n2. Lower to forearms\n3. Keep body in straight line\n4. Hold position\n5. Breathe normally',
         videoUrl: 'https://www.youtube.com/watch?v=yeKv5oX_6GY',
-        imageUrl: 'https://i.imgur.com/plank.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/plank.gif',
         caloriesPerMinute: 5,
         isCardio: false,
         tags: ['core', 'isometric', 'stability']
@@ -347,7 +347,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Sit with knees bent, feet off ground\n2. Lean back slightly\n3. Rotate torso side to side\n4. Touch ground beside hips\n5. Keep core engaged',
         videoUrl: 'https://www.youtube.com/watch?v=wkD8rjkodUI',
-        imageUrl: 'https://i.imgur.com/russian-twists.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/russian-twists.gif',
         caloriesPerMinute: 6,
         isCardio: false,
         tags: ['core', 'rotational', 'obliques']
@@ -363,7 +363,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Set bench to 15-30 degree decline\n2. Hold dumbbells at chest level\n3. Press up and slightly inward\n4. Lower with control',
         videoUrl: 'https://www.youtube.com/watch?v=Lygj8msKoJE',
-        imageUrl: 'https://i.imgur.com/decline-db-press.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/decline-db-press.gif',
         caloriesPerMinute: 7,
         isCardio: false,
         tags: ['isolation', 'lower-chest', 'dumbbells']
@@ -377,7 +377,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Lie on bench with dumbbells above chest\n2. Lower weights in wide arc\n3. Feel stretch in chest\n4. Bring weights back up',
         videoUrl: 'https://www.youtube.com/watch?v=eozdVDA78K0',
-        imageUrl: 'https://i.imgur.com/chest-flyes.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/chest-flyes.gif',
         caloriesPerMinute: 5,
         isCardio: false,
         tags: ['isolation', 'chest-stretch', 'dumbbells']
@@ -391,7 +391,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Set cables at shoulder height\n2. Step forward with slight lean\n3. Bring handles together in arc\n4. Squeeze chest at bottom',
         videoUrl: 'https://www.youtube.com/watch?v=taI4XduLpTk',
-        imageUrl: 'https://i.imgur.com/cable-crossover.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/cable-crossover.gif',
         caloriesPerMinute: 6,
         isCardio: false,
         tags: ['isolation', 'cable', 'chest-squeeze']
@@ -407,7 +407,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Form diamond with hands under chest\n2. Lower body to hands\n3. Push back up\n4. Keep elbows close to body',
         videoUrl: 'https://www.youtube.com/watch?v=J0DnG1_S92I',
-        imageUrl: 'https://i.imgur.com/diamond-pushups.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/diamond-pushups.gif',
         caloriesPerMinute: 7,
         isCardio: false,
         tags: ['bodyweight', 'triceps-focused', 'advanced-pushup']
@@ -421,7 +421,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Place hands wider than shoulders\n2. Lower chest to ground\n3. Push back up\n4. Focus on chest contraction',
         videoUrl: 'https://www.youtube.com/watch?v=5L4kdK-vhbA',
-        imageUrl: 'https://i.imgur.com/wide-pushups.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/wide-pushups.gif',
         caloriesPerMinute: 6,
         isCardio: false,
         tags: ['bodyweight', 'outer-chest', 'beginner-friendly']
@@ -435,7 +435,7 @@ async function seedExerciseDatabase() {
         difficulty: 'advanced',
         instructions: '1. Start in wide push-up position\n2. Lower to one side\n3. Other arm stays straight\n4. Push back up and alternate',
         videoUrl: 'https://www.youtube.com/watch?v=eLB8-7-QaAw',
-        imageUrl: 'https://i.imgur.com/archer-pushups.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/archer-pushups.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['bodyweight', 'unilateral', 'advanced']
@@ -452,7 +452,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Straddle T-bar with chest up\n2. Grip bar with both hands\n3. Row bar to chest\n4. Squeeze shoulder blades',
         videoUrl: 'https://www.youtube.com/watch?v=j3Igk5nyZE4',
-        imageUrl: 'https://i.imgur.com/t-bar-row.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/t-bar-row.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['compound', 'back-thickness', 'row-variation']
@@ -466,7 +466,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Start with bar on floor\n2. Explosively row to chest\n3. Lower back to floor\n4. Reset between reps',
         videoUrl: 'https://www.youtube.com/watch?v=ZlRrIsoDpKg',
-        imageUrl: 'https://i.imgur.com/pendlay-row.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/pendlay-row.gif',
         caloriesPerMinute: 9,
         isCardio: false,
         tags: ['explosive', 'power', 'back-strength']
@@ -482,7 +482,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Place knee and hand on bench\n2. Row dumbbell to hip\n3. Squeeze lat at top\n4. Lower with control',
         videoUrl: 'https://www.youtube.com/watch?v=roCP6wCXPqo',
-        imageUrl: 'https://i.imgur.com/single-arm-row.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/single-arm-row.gif',
         caloriesPerMinute: 6,
         isCardio: false,
         tags: ['unilateral', 'lat-focused', 'beginner-friendly']
@@ -496,7 +496,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Lie chest down on inclined bench\n2. Let arms hang straight\n3. Row dumbbells to ribs\n4. Squeeze shoulder blades',
         videoUrl: 'https://www.youtube.com/watch?v=ucXxvOPABJE',
-        imageUrl: 'https://i.imgur.com/chest-supported-row.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/chest-supported-row.gif',
         caloriesPerMinute: 6,
         isCardio: false,
         tags: ['supported', 'strict-form', 'isolation']
@@ -512,7 +512,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Hang with underhand grip\n2. Pull up until chin over bar\n3. Focus on bicep engagement\n4. Lower with control',
         videoUrl: 'https://www.youtube.com/watch?v=brhzHoegTf8',
-        imageUrl: 'https://i.imgur.com/chinups.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/chinups.gif',
         caloriesPerMinute: 10,
         isCardio: false,
         tags: ['bodyweight', 'bicep-emphasis', 'pulling']
@@ -526,7 +526,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Grip bar wider than shoulders\n2. Pull up focusing on lats\n3. Bring chest to bar\n4. Lower with control',
         videoUrl: 'https://www.youtube.com/watch?v=iywjAp6n1Qo',
-        imageUrl: 'https://i.imgur.com/wide-pullups.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/wide-pullups.gif',
         caloriesPerMinute: 10,
         isCardio: false,
         tags: ['bodyweight', 'lat-width', 'advanced']
@@ -540,7 +540,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Hang under bar with straight body\n2. Pull chest to bar\n3. Keep body straight\n4. Lower with control',
         videoUrl: 'https://www.youtube.com/watch?v=OYUxXMGVuuU',
-        imageUrl: 'https://i.imgur.com/inverted-rows.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/inverted-rows.gif',
         caloriesPerMinute: 6,
         isCardio: false,
         tags: ['bodyweight', 'beginner-friendly', 'horizontal-pull']
@@ -557,7 +557,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Rest bar on front delts\n2. Elbows high, chest up\n3. Squat down keeping torso upright\n4. Drive through heels',
         videoUrl: 'https://www.youtube.com/watch?v=uYumuL_G_V0',
-        imageUrl: 'https://i.imgur.com/front-squat.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/front-squat.gif',
         caloriesPerMinute: 10,
         isCardio: false,
         tags: ['quad-focused', 'core-intensive', 'olympic-position']
@@ -571,7 +571,7 @@ async function seedExerciseDatabase() {
         difficulty: 'advanced',
         instructions: '1. Hold weight overhead with wide grip\n2. Squat down keeping weight overhead\n3. Maintain upright torso\n4. Rise back up',
         videoUrl: 'https://www.youtube.com/watch?v=RD_vUnqwqqI',
-        imageUrl: 'https://i.imgur.com/overhead-squat.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/overhead-squat.gif',
         caloriesPerMinute: 12,
         isCardio: false,
         tags: ['full-body', 'stability', 'advanced']
@@ -585,7 +585,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Hold dumbbell at chest\n2. Feet shoulder-width apart\n3. Squat down keeping chest up\n4. Drive through heels',
         videoUrl: 'https://www.youtube.com/watch?v=MeIiIdhvXT4',
-        imageUrl: 'https://i.imgur.com/goblet-squat.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/goblet-squat.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['beginner-friendly', 'core-engagement', 'functional']
@@ -601,7 +601,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Step forward into lunge position\n2. Lower back knee toward ground\n3. Push back to starting position\n4. Alternate legs',
         videoUrl: 'https://www.youtube.com/watch?v=QE4W_-eiGNg',
-        imageUrl: 'https://i.imgur.com/lunges.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/lunges.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['unilateral', 'functional', 'glute-activation']
@@ -615,7 +615,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Step forward into lunge\n2. Bring back leg forward into next lunge\n3. Continue walking forward\n4. Maintain upright torso',
         videoUrl: 'https://www.youtube.com/watch?v=L8fvypPrzzs',
-        imageUrl: 'https://i.imgur.com/walking-lunges.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/walking-lunges.gif',
         caloriesPerMinute: 9,
         isCardio: false,
         tags: ['dynamic', 'functional', 'balance']
@@ -629,7 +629,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Step backward into lunge\n2. Lower back knee toward ground\n3. Push back to starting position\n4. Easier on knees than forward lunges',
         videoUrl: 'https://www.youtube.com/watch?v=lBoZY6deVUA',
-        imageUrl: 'https://i.imgur.com/reverse-lunges.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/reverse-lunges.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['knee-friendly', 'glute-focused', 'beginner-safe']
@@ -645,7 +645,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Hold weight with straight arms\n2. Keep legs relatively straight\n3. Hinge at hips, lower weight\n4. Feel stretch in hamstrings',
         videoUrl: 'https://www.youtube.com/watch?v=1uDiW5--rDU',
-        imageUrl: 'https://i.imgur.com/stiff-leg-dl.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/stiff-leg-dl.gif',
         caloriesPerMinute: 7,
         isCardio: false,
         tags: ['hamstring-isolation', 'hip-hinge', 'flexibility']
@@ -659,7 +659,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Bar on shoulders like squat\n2. Hinge at hips, push butt back\n3. Lower torso forward\n4. Return to upright position',
         videoUrl: 'https://www.youtube.com/watch?v=YuUGrkHkF7E',
-        imageUrl: 'https://i.imgur.com/good-mornings.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/good-mornings.gif',
         caloriesPerMinute: 6,
         isCardio: false,
         tags: ['posterior-chain', 'hip-mobility', 'strength']
@@ -675,7 +675,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Squat down explosively\n2. Jump as high as possible\n3. Land softly in squat position\n4. Immediately repeat',
         videoUrl: 'https://www.youtube.com/watch?v=CVaEhXotL7M',
-        imageUrl: 'https://i.imgur.com/jump-squats.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/jump-squats.gif',
         caloriesPerMinute: 12,
         isCardio: true,
         tags: ['plyometric', 'explosive', 'cardio']
@@ -689,7 +689,7 @@ async function seedExerciseDatabase() {
         difficulty: 'advanced',
         instructions: '1. Balance on one leg\n2. Extend other leg forward\n3. Squat down on standing leg\n4. Rise back up without touching',
         videoUrl: 'https://www.youtube.com/watch?v=qDcniqddTeE',
-        imageUrl: 'https://i.imgur.com/pistol-squats.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/pistol-squats.gif',
         caloriesPerMinute: 10,
         isCardio: false,
         tags: ['unilateral', 'balance', 'advanced', 'bodyweight-mastery']
@@ -706,7 +706,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Hold dumbbells at shoulder level\n2. Press straight up overhead\n3. Lower with control\n4. Keep core engaged',
         videoUrl: 'https://www.youtube.com/watch?v=qEwKCR5JCog',
-        imageUrl: 'https://i.imgur.com/db-shoulder-press.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/db-shoulder-press.gif',
         caloriesPerMinute: 6,
         isCardio: false,
         tags: ['unilateral', 'stabilization', 'shoulder-mass']
@@ -720,7 +720,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Start with palms facing body\n2. Press up while rotating palms away\n3. Finish with palms facing forward\n4. Reverse on the way down',
         videoUrl: 'https://www.youtube.com/watch?v=6Z15_WdXmVw',
-        imageUrl: 'https://i.imgur.com/arnold-press.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/arnold-press.gif',
         caloriesPerMinute: 7,
         isCardio: false,
         tags: ['rotation', 'full-range', 'arnold-variation']
@@ -734,7 +734,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Start in downward dog position\n2. Lower head toward ground\n3. Push back up\n4. Focus on shoulders',
         videoUrl: 'https://www.youtube.com/watch?v=spoSDy1zO4E',
-        imageUrl: 'https://i.imgur.com/pike-pushups.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/pike-pushups.gif',
         caloriesPerMinute: 7,
         isCardio: false,
         tags: ['bodyweight', 'vertical-push', 'handstand-progression']
@@ -750,7 +750,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Hold weights in front of thighs\n2. Raise weights to shoulder height\n3. Keep slight bend in elbows\n4. Lower with control',
         videoUrl: 'https://www.youtube.com/watch?v=9gfirDFTTe8',
-        imageUrl: 'https://i.imgur.com/front-raise.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/front-raise.gif',
         caloriesPerMinute: 4,
         isCardio: false,
         tags: ['isolation', 'front-delts', 'shoulder-definition']
@@ -764,7 +764,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Bend forward with dumbbells\n2. Raise weights out to sides\n3. Squeeze shoulder blades\n4. Lower with control',
         videoUrl: 'https://www.youtube.com/watch?v=EA7u4Q_8HQ0',
-        imageUrl: 'https://i.imgur.com/rear-delt-flyes.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/rear-delt-flyes.gif',
         caloriesPerMinute: 4,
         isCardio: false,
         tags: ['isolation', 'rear-delts', 'posture']
@@ -778,7 +778,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Hold weight with narrow grip\n2. Pull up to chest level\n3. Lead with elbows\n4. Lower with control',
         videoUrl: 'https://www.youtube.com/watch?v=YbBK1-9xdjM',
-        imageUrl: 'https://i.imgur.com/upright-row.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/upright-row.gif',
         caloriesPerMinute: 6,
         isCardio: false,
         tags: ['vertical-pull', 'traps', 'shoulder-width']
@@ -795,7 +795,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Hold dumbbells with neutral grip\n2. Curl weights to shoulders\n3. Keep elbows at sides\n4. Lower with control',
         videoUrl: 'https://www.youtube.com/watch?v=zC3nLlEvin4',
-        imageUrl: 'https://i.imgur.com/hammer-curls.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/hammer-curls.gif',
         caloriesPerMinute: 3,
         isCardio: false,
         tags: ['neutral-grip', 'forearm-emphasis', 'bicep-variation']
@@ -809,7 +809,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Position arms on preacher pad\n2. Curl weight up\n3. Squeeze biceps at top\n4. Lower slowly',
         videoUrl: 'https://www.youtube.com/watch?v=fIWP-FRFNU0',
-        imageUrl: 'https://i.imgur.com/preacher-curls.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/preacher-curls.gif',
         caloriesPerMinute: 4,
         isCardio: false,
         tags: ['isolation', 'strict-form', 'bicep-peak']
@@ -823,7 +823,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Sit with elbow against inner thigh\n2. Curl dumbbell up\n3. Focus on bicep contraction\n4. Lower slowly',
         videoUrl: 'https://www.youtube.com/watch?v=Jvj2wV0ixNM',
-        imageUrl: 'https://i.imgur.com/concentration-curls.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/concentration-curls.gif',
         caloriesPerMinute: 3,
         isCardio: false,
         tags: ['isolation', 'peak-contraction', 'seated']
@@ -839,7 +839,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Grip bar with hands close together\n2. Lower to chest\n3. Press up focusing on triceps\n4. Keep elbows close to body',
         videoUrl: 'https://www.youtube.com/watch?v=nEF0bv2FW94',
-        imageUrl: 'https://i.imgur.com/close-grip-bench.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/close-grip-bench.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['compound', 'tricep-mass', 'strength']
@@ -853,7 +853,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Hold weight overhead\n2. Lower behind head by bending elbows\n3. Extend back to start\n4. Keep upper arms stationary',
         videoUrl: 'https://www.youtube.com/watch?v=YbX7Wd8jQ-Q',
-        imageUrl: 'https://i.imgur.com/overhead-tricep.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/overhead-tricep.gif',
         caloriesPerMinute: 4,
         isCardio: false,
         tags: ['isolation', 'stretch', 'overhead']
@@ -867,7 +867,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Hinge forward with dumbbell\n2. Keep upper arm parallel to floor\n3. Extend forearm back\n4. Squeeze tricep at top',
         videoUrl: 'https://www.youtube.com/watch?v=6SS6K3lAwZ8',
-        imageUrl: 'https://i.imgur.com/tricep-kickbacks.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/tricep-kickbacks.gif',
         caloriesPerMinute: 3,
         isCardio: false,
         tags: ['isolation', 'tricep-definition', 'light-weight']
@@ -884,7 +884,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Lie on back, arms up, knees bent\n2. Lower opposite arm and leg\n3. Return to start position\n4. Alternate sides',
         videoUrl: 'https://www.youtube.com/watch?v=g_BYB0R-4Ws',
-        imageUrl: 'https://i.imgur.com/dead-bug.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/dead-bug.gif',
         caloriesPerMinute: 4,
         isCardio: false,
         tags: ['stability', 'coordination', 'low-back-safe']
@@ -898,7 +898,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Start on hands and knees\n2. Extend opposite arm and leg\n3. Hold position\n4. Return and switch sides',
         videoUrl: 'https://www.youtube.com/watch?v=wiFNA3sqjCA',
-        imageUrl: 'https://i.imgur.com/bird-dog.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/bird-dog.gif',
         caloriesPerMinute: 3,
         isCardio: false,
         tags: ['stability', 'balance', 'rehabilitation']
@@ -912,7 +912,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Lie on back, hands behind head\n2. Bring knee to opposite elbow\n3. Switch sides in cycling motion\n4. Keep core engaged',
         videoUrl: 'https://www.youtube.com/watch?v=9FGilxCbdz8',
-        imageUrl: 'https://i.imgur.com/bicycle-crunches.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/bicycle-crunches.gif',
         caloriesPerMinute: 6,
         isCardio: false,
         tags: ['dynamic', 'obliques', 'rotation']
@@ -926,7 +926,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Lie on back, legs straight\n2. Raise legs to 90 degrees\n3. Lower slowly without touching ground\n4. Keep lower back pressed down',
         videoUrl: 'https://www.youtube.com/watch?v=JB2oyawG9KI',
-        imageUrl: 'https://i.imgur.com/leg-raises.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/leg-raises.gif',
         caloriesPerMinute: 5,
         isCardio: false,
         tags: ['lower-abs', 'hip-flexors', 'hanging-variation']
@@ -940,7 +940,7 @@ async function seedExerciseDatabase() {
         difficulty: 'advanced',
         instructions: '1. Hang from pull-up bar\n2. Raise legs to 90 degrees\n3. Lower with control\n4. Avoid swinging',
         videoUrl: 'https://www.youtube.com/watch?v=hdng3Nm1x_E',
-        imageUrl: 'https://i.imgur.com/hanging-leg-raises.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/hanging-leg-raises.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['advanced', 'hanging', 'grip-strength']
@@ -956,7 +956,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Sit with back against pad\n2. Grasp handles or place arms on pads\n3. Bring arms together in arc motion\n4. Squeeze chest at peak contraction',
         videoUrl: 'https://www.youtube.com/watch?v=Z1BSMwrTKEE',
-        imageUrl: 'https://i.imgur.com/pec-deck.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/pec-deck.gif',
         caloriesPerMinute: 5,
         isCardio: false,
         tags: ['machine', 'isolation', 'chest-squeeze']
@@ -970,7 +970,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Hold plates together at chest\n2. Press plates together while extending arms\n3. Maintain constant pressure\n4. Return to chest',
         videoUrl: 'https://www.youtube.com/watch?v=uCPDODWgwSI',
-        imageUrl: 'https://i.imgur.com/svend-press.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/svend-press.gif',
         caloriesPerMinute: 6,
         isCardio: false,
         tags: ['isometric', 'inner-chest', 'plates']
@@ -984,7 +984,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Position barbell in landmine\n2. Hold end with one hand at chest\n3. Press up and forward\n4. Control the return',
         videoUrl: 'https://www.youtube.com/watch?v=kzR9rznOOdE',
-        imageUrl: 'https://i.imgur.com/landmine-press.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/landmine-press.gif',
         caloriesPerMinute: 7,
         isCardio: false,
         tags: ['unilateral', 'functional', 'landmine']
@@ -998,7 +998,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Place hands on elevated surfaces\n2. Lower chest below hand level\n3. Push back up to start\n4. Increased range of motion',
         videoUrl: 'https://www.youtube.com/watch?v=2MN1vXO7hPY',
-        imageUrl: 'https://i.imgur.com/deficit-pushups.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/deficit-pushups.gif',
         caloriesPerMinute: 7,
         isCardio: false,
         tags: ['bodyweight', 'range-of-motion', 'advanced-pushup']
@@ -1014,7 +1014,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Sit with thighs under pads\n2. Grip bar wider than shoulders\n3. Pull bar to upper chest\n4. Squeeze lats at bottom',
         videoUrl: 'https://www.youtube.com/watch?v=CAwf7n6Luuc',
-        imageUrl: 'https://i.imgur.com/lat-pulldown.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/lat-pulldown.gif',
         caloriesPerMinute: 6,
         isCardio: false,
         tags: ['cable', 'lat-width', 'machine']
@@ -1028,7 +1028,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Sit with feet on platform\n2. Grip handle with arms extended\n3. Pull handle to lower ribs\n4. Squeeze shoulder blades',
         videoUrl: 'https://www.youtube.com/watch?v=xQNrFHEMhI4',
-        imageUrl: 'https://i.imgur.com/cable-row.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/cable-row.gif',
         caloriesPerMinute: 6,
         isCardio: false,
         tags: ['cable', 'rowing', 'back-thickness']
@@ -1042,7 +1042,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Bend forward holding dumbbells\n2. Raise weights out to sides\n3. Lead with pinkies\n4. Squeeze shoulder blades',
         videoUrl: 'https://www.youtube.com/watch?v=EA7u4Q_8HQ0',
-        imageUrl: 'https://i.imgur.com/reverse-fly.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/reverse-fly.gif',
         caloriesPerMinute: 4,
         isCardio: false,
         tags: ['isolation', 'rear-delts', 'posture']
@@ -1056,7 +1056,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Set cable at face height\n2. Pull rope to face level\n3. Separate rope at face\n4. Focus on rear delts',
         videoUrl: 'https://www.youtube.com/watch?v=rep-qVOkqgk',
-        imageUrl: 'https://i.imgur.com/face-pulls.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/face-pulls.gif',
         caloriesPerMinute: 4,
         isCardio: false,
         tags: ['cable', 'rear-delts', 'posture-fix']
@@ -1070,7 +1070,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Set bar at knee height in rack\n2. Deadlift from elevated position\n3. Focus on lockout portion\n4. Heavier weight than full deadlift',
         videoUrl: 'https://www.youtube.com/watch?v=ZWUcHKAj_tc',
-        imageUrl: 'https://i.imgur.com/rack-pulls.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/rack-pulls.gif',
         caloriesPerMinute: 10,
         isCardio: false,
         tags: ['partial-range', 'strength', 'traps']
@@ -1086,7 +1086,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Sit in leg press machine\n2. Place feet shoulder-width on platform\n3. Lower weight with control\n4. Press through heels',
         videoUrl: 'https://www.youtube.com/watch?v=IZxyjW7MPJQ',
-        imageUrl: 'https://i.imgur.com/leg-press.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/leg-press.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['machine', 'quad-mass', 'safe']
@@ -1100,7 +1100,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Lie face down on machine\n2. Position ankles under pads\n3. Curl heels to glutes\n4. Lower with control',
         videoUrl: 'https://www.youtube.com/watch?v=ELOCsoDSmrg',
-        imageUrl: 'https://i.imgur.com/leg-curls.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/leg-curls.gif',
         caloriesPerMinute: 5,
         isCardio: false,
         tags: ['isolation', 'hamstrings', 'machine']
@@ -1114,7 +1114,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Sit in machine with back against pad\n2. Position ankles behind pads\n3. Extend legs fully\n4. Lower with control',
         videoUrl: 'https://www.youtube.com/watch?v=YyvSfVjQeL0',
-        imageUrl: 'https://i.imgur.com/leg-extensions.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/leg-extensions.gif',
         caloriesPerMinute: 5,
         isCardio: false,
         tags: ['isolation', 'quadriceps', 'machine']
@@ -1128,7 +1128,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Stand on balls of feet\n2. Rise up on toes as high as possible\n3. Hold peak contraction\n4. Lower slowly',
         videoUrl: 'https://www.youtube.com/watch?v=gwLzBJYoWlI',
-        imageUrl: 'https://i.imgur.com/calf-raises.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/calf-raises.gif',
         caloriesPerMinute: 4,
         isCardio: false,
         tags: ['isolation', 'calves', 'bodyweight']
@@ -1142,7 +1142,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Sit with back against bench\n2. Bar across hips\n3. Drive hips up through heels\n4. Squeeze glutes at top',
         videoUrl: 'https://www.youtube.com/watch?v=SEdqd1n0cvg',
-        imageUrl: 'https://i.imgur.com/hip-thrusts.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/hip-thrusts.gif',
         caloriesPerMinute: 7,
         isCardio: false,
         tags: ['glute-focused', 'hip-extension', 'strength']
@@ -1156,7 +1156,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Step onto box with one foot\n2. Drive through heel to step up\n3. Control the descent\n4. Alternate legs or complete sets',
         videoUrl: 'https://www.youtube.com/watch?v=dWJFjC_3pZw',
-        imageUrl: 'https://i.imgur.com/step-ups.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/step-ups.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['unilateral', 'functional', 'glutes']
@@ -1170,7 +1170,7 @@ async function seedExerciseDatabase() {
         difficulty: 'advanced',
         instructions: '1. Hold support for balance\n2. Lean back keeping knees forward\n3. Lower by bending knees\n4. Rise back up',
         videoUrl: 'https://www.youtube.com/watch?v=yl7JUa5jRDg',
-        imageUrl: 'https://i.imgur.com/sissy-squats.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/sissy-squats.gif',
         caloriesPerMinute: 6,
         isCardio: false,
         tags: ['advanced', 'quad-isolation', 'bodyweight']
@@ -1186,7 +1186,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Stand beside cable machine\n2. Grab handle with far hand\n3. Raise arm out to side\n4. Control the return',
         videoUrl: 'https://www.youtube.com/watch?v=PPVewhs-SwY',
-        imageUrl: 'https://i.imgur.com/cable-lateral.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/cable-lateral.gif',
         caloriesPerMinute: 4,
         isCardio: false,
         tags: ['cable', 'side-delts', 'constant-tension']
@@ -1200,7 +1200,7 @@ async function seedExerciseDatabase() {
         difficulty: 'advanced',
         instructions: '1. Kick up into handstand against wall\n2. Lower head toward ground\n3. Push back to handstand\n4. Advanced progression',
         videoUrl: 'https://www.youtube.com/watch?v=tQhrk6WMcKw',
-        imageUrl: 'https://i.imgur.com/handstand-pushups.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/handstand-pushups.gif',
         caloriesPerMinute: 10,
         isCardio: false,
         tags: ['advanced', 'bodyweight', 'handstand']
@@ -1214,7 +1214,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Hold weights at sides\n2. Shrug shoulders straight up\n3. Hold peak contraction\n4. Lower slowly',
         videoUrl: 'https://www.youtube.com/watch?v=cJRVVxmytaM',
-        imageUrl: 'https://i.imgur.com/shrugs.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/shrugs.gif',
         caloriesPerMinute: 4,
         isCardio: false,
         tags: ['isolation', 'traps', 'simple']
@@ -1230,7 +1230,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Stand facing cable machine\n2. Curl handle to shoulders\n3. Squeeze biceps at top\n4. Lower with control',
         videoUrl: 'https://www.youtube.com/watch?v=NFzTWp2qpiw',
-        imageUrl: 'https://i.imgur.com/cable-curls.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/cable-curls.gif',
         caloriesPerMinute: 3,
         isCardio: false,
         tags: ['cable', 'biceps', 'constant-tension']
@@ -1244,7 +1244,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. 7 reps bottom half\n2. 7 reps top half\n3. 7 reps full range\n4. Intense bicep finisher',
         videoUrl: 'https://www.youtube.com/watch?v=8kGp5J5ruAI',
-        imageUrl: 'https://i.imgur.com/21s-curls.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/21s-curls.gif',
         caloriesPerMinute: 5,
         isCardio: false,
         tags: ['intensity-technique', 'biceps', 'partial-reps']
@@ -1258,7 +1258,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Lie on bench with weight overhead\n2. Lower weight to forehead\n3. Extend back to start\n4. Keep elbows stationary',
         videoUrl: 'https://www.youtube.com/watch?v=d_KZxkY_0cM',
-        imageUrl: 'https://i.imgur.com/skull-crushers.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/skull-crushers.gif',
         caloriesPerMinute: 4,
         isCardio: false,
         tags: ['isolation', 'triceps', 'lying']
@@ -1272,7 +1272,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Face cable machine\n2. Push rope/bar down\n3. Squeeze triceps at bottom\n4. Control the return',
         videoUrl: 'https://www.youtube.com/watch?v=2-LAMcpzODU',
-        imageUrl: 'https://i.imgur.com/cable-pushdowns.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/cable-pushdowns.gif',
         caloriesPerMinute: 4,
         isCardio: false,
         tags: ['cable', 'triceps', 'isolation']
@@ -1288,7 +1288,7 @@ async function seedExerciseDatabase() {
         difficulty: 'advanced',
         instructions: '1. Kneel holding ab wheel\n2. Roll forward extending body\n3. Pull back to start position\n4. Keep core tight throughout',
         videoUrl: 'https://www.youtube.com/watch?v=tZJNfHOJhKo',
-        imageUrl: 'https://i.imgur.com/ab-wheel.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/ab-wheel.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['advanced', 'core-strength', 'stability']
@@ -1302,7 +1302,7 @@ async function seedExerciseDatabase() {
         difficulty: 'advanced',
         instructions: '1. Lie on bench holding behind head\n2. Raise body to vertical\n3. Lower slowly keeping straight\n4. Only shoulders touch bench',
         videoUrl: 'https://www.youtube.com/watch?v=mjXHYJwKwSw',
-        imageUrl: 'https://i.imgur.com/dragon-flags.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/dragon-flags.gif',
         caloriesPerMinute: 10,
         isCardio: false,
         tags: ['advanced', 'bruce-lee', 'core-master']
@@ -1316,7 +1316,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Lie flat with arms overhead\n2. Simultaneously raise arms and legs\n3. Touch toes at top\n4. Lower with control',
         videoUrl: 'https://www.youtube.com/watch?v=7UVgs18Y1P4',
-        imageUrl: 'https://i.imgur.com/v-ups.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/v-ups.gif',
         caloriesPerMinute: 6,
         isCardio: false,
         tags: ['dynamic', 'full-abs', 'bodyweight']
@@ -1330,7 +1330,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Lie on back\n2. Press lower back to floor\n3. Raise shoulders and legs\n4. Hold hollow position',
         videoUrl: 'https://www.youtube.com/watch?v=LlDNef_Ztsc',
-        imageUrl: 'https://i.imgur.com/hollow-hold.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/hollow-hold.gif',
         caloriesPerMinute: 5,
         isCardio: false,
         tags: ['isometric', 'gymnastics', 'core-stability']
@@ -1347,7 +1347,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Run in place\n2. Bring knees to chest level\n3. Pump arms actively\n4. Maintain fast pace',
         videoUrl: 'https://www.youtube.com/watch?v=8opcQdC-V-U',
-        imageUrl: 'https://i.imgur.com/high-knees.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/high-knees.gif',
         caloriesPerMinute: 12,
         isCardio: true,
         tags: ['hiit', 'knee-drive', 'cardio-burst']
@@ -1361,7 +1361,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Start with feet together, arms at sides\n2. Jump feet apart while raising arms\n3. Jump back to start position\n4. Maintain rhythm',
         videoUrl: 'https://www.youtube.com/watch?v=c4DAnQ6DtF8',
-        imageUrl: 'https://i.imgur.com/jumping-jacks.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/jumping-jacks.gif',
         caloriesPerMinute: 8,
         isCardio: true,
         tags: ['warm-up', 'coordination', 'full-body']
@@ -1375,7 +1375,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Stand in front of box\n2. Jump explosively onto box\n3. Land softly with both feet\n4. Step down safely',
         videoUrl: 'https://www.youtube.com/watch?v=NBY9-kTuHEk',
-        imageUrl: 'https://i.imgur.com/box-jumps.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/box-jumps.gif',
         caloriesPerMinute: 14,
         isCardio: true,
         tags: ['plyometric', 'explosive', 'power']
@@ -1389,7 +1389,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Hold rope ends in each hand\n2. Create waves with alternating arms\n3. Maintain fast pace\n4. Keep core engaged',
         videoUrl: 'https://www.youtube.com/watch?v=w8ZnTokWBnQ',
-        imageUrl: 'https://i.imgur.com/battle-ropes.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/battle-ropes.gif',
         caloriesPerMinute: 16,
         isCardio: true,
         tags: ['hiit', 'full-body', 'metabolic']
@@ -1403,7 +1403,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Start on hands and knees\n2. Lift knees 2 inches off ground\n3. Crawl forward alternating limbs\n4. Keep hips level',
         videoUrl: 'https://www.youtube.com/watch?v=KKaN6mVV4z0',
-        imageUrl: 'https://i.imgur.com/bear-crawls.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/bear-crawls.gif',
         caloriesPerMinute: 10,
         isCardio: true,
         tags: ['animal-movement', 'full-body', 'coordination']
@@ -1417,7 +1417,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Sit with feet strapped in\n2. Start with arms extended\n3. Pull handle to chest\n4. Reverse the motion',
         videoUrl: 'https://www.youtube.com/watch?v=zQ82RYIFLN8',
-        imageUrl: 'https://i.imgur.com/rowing.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/rowing.gif',
         caloriesPerMinute: 12,
         isCardio: true,
         tags: ['machine', 'full-body', 'low-impact']
@@ -1431,7 +1431,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Step onto foot pedals\n2. Grasp handles\n3. Move in elliptical motion\n4. Maintain steady pace',
         videoUrl: 'https://www.youtube.com/watch?v=Fag1knSQVK8',
-        imageUrl: 'https://i.imgur.com/elliptical.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/elliptical.gif',
         caloriesPerMinute: 10,
         isCardio: true,
         tags: ['machine', 'low-impact', 'steady-state']
@@ -1445,7 +1445,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Adjust seat height\n2. Start pedaling\n3. Adjust resistance as needed\n4. Maintain steady rhythm',
         videoUrl: 'https://www.youtube.com/watch?v=5BsI_EaQyjY',
-        imageUrl: 'https://i.imgur.com/stationary-bike.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/stationary-bike.gif',
         caloriesPerMinute: 9,
         isCardio: true,
         tags: ['machine', 'cycling', 'low-impact']
@@ -1459,7 +1459,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Step onto treadmill\n2. Start at walking pace\n3. Gradually increase speed\n4. Maintain proper form',
         videoUrl: 'https://www.youtube.com/watch?v=_0Qk4ehHGUs',
-        imageUrl: 'https://i.imgur.com/treadmill.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/treadmill.gif',
         caloriesPerMinute: 11,
         isCardio: true,
         tags: ['machine', 'running', 'adjustable-intensity']
@@ -1475,7 +1475,7 @@ async function seedExerciseDatabase() {
         difficulty: 'advanced',
         instructions: '1. Lie with weight overhead\n2. Roll to side and prop on elbow\n3. Come to sitting position\n4. Stand up keeping weight overhead\n5. Reverse to return',
         videoUrl: 'https://www.youtube.com/watch?v=0bWRPC99r3k',
-        imageUrl: 'https://i.imgur.com/turkish-getup.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/turkish-getup.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['complex-movement', 'full-body', 'functional']
@@ -1489,7 +1489,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Pick up heavy weights in each hand\n2. Walk forward with good posture\n3. Keep core tight\n4. Walk for distance or time',
         videoUrl: 'https://www.youtube.com/watch?v=p3C9GwGwiXU',
-        imageUrl: 'https://i.imgur.com/farmers-walk.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/farmers-walk.gif',
         caloriesPerMinute: 9,
         isCardio: false,
         tags: ['carry', 'grip-strength', 'functional']
@@ -1503,7 +1503,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Hold weight in one hand\n2. Walk maintaining upright posture\n3. Resist lateral bending\n4. Switch sides',
         videoUrl: 'https://www.youtube.com/watch?v=VdJ_6cm0P7c',
-        imageUrl: 'https://i.imgur.com/suitcase-carry.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/suitcase-carry.gif',
         caloriesPerMinute: 7,
         isCardio: false,
         tags: ['unilateral', 'anti-lateral-flexion', 'core']
@@ -1517,7 +1517,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Press weight overhead\n2. Walk maintaining overhead position\n3. Keep core tight\n4. Stabilize weight throughout',
         videoUrl: 'https://www.youtube.com/watch?v=eH8fNw_vBJY',
-        imageUrl: 'https://i.imgur.com/overhead-carry.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/overhead-carry.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['overhead-stability', 'core', 'shoulders']
@@ -1533,7 +1533,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Hinge at hips with kettlebell between legs\n2. Drive hips forward explosively\n3. Swing kettlebell to chest height\n4. Control the descent',
         videoUrl: 'https://www.youtube.com/watch?v=YSxHifyI6s8',
-        imageUrl: 'https://i.imgur.com/kb-swings.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/kb-swings.gif',
         caloriesPerMinute: 12,
         isCardio: true,
         tags: ['hip-hinge', 'explosive', 'posterior-chain']
@@ -1547,7 +1547,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Hold kettlebell at chest\n2. Squat down between legs\n3. Keep chest up and core tight\n4. Drive through heels',
         videoUrl: 'https://www.youtube.com/watch?v=MeIiIdhvXT4',
-        imageUrl: 'https://i.imgur.com/kb-goblet-squat.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/kb-goblet-squat.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['goblet-position', 'mobility', 'functional']
@@ -1561,7 +1561,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Start with kettlebell on ground\n2. Explosively pull to rack position\n3. Catch at shoulder level\n4. Control the descent',
         videoUrl: 'https://www.youtube.com/watch?v=QxwgnBhJ5Ao',
-        imageUrl: 'https://i.imgur.com/kb-clean.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/kb-clean.gif',
         caloriesPerMinute: 10,
         isCardio: false,
         tags: ['explosive', 'power', 'coordination']
@@ -1575,7 +1575,7 @@ async function seedExerciseDatabase() {
         difficulty: 'advanced',
         instructions: '1. Start with kettlebell on ground\n2. Explosively pull overhead in one motion\n3. Catch with straight arm\n4. Control the descent',
         videoUrl: 'https://www.youtube.com/watch?v=fhVkm7PXBCE',
-        imageUrl: 'https://i.imgur.com/kb-snatch.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/kb-snatch.gif',
         caloriesPerMinute: 12,
         isCardio: false,
         tags: ['explosive', 'overhead', 'power']
@@ -1591,7 +1591,7 @@ async function seedExerciseDatabase() {
         difficulty: 'advanced',
         instructions: '1. Step off box\n2. Land and immediately jump up\n3. Minimize ground contact time\n4. Focus on reactive strength',
         videoUrl: 'https://www.youtube.com/watch?v=gYY4I4VnV8s',
-        imageUrl: 'https://i.imgur.com/depth-jumps.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/depth-jumps.gif',
         caloriesPerMinute: 15,
         isCardio: true,
         tags: ['plyometric', 'reactive', 'advanced']
@@ -1605,7 +1605,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Start in athletic position\n2. Jump forward for maximum distance\n3. Land softly with both feet\n4. Step back to start',
         videoUrl: 'https://www.youtube.com/watch?v=bNnGzVJp0BQ',
-        imageUrl: 'https://i.imgur.com/broad-jumps.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/broad-jumps.gif',
         caloriesPerMinute: 12,
         isCardio: true,
         tags: ['horizontal-power', 'distance', 'explosive']
@@ -1619,7 +1619,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Jump vertically\n2. Bring knees to chest\n3. Land softly\n4. Immediately repeat',
         videoUrl: 'https://www.youtube.com/watch?v=8fNB4_flgVM',
-        imageUrl: 'https://i.imgur.com/tuck-jumps.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/tuck-jumps.gif',
         caloriesPerMinute: 14,
         isCardio: true,
         tags: ['vertical-power', 'knee-drive', 'explosive']
@@ -1633,7 +1633,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Jump laterally to one side\n2. Land on one foot\n3. Immediately bound to other side\n4. Focus on distance and control',
         videoUrl: 'https://www.youtube.com/watch?v=R8ZqvE3d0ZY',
-        imageUrl: 'https://i.imgur.com/lateral-bounds.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/lateral-bounds.gif',
         caloriesPerMinute: 12,
         isCardio: true,
         tags: ['lateral-power', 'unilateral', 'agility']
@@ -1649,7 +1649,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Start on hands and knees\n2. Arch back looking up (cow)\n3. Round back looking down (cat)\n4. Flow between positions',
         videoUrl: 'https://www.youtube.com/watch?v=K9bK0BwKFjs',
-        imageUrl: 'https://i.imgur.com/cat-cow.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/cat-cow.gif',
         caloriesPerMinute: 2,
         isCardio: false,
         tags: ['mobility', 'spinal-health', 'yoga']
@@ -1663,7 +1663,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Kneel on mat\n2. Sit back on heels\n3. Fold forward with arms extended\n4. Rest forehead on ground',
         videoUrl: 'https://www.youtube.com/watch?v=SZdGTPE1bhU',
-        imageUrl: 'https://i.imgur.com/childs-pose.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/childs-pose.gif',
         caloriesPerMinute: 1,
         isCardio: false,
         tags: ['restorative', 'relaxation', 'yoga']
@@ -1677,7 +1677,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Lunge position with back knee down\n2. Push hips forward\n3. Feel stretch in front of back leg\n4. Hold and switch sides',
         videoUrl: 'https://www.youtube.com/watch?v=UGEpQ1BRx-4',
-        imageUrl: 'https://i.imgur.com/hip-flexor-stretch.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/hip-flexor-stretch.gif',
         caloriesPerMinute: 2,
         isCardio: false,
         tags: ['hip-mobility', 'psoas', 'posture']
@@ -1691,7 +1691,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Start on hands and knees\n2. Place one hand behind head\n3. Rotate that elbow up and back\n4. Follow with eyes',
         videoUrl: 'https://www.youtube.com/watch?v=6FAX8OzKEOY',
-        imageUrl: 'https://i.imgur.com/thoracic-rotation.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/thoracic-rotation.gif',
         caloriesPerMinute: 2,
         isCardio: false,
         tags: ['thoracic-mobility', 'rotation', 'posture']
@@ -1707,7 +1707,7 @@ async function seedExerciseDatabase() {
         difficulty: 'advanced',
         instructions: '1. Start hanging from bar\n2. Pull explosively to get chest over bar\n3. Transition to dip position\n4. Press to straight arms',
         videoUrl: 'https://www.youtube.com/watch?v=6jS1FHcckYg',
-        imageUrl: 'https://i.imgur.com/muscle-ups.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/muscle-ups.gif',
         caloriesPerMinute: 12,
         isCardio: false,
         tags: ['advanced', 'explosive', 'skill']
@@ -1721,7 +1721,7 @@ async function seedExerciseDatabase() {
         difficulty: 'advanced',
         instructions: '1. Grip pole with both hands\n2. Lift body horizontal\n3. Hold flag position\n4. Extreme core strength required',
         videoUrl: 'https://www.youtube.com/watch?v=JEkKJhkKa2k',
-        imageUrl: 'https://i.imgur.com/human-flag.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/human-flag.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['advanced', 'isometric', 'skill']
@@ -1735,7 +1735,7 @@ async function seedExerciseDatabase() {
         difficulty: 'advanced',
         instructions: '1. Start in push-up position\n2. Place one arm behind back\n3. Lower with one arm\n4. Push back up',
         videoUrl: 'https://www.youtube.com/watch?v=5Ag-YrNEr4M',
-        imageUrl: 'https://i.imgur.com/one-arm-pushup.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/one-arm-pushup.gif',
         caloriesPerMinute: 8,
         isCardio: false,
         tags: ['advanced', 'unilateral', 'skill']
@@ -1751,7 +1751,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Wear proper gloves\n2. Practice punching combinations\n3. Use footwork and head movement\n4. Focus on technique',
         videoUrl: 'https://www.youtube.com/watch?v=w5LfK2DQGNE',
-        imageUrl: 'https://i.imgur.com/heavy-bag.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/heavy-bag.gif',
         caloriesPerMinute: 14,
         isCardio: true,
         tags: ['martial-arts', 'striking', 'cardio']
@@ -1765,7 +1765,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Assume boxing stance\n2. Throw punches at imaginary opponent\n3. Include footwork and head movement\n4. Focus on form and flow',
         videoUrl: 'https://www.youtube.com/watch?v=NdqTIHhiQVA',
-        imageUrl: 'https://i.imgur.com/shadow-boxing.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/shadow-boxing.gif',
         caloriesPerMinute: 10,
         isCardio: true,
         tags: ['boxing', 'coordination', 'cardio']
@@ -1781,7 +1781,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Alternate arm strokes\n2. Flutter kick with legs\n3. Rotate body with strokes\n4. Breathe to the side',
         videoUrl: 'https://www.youtube.com/watch?v=EgvvtOPFZfU',
-        imageUrl: 'https://i.imgur.com/freestyle.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/freestyle.gif',
         caloriesPerMinute: 11,
         isCardio: true,
         tags: ['swimming', 'low-impact', 'full-body']
@@ -1795,7 +1795,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Float on back\n2. Alternate arm strokes backwards\n3. Flutter kick\n4. Keep hips up',
         videoUrl: 'https://www.youtube.com/watch?v=7fVPqy2LE50',
-        imageUrl: 'https://i.imgur.com/backstroke.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/backstroke.gif',
         caloriesPerMinute: 10,
         isCardio: true,
         tags: ['swimming', 'low-impact', 'back-focus']
@@ -1811,7 +1811,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Anchor band in front\n2. Pull handles to ribs\n3. Squeeze shoulder blades\n4. Control the return',
         videoUrl: 'https://www.youtube.com/watch?v=fq3jUg3kqlo',
-        imageUrl: 'https://i.imgur.com/band-rows.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/band-rows.gif',
         caloriesPerMinute: 5,
         isCardio: false,
         tags: ['resistance-band', 'portable', 'back']
@@ -1825,7 +1825,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Hold band with arms extended\n2. Pull band apart to sides\n3. Squeeze shoulder blades\n4. Control the return',
         videoUrl: 'https://www.youtube.com/watch?v=8lDC4Ri9zAQ',
-        imageUrl: 'https://i.imgur.com/band-pull-aparts.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/band-pull-aparts.gif',
         caloriesPerMinute: 3,
         isCardio: false,
         tags: ['resistance-band', 'posture', 'rear-delts']
@@ -1841,7 +1841,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Sit on ball with feet on floor\n2. Walk feet forward until lower back on ball\n3. Crunch up engaging abs\n4. Lower with control',
         videoUrl: 'https://www.youtube.com/watch?v=9fKJ5TebdJA',
-        imageUrl: 'https://i.imgur.com/ball-crunches.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/ball-crunches.gif',
         caloriesPerMinute: 4,
         isCardio: false,
         tags: ['stability-ball', 'core', 'range-of-motion']
@@ -1855,10 +1855,444 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Lean back against wall\n2. Slide down to squat position\n3. Hold position with thighs parallel\n4. Keep core engaged',
         videoUrl: 'https://www.youtube.com/watch?v=y-wV4Venusw',
-        imageUrl: 'https://i.imgur.com/wall-sit.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/wall-sit.gif',
         caloriesPerMinute: 5,
         isCardio: false,
         tags: ['isometric', 'endurance', 'bodyweight']
+      },
+
+      // ===== MASSIVE CARDIO SECTION =====
+      {
+        name: 'Running',
+        description: 'Classic cardiovascular exercise.',
+        categoryId: cardioCat,
+        muscleGroups: ['legs', 'cardiovascular'],
+        equipment: ['bodyweight'],
+        difficulty: 'beginner',
+        instructions: '1. Start with light jog\n2. Maintain steady pace\n3. Land midfoot\n4. Keep arms relaxed',
+        videoUrl: 'https://www.youtube.com/watch?v=YlmkVOdqRz0',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/running.gif',
+        caloriesPerMinute: 12,
+        isCardio: true,
+        tags: ['cardio', 'outdoor', 'endurance']
+      },
+      {
+        name: 'Jump Rope',
+        description: 'High-intensity cardio with rope.',
+        categoryId: cardioCat,
+        muscleGroups: ['calves', 'cardiovascular'],
+        equipment: ['jump-rope'],
+        difficulty: 'intermediate',
+        instructions: '1. Hold rope handles\n2. Jump with both feet\n3. Turn rope with wrists\n4. Stay on balls of feet',
+        videoUrl: 'https://www.youtube.com/watch?v=1BZM2Vre5oc',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/jump-rope.gif',
+        caloriesPerMinute: 15,
+        isCardio: true,
+        tags: ['cardio', 'portable', 'coordination']
+      },
+      {
+        name: 'Cycling',
+        description: 'Low-impact cardio exercise.',
+        categoryId: cardioCat,
+        muscleGroups: ['legs', 'cardiovascular'],
+        equipment: ['bike'],
+        difficulty: 'beginner',
+        instructions: '1. Maintain steady cadence\n2. Keep slight bend in knees\n3. Engage core\n4. Vary intensity',
+        videoUrl: 'https://www.youtube.com/watch?v=TZWpCG23bF8',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/cycling.gif',
+        caloriesPerMinute: 10,
+        isCardio: true,
+        tags: ['cardio', 'low-impact', 'outdoor']
+      },
+      {
+        name: 'HIIT Sprints',
+        description: 'High-intensity interval training.',
+        categoryId: cardioCat,
+        muscleGroups: ['legs', 'cardiovascular'],
+        equipment: ['bodyweight'],
+        difficulty: 'advanced',
+        instructions: '1. Sprint for 30 seconds\n2. Rest for 30 seconds\n3. Repeat 8-10 rounds\n4. All-out effort during sprints',
+        videoUrl: 'https://www.youtube.com/watch?v=8C4ayBHTES0',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/hiit-sprints.gif',
+        caloriesPerMinute: 18,
+        isCardio: true,
+        tags: ['hiit', 'fat-burning', 'time-efficient']
+      },
+      {
+        name: 'Stair Climbing',
+        description: 'Climb stairs for cardio workout.',
+        categoryId: cardioCat,
+        muscleGroups: ['legs', 'glutes', 'cardiovascular'],
+        equipment: ['stairs'],
+        difficulty: 'intermediate',
+        instructions: '1. Step up with full foot\n2. Push through heel\n3. Use handrail for balance only\n4. Maintain steady rhythm',
+        videoUrl: 'https://www.youtube.com/watch?v=M2rwvNhTOu0',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/stair-climbing.gif',
+        caloriesPerMinute: 14,
+        isCardio: true,
+        tags: ['cardio', 'functional', 'leg-strength']
+      },
+      {
+        name: 'Rowing Machine',
+        description: 'Full-body cardio on rowing machine.',
+        categoryId: cardioCat,
+        muscleGroups: ['back', 'legs', 'cardiovascular'],
+        equipment: ['rowing-machine'],
+        difficulty: 'intermediate',
+        instructions: '1. Drive with legs first\n2. Lean back slightly\n3. Pull handle to ribs\n4. Reverse the sequence',
+        videoUrl: 'https://www.youtube.com/watch?v=zQ82RYZEJ3k',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/rowing-machine.gif',
+        caloriesPerMinute: 12,
+        isCardio: true,
+        tags: ['cardio', 'full-body', 'low-impact']
+      },
+      {
+        name: 'Elliptical Training',
+        description: 'Low-impact cardio machine workout.',
+        categoryId: cardioCat,
+        muscleGroups: ['legs', 'arms', 'cardiovascular'],
+        equipment: ['elliptical'],
+        difficulty: 'beginner',
+        instructions: '1. Step onto pedals\n2. Hold moving handles\n3. Maintain upright posture\n4. Vary resistance and incline',
+        videoUrl: 'https://www.youtube.com/watch?v=TxAObBbhRwA',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/elliptical.gif',
+        caloriesPerMinute: 9,
+        isCardio: true,
+        tags: ['cardio', 'low-impact', 'machine']
+      },
+      {
+        name: 'Battle Ropes',
+        description: 'High-intensity rope training.',
+        categoryId: cardioCat,
+        muscleGroups: ['arms', 'core', 'cardiovascular'],
+        equipment: ['battle-ropes'],
+        difficulty: 'intermediate',
+        instructions: '1. Hold rope ends\n2. Create waves with arms\n3. Maintain athletic stance\n4. Keep core engaged',
+        videoUrl: 'https://www.youtube.com/watch?v=Rj0HFgAoUXY',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/battle-ropes.gif',
+        caloriesPerMinute: 16,
+        isCardio: true,
+        tags: ['hiit', 'functional', 'upper-body']
+      },
+      {
+        name: 'Dancing',
+        description: 'Fun cardio through dance movements.',
+        categoryId: cardioCat,
+        muscleGroups: ['full-body', 'cardiovascular'],
+        equipment: ['bodyweight'],
+        difficulty: 'beginner',
+        instructions: '1. Follow music rhythm\n2. Move entire body\n3. Have fun with movements\n4. Stay hydrated',
+        videoUrl: 'https://www.youtube.com/watch?v=h2ZALyEqiJk',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/dancing.gif',
+        caloriesPerMinute: 8,
+        isCardio: true,
+        tags: ['cardio', 'fun', 'coordination']
+      },
+      {
+        name: 'Kickboxing',
+        description: 'Martial arts cardio workout.',
+        categoryId: cardioCat,
+        muscleGroups: ['full-body', 'cardiovascular'],
+        equipment: ['bodyweight'],
+        difficulty: 'intermediate',
+        instructions: '1. Throw punches and kicks\n2. Keep guard up\n3. Stay light on feet\n4. Combine movements',
+        videoUrl: 'https://www.youtube.com/watch?v=_oyqTFBGx6E',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/kickboxing.gif',
+        caloriesPerMinute: 14,
+        isCardio: true,
+        tags: ['martial-arts', 'full-body', 'coordination']
+      },
+
+      // ===== MORE CHEST EXERCISES =====
+      {
+        name: 'Cable Flyes',
+        description: 'Chest isolation using cable machine.',
+        categoryId: strengthCat,
+        muscleGroups: ['chest'],
+        equipment: ['cable-machine'],
+        difficulty: 'intermediate',
+        instructions: '1. Set cables at chest height\n2. Step forward with slight lean\n3. Bring handles together\n4. Squeeze chest muscles',
+        videoUrl: 'https://www.youtube.com/watch?v=QENKPHhQVi4',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/cable-flyes.gif',
+        caloriesPerMinute: 6,
+        isCardio: false,
+        tags: ['isolation', 'chest', 'cables']
+      },
+      {
+        name: 'Chest Dips',
+        description: 'Bodyweight exercise targeting lower chest.',
+        categoryId: functionalCat,
+        muscleGroups: ['chest', 'triceps'],
+        equipment: ['dip-bars'],
+        difficulty: 'intermediate',
+        instructions: '1. Lean forward slightly\n2. Lower until stretch in chest\n3. Push up powerfully\n4. Keep elbows flared',
+        videoUrl: 'https://www.youtube.com/watch?v=0326dy_-CzM',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/chest-dips.gif',
+        caloriesPerMinute: 8,
+        isCardio: false,
+        tags: ['bodyweight', 'lower-chest', 'compound']
+      },
+      {
+        name: 'Landmine Press',
+        description: 'Single-arm chest press with barbell.',
+        categoryId: functionalCat,
+        muscleGroups: ['chest', 'shoulders', 'core'],
+        equipment: ['barbell', 'landmine'],
+        difficulty: 'intermediate',
+        instructions: '1. Hold end of barbell\n2. Press up and away\n3. Keep core tight\n4. Alternate arms',
+        videoUrl: 'https://www.youtube.com/watch?v=kHlJjkr9Xfw',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/landmine-press.gif',
+        caloriesPerMinute: 7,
+        isCardio: false,
+        tags: ['unilateral', 'functional', 'anti-rotation']
+      },
+
+      // ===== MORE BACK EXERCISES =====
+      {
+        name: 'Lat Pulldowns',
+        description: 'Machine exercise targeting lats.',
+        categoryId: strengthCat,
+        muscleGroups: ['back', 'biceps'],
+        equipment: ['lat-pulldown-machine'],
+        difficulty: 'beginner',
+        instructions: '1. Grab bar wider than shoulders\n2. Lean back slightly\n3. Pull bar to upper chest\n4. Squeeze shoulder blades',
+        videoUrl: 'https://www.youtube.com/watch?v=CAwf7n6Luuc',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/lat-pulldowns.gif',
+        caloriesPerMinute: 6,
+        isCardio: false,
+        tags: ['machine', 'width', 'beginner-friendly']
+      },
+      {
+        name: 'Face Pulls',
+        description: 'Rear delt and upper back exercise.',
+        categoryId: strengthCat,
+        muscleGroups: ['rear-delts', 'rhomboids', 'middle-traps'],
+        equipment: ['cable-machine'],
+        difficulty: 'beginner',
+        instructions: '1. Set cable at face height\n2. Pull rope to face\n3. Separate rope ends\n4. Focus on rear delts',
+        videoUrl: 'https://www.youtube.com/watch?v=rep-qVOkqgk',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/face-pulls.gif',
+        caloriesPerMinute: 4,
+        isCardio: false,
+        tags: ['posture', 'rear-delts', 'corrective']
+      },
+      {
+        name: 'T-Bar Rows',
+        description: 'Thick grip rowing exercise.',
+        categoryId: strengthCat,
+        muscleGroups: ['back', 'rhomboids', 'biceps'],
+        equipment: ['t-bar', 'plates'],
+        difficulty: 'intermediate',
+        instructions: '1. Straddle T-bar\n2. Hinge at hips\n3. Pull weight to chest\n4. Squeeze shoulder blades',
+        videoUrl: 'https://www.youtube.com/watch?v=j3Igk5nyZE4',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/t-bar-rows.gif',
+        caloriesPerMinute: 7,
+        isCardio: false,
+        tags: ['thickness', 'compound', 'mass-builder']
+      },
+
+      // ===== MORE LEG EXERCISES =====
+      {
+        name: 'Bulgarian Split Squats',
+        description: 'Single-leg squat with rear foot elevated.',
+        categoryId: functionalCat,
+        muscleGroups: ['quadriceps', 'glutes'],
+        equipment: ['bench', 'bodyweight'],
+        difficulty: 'intermediate',
+        instructions: '1. Place rear foot on bench\n2. Lower front leg to 90 degrees\n3. Push through front heel\n4. Keep torso upright',
+        videoUrl: 'https://www.youtube.com/watch?v=2C-uNgKwPLE',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/bulgarian-split-squats.gif',
+        caloriesPerMinute: 8,
+        isCardio: false,
+        tags: ['unilateral', 'balance', 'glutes']
+      },
+      {
+        name: 'Romanian Deadlifts',
+        description: 'Hip hinge movement focusing on hamstrings.',
+        categoryId: strengthCat,
+        muscleGroups: ['hamstrings', 'glutes', 'erector-spinae'],
+        equipment: ['barbell'],
+        difficulty: 'intermediate',
+        instructions: '1. Start with bar at hips\n2. Push hips back\n3. Lower bar to mid-shin\n4. Drive hips forward',
+        videoUrl: 'https://www.youtube.com/watch?v=jEy_czb3RKA',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/romanian-deadlifts.gif',
+        caloriesPerMinute: 8,
+        isCardio: false,
+        tags: ['hip-hinge', 'hamstrings', 'posterior-chain']
+      },
+      {
+        name: 'Walking Lunges',
+        description: 'Dynamic single-leg strengthening exercise.',
+        categoryId: functionalCat,
+        muscleGroups: ['quadriceps', 'glutes', 'calves'],
+        equipment: ['bodyweight'],
+        difficulty: 'beginner',
+        instructions: '1. Step forward into lunge\n2. Lower back knee to ground\n3. Step forward with back leg\n4. Continue alternating',
+        videoUrl: 'https://www.youtube.com/watch?v=L8fvypPrzzs',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/walking-lunges.gif',
+        caloriesPerMinute: 7,
+        isCardio: false,
+        tags: ['dynamic', 'functional', 'balance']
+      },
+      {
+        name: 'Leg Press',
+        description: 'Machine-based leg strengthening exercise.',
+        categoryId: strengthCat,
+        muscleGroups: ['quadriceps', 'glutes'],
+        equipment: ['leg-press-machine'],
+        difficulty: 'beginner',
+        instructions: '1. Sit in machine\n2. Place feet shoulder-width apart\n3. Lower weight to 90 degrees\n4. Press through heels',
+        videoUrl: 'https://www.youtube.com/watch?v=IZxyjW7MPJQ',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/leg-press.gif',
+        caloriesPerMinute: 7,
+        isCardio: false,
+        tags: ['machine', 'safe', 'mass-builder']
+      },
+      {
+        name: 'Calf Raises',
+        description: 'Isolation exercise for calf muscles.',
+        categoryId: strengthCat,
+        muscleGroups: ['calves'],
+        equipment: ['bodyweight'],
+        difficulty: 'beginner',
+        instructions: '1. Stand on balls of feet\n2. Rise up on toes\n3. Squeeze calf muscles\n4. Lower with control',
+        videoUrl: 'https://www.youtube.com/watch?v=gwLzBJYoWlI',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/calf-raises.gif',
+        caloriesPerMinute: 4,
+        isCardio: false,
+        tags: ['isolation', 'calves', 'endurance']
+      },
+
+      // ===== MORE SHOULDER EXERCISES =====
+      {
+        name: 'Lateral Raises',
+        description: 'Isolation exercise for side delts.',
+        categoryId: strengthCat,
+        muscleGroups: ['side-delts'],
+        equipment: ['dumbbells'],
+        difficulty: 'beginner',
+        instructions: '1. Hold dumbbells at sides\n2. Raise arms to shoulder height\n3. Keep slight bend in elbows\n4. Lower with control',
+        videoUrl: 'https://www.youtube.com/watch?v=3VcKaXpzqRo',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/lateral-raises.gif',
+        caloriesPerMinute: 4,
+        isCardio: false,
+        tags: ['isolation', 'side-delts', 'shape']
+      },
+      {
+        name: 'Front Raises',
+        description: 'Isolation exercise for front delts.',
+        categoryId: strengthCat,
+        muscleGroups: ['front-delts'],
+        equipment: ['dumbbells'],
+        difficulty: 'beginner',
+        instructions: '1. Hold dumbbells in front\n2. Raise one arm forward\n3. Lift to shoulder height\n4. Lower with control',
+        videoUrl: 'https://www.youtube.com/watch?v=qEwKCR5JCog',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/front-raises.gif',
+        caloriesPerMinute: 4,
+        isCardio: false,
+        tags: ['isolation', 'front-delts', 'definition']
+      },
+      {
+        name: 'Arnold Press',
+        description: 'Rotating shoulder press named after Arnold.',
+        categoryId: strengthCat,
+        muscleGroups: ['shoulders'],
+        equipment: ['dumbbells'],
+        difficulty: 'intermediate',
+        instructions: '1. Start with palms facing you\n2. Press up while rotating\n3. End with palms forward\n4. Reverse the movement',
+        videoUrl: 'https://www.youtube.com/watch?v=6Z15_WdXmVw',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/arnold-press.gif',
+        caloriesPerMinute: 6,
+        isCardio: false,
+        tags: ['rotation', 'full-delt', 'classic']
+      },
+
+      // ===== MORE ARM EXERCISES =====
+      {
+        name: 'Bicep Curls',
+        description: 'Classic bicep isolation exercise.',
+        categoryId: strengthCat,
+        muscleGroups: ['biceps'],
+        equipment: ['dumbbells'],
+        difficulty: 'beginner',
+        instructions: '1. Hold dumbbells at sides\n2. Curl weights up\n3. Squeeze biceps at top\n4. Lower with control',
+        videoUrl: 'https://www.youtube.com/watch?v=ykJmrZ5v0Oo',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/bicep-curls.gif',
+        caloriesPerMinute: 4,
+        isCardio: false,
+        tags: ['isolation', 'biceps', 'classic']
+      },
+      {
+        name: 'Tricep Extensions',
+        description: 'Isolation exercise for triceps.',
+        categoryId: strengthCat,
+        muscleGroups: ['triceps'],
+        equipment: ['dumbbells'],
+        difficulty: 'beginner',
+        instructions: '1. Hold weight overhead\n2. Lower behind head\n3. Keep elbows stable\n4. Extend back up',
+        videoUrl: 'https://www.youtube.com/watch?v=_gsUck-7M74',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/tricep-extensions.gif',
+        caloriesPerMinute: 4,
+        isCardio: false,
+        tags: ['isolation', 'triceps', 'overhead']
+      },
+      {
+        name: 'Hammer Curls',
+        description: 'Bicep exercise with neutral grip.',
+        categoryId: strengthCat,
+        muscleGroups: ['biceps', 'brachialis'],
+        equipment: ['dumbbells'],
+        difficulty: 'beginner',
+        instructions: '1. Hold dumbbells with neutral grip\n2. Curl up keeping palms facing\n3. Squeeze at top\n4. Lower with control',
+        videoUrl: 'https://www.youtube.com/watch?v=zC3nLlEvin4',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/hammer-curls.gif',
+        caloriesPerMinute: 4,
+        isCardio: false,
+        tags: ['neutral-grip', 'brachialis', 'arm-thickness']
+      },
+
+      // ===== MORE CORE EXERCISES =====
+      {
+        name: 'Dead Bug',
+        description: 'Core stability exercise on back.',
+        categoryId: functionalCat,
+        muscleGroups: ['core', 'hip-flexors'],
+        equipment: ['bodyweight'],
+        difficulty: 'beginner',
+        instructions: '1. Lie on back with arms up\n2. Bend knees to 90 degrees\n3. Lower opposite arm and leg\n4. Return to start',
+        videoUrl: 'https://www.youtube.com/watch?v=g_BYB0R-4Ws',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/dead-bug.gif',
+        caloriesPerMinute: 3,
+        isCardio: false,
+        tags: ['stability', 'coordination', 'therapeutic']
+      },
+      {
+        name: 'Bird Dog',
+        description: 'Core stability exercise on hands and knees.',
+        categoryId: functionalCat,
+        muscleGroups: ['core', 'glutes', 'shoulders'],
+        equipment: ['bodyweight'],
+        difficulty: 'beginner',
+        instructions: '1. Start on hands and knees\n2. Extend opposite arm and leg\n3. Hold position\n4. Return and switch sides',
+        videoUrl: 'https://www.youtube.com/watch?v=wiFNA3sqjCA',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/bird-dog.gif',
+        caloriesPerMinute: 3,
+        isCardio: false,
+        tags: ['stability', 'balance', 'rehabilitation']
+      },
+      {
+        name: 'Ab Wheel Rollouts',
+        description: 'Advanced core exercise using ab wheel.',
+        categoryId: strengthCat,
+        muscleGroups: ['core', 'shoulders'],
+        equipment: ['ab-wheel'],
+        difficulty: 'advanced',
+        instructions: '1. Kneel with ab wheel\n2. Roll forward slowly\n3. Go as far as possible\n4. Roll back to start',
+        videoUrl: 'https://www.youtube.com/watch?v=UAxVgtNWkMw',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/ab-wheel.gif',
+        caloriesPerMinute: 8,
+        isCardio: false,
+        tags: ['advanced', 'core-strength', 'equipment']
       },
 
       // OLYMPIC LIFTS
@@ -1871,7 +2305,7 @@ async function seedExerciseDatabase() {
         difficulty: 'advanced',
         instructions: '1. Clean bar to shoulders in one motion\n2. Front squat to stand\n3. Dip and drive bar overhead\n4. Split or squat under bar\n5. Stand to complete lift',
         videoUrl: 'https://www.youtube.com/watch?v=PjY1rH4_MOA',
-        imageUrl: 'https://i.imgur.com/clean-jerk.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/clean-jerk.gif',
         caloriesPerMinute: 15,
         isCardio: false,
         tags: ['olympic', 'power', 'explosive', 'full-body']
@@ -1885,7 +2319,7 @@ async function seedExerciseDatabase() {
         difficulty: 'advanced',
         instructions: '1. Wide grip on bar\n2. Pull bar explosively\n3. Drop under bar in squat\n4. Catch bar overhead\n5. Stand to complete',
         videoUrl: 'https://www.youtube.com/watch?v=9xQp2sldyts',
-        imageUrl: 'https://i.imgur.com/snatch.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/snatch.gif',
         caloriesPerMinute: 16,
         isCardio: false,
         tags: ['olympic', 'power', 'explosive', 'technical']
@@ -1901,7 +2335,7 @@ async function seedExerciseDatabase() {
         difficulty: 'beginner',
         instructions: '1. Start on hands and knees\n2. Tuck toes under\n3. Lift hips up and back\n4. Straighten legs\n5. Hold and breathe',
         videoUrl: 'https://www.youtube.com/watch?v=G7jVjhcYP7k',
-        imageUrl: 'https://i.imgur.com/downward-dog.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/downward-dog.gif',
         caloriesPerMinute: 3,
         isCardio: false,
         tags: ['yoga', 'flexibility', 'full-body-stretch']
@@ -1915,7 +2349,7 @@ async function seedExerciseDatabase() {
         difficulty: 'intermediate',
         instructions: '1. Start in downward dog\n2. Bring right knee forward\n3. Extend left leg back\n4. Lower hips to ground\n5. Hold and switch sides',
         videoUrl: 'https://www.youtube.com/watch?v=0_zPqA65Nok',
-        imageUrl: 'https://i.imgur.com/pigeon-pose.gif',
+        imageUrl: 'https://fitnessvolt.com/wp-content/uploads/pigeon-pose.gif',
         caloriesPerMinute: 2,
         isCardio: false,
         tags: ['yoga', 'hip-opener', 'deep-stretch']
