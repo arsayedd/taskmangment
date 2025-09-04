@@ -745,12 +745,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/pomodoro-sessions', isAuthenticated, async (req: any, res) => {
     try {
       const userId = (req.user as any)?.claims?.sub;
-      const validatedData = insertPomodoroSessionSchema.parse({ ...req.body, userId });
+      const sessionData = {
+        ...req.body,
+        userId,
+        startTime: new Date(),
+        isCompleted: false,
+        wasInterrupted: false
+      };
+      const validatedData = insertPomodoroSessionSchema.parse(sessionData);
       const session = await storage.createPomodoroSession(validatedData);
       res.status(201).json(session);
     } catch (error) {
       console.error("Error creating pomodoro session:", error);
       res.status(500).json({ message: "Failed to create pomodoro session" });
+    }
+  });
+
+  app.patch('/api/pomodoro-sessions/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      
+      // If completing the session, set endTime and calculate actualDuration
+      if (updates.isCompleted && !updates.endTime) {
+        updates.endTime = new Date();
+      }
+      
+      const session = await storage.updatePomodoroSession(id, updates);
+      res.json(session);
+    } catch (error) {
+      console.error("Error updating pomodoro session:", error);
+      res.status(500).json({ message: "Failed to update pomodoro session" });
     }
   });
 
@@ -762,6 +787,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching pomodoro stats:", error);
       res.status(500).json({ message: "Failed to fetch pomodoro stats" });
+    }
+  });
+
+  // Get today's sessions for quick access
+  app.get('/api/pomodoro/today', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const sessions = await storage.getPomodoroSessions(userId);
+      const today = new Date().toISOString().split('T')[0];
+      const todaySessions = sessions.filter(session => 
+        session.startTime.toISOString().startsWith(today)
+      );
+      res.json(todaySessions);
+    } catch (error) {
+      console.error("Error fetching today's pomodoro sessions:", error);
+      res.status(500).json({ message: "Failed to fetch today's sessions" });
+    }
+  });
+
+  // Smart recommendations for next pomodoro session
+  app.get('/api/pomodoro/recommendations', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const tasks = await storage.getTasks(userId);
+      const sessions = await storage.getPomodoroSessions(userId);
+      
+      // Filter pending/in-progress tasks
+      const availableTasks = tasks.filter(task => 
+        task.status === 'pending' || task.status === 'in_progress'
+      );
+      
+      // Sort by priority and creation date
+      const sortedTasks = availableTasks.sort((a, b) => {
+        const priorityOrder = { 'high': 3, 'medium': 2, 'low': 1 };
+        const priorityDiff = priorityOrder[b.priority] - priorityOrder[a.priority];
+        if (priorityDiff !== 0) return priorityDiff;
+        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      });
+
+      // Get recent session stats for smart duration recommendations
+      const recentSessions = sessions.slice(-10);
+      const avgDuration = recentSessions.length > 0 
+        ? Math.round(recentSessions.reduce((sum, s) => sum + s.duration, 0) / recentSessions.length)
+        : 25;
+
+      const recommendations = {
+        suggestedTask: sortedTasks[0] || null,
+        suggestedDuration: avgDuration,
+        availableTasks: sortedTasks.slice(0, 5),
+        nextBreakRecommended: sessions.filter(s => 
+          s.startTime.toISOString().startsWith(new Date().toISOString().split('T')[0]) &&
+          s.isCompleted
+        ).length % 4 === 3, // Recommend break after every 4 sessions
+      };
+      
+      res.json(recommendations);
+    } catch (error) {
+      console.error("Error generating pomodoro recommendations:", error);
+      res.status(500).json({ message: "Failed to generate recommendations" });
     }
   });
 

@@ -108,6 +108,7 @@ export interface IStorage {
   // Pomodoro operations
   getPomodoroSessions(userId: string): Promise<PomodoroSession[]>;
   createPomodoroSession(session: InsertPomodoroSession): Promise<PomodoroSession>;
+  updatePomodoroSession(id: string, updates: Partial<InsertPomodoroSession>): Promise<PomodoroSession>;
   getPomodoroStats(userId: string): Promise<any>;
   
   // Course operations  
@@ -397,31 +398,146 @@ export class DatabaseStorage implements IStorage {
   
   // Pomodoro operations
   async getPomodoroSessions(userId: string): Promise<PomodoroSession[]> {
-    // Return empty array for now - will be implemented when database tables are ready
-    return [];
+    const sessions = await db.select({
+      id: pomodoroSessions.id,
+      userId: pomodoroSessions.userId,
+      taskId: pomodoroSessions.taskId,
+      duration: pomodoroSessions.duration,
+      actualDuration: pomodoroSessions.actualDuration,
+      category: pomodoroSessions.category,
+      isCompleted: pomodoroSessions.isCompleted,
+      wasInterrupted: pomodoroSessions.wasInterrupted,
+      startTime: pomodoroSessions.startTime,
+      endTime: pomodoroSessions.endTime,
+      notes: pomodoroSessions.notes,
+      createdAt: pomodoroSessions.createdAt,
+      task: {
+        id: tasks.id,
+        title: tasks.title,
+        description: tasks.description,
+        priority: tasks.priority,
+        status: tasks.status,
+      }
+    })
+    .from(pomodoroSessions)
+    .leftJoin(tasks, eq(pomodoroSessions.taskId, tasks.id))
+    .where(eq(pomodoroSessions.userId, userId))
+    .orderBy(desc(pomodoroSessions.createdAt));
+
+    return sessions.map(session => ({
+      ...session,
+      task: session.task.id ? session.task : undefined
+    })) as PomodoroSession[];
   }
   
   async createPomodoroSession(session: InsertPomodoroSession): Promise<PomodoroSession> {
-    // Stub implementation - will be replaced with real database operations
-    return {
-      ...session,
-      id: crypto.randomUUID(),
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    } as PomodoroSession;
+    const [newSession] = await db
+      .insert(pomodoroSessions)
+      .values(session)
+      .returning();
+
+    // Get task info if linked
+    if (newSession.taskId) {
+      const [task] = await db.select()
+        .from(tasks)
+        .where(eq(tasks.id, newSession.taskId));
+      
+      return {
+        ...newSession,
+        task: task || undefined
+      } as PomodoroSession;
+    }
+
+    return newSession as PomodoroSession;
   }
-  
+
+  async updatePomodoroSession(id: string, updates: Partial<InsertPomodoroSession>): Promise<PomodoroSession> {
+    const [updatedSession] = await db
+      .update(pomodoroSessions)
+      .set(updates)
+      .where(eq(pomodoroSessions.id, id))
+      .returning();
+
+    // Get task info if linked
+    if (updatedSession.taskId) {
+      const [task] = await db.select()
+        .from(tasks)
+        .where(eq(tasks.id, updatedSession.taskId));
+      
+      return {
+        ...updatedSession,
+        task: task || undefined
+      } as PomodoroSession;
+    }
+
+    return updatedSession as PomodoroSession;
+  }
+
   async getPomodoroStats(userId: string): Promise<any> {
+    const sessions = await db.select()
+      .from(pomodoroSessions)
+      .where(eq(pomodoroSessions.userId, userId));
+
+    const completedSessions = sessions.filter(s => s.isCompleted);
+    const totalFocusTime = completedSessions.reduce((sum, s) => sum + (s.actualDuration || s.duration), 0);
+
+    // Today's sessions
+    const today = new Date().toISOString().split('T')[0];
+    const todaySessions = sessions.filter(s => 
+      s.startTime.toISOString().startsWith(today)
+    );
+    const todayCompleted = todaySessions.filter(s => s.isCompleted);
+    const focusTimeToday = todayCompleted.reduce((sum, s) => sum + (s.actualDuration || s.duration), 0);
+
+    // Category breakdown
+    const categoryStats = completedSessions.reduce((acc, session) => {
+      const category = session.category;
+      if (!acc[category]) {
+        acc[category] = { category, sessions: 0, time: 0 };
+      }
+      acc[category].sessions++;
+      acc[category].time += session.actualDuration || session.duration;
+      return acc;
+    }, {} as Record<string, any>);
+
+    // Calculate streak
+    let currentStreak = 0;
+    let longestStreak = 0;
+    let tempStreak = 0;
+    
+    // Group sessions by date
+    const sessionsByDate = sessions.reduce((acc, session) => {
+      const date = session.startTime.toISOString().split('T')[0];
+      if (!acc[date]) acc[date] = [];
+      acc[date].push(session);
+      return acc;
+    }, {} as Record<string, any[]>);
+
+    // Calculate streaks based on daily completion
+    const dates = Object.keys(sessionsByDate).sort().reverse();
+    for (const date of dates) {
+      const dayCompleted = sessionsByDate[date].some(s => s.isCompleted);
+      if (dayCompleted) {
+        tempStreak++;
+        longestStreak = Math.max(longestStreak, tempStreak);
+        if (date === today) currentStreak = tempStreak;
+      } else {
+        if (date === today) currentStreak = 0;
+        tempStreak = 0;
+      }
+    }
+
     return {
-      totalSessions: 0,
-      completedSessions: 0,
-      totalFocusTime: 0,
-      averageSessionLength: 0,
-      currentStreak: 0,
-      longestStreak: 0,
-      sessionsToday: 0,
-      focusTimeToday: 0,
-      categoryBreakdown: [],
+      totalSessions: sessions.length,
+      completedSessions: completedSessions.length,
+      totalFocusTime,
+      averageSessionLength: completedSessions.length > 0 ? 
+        Math.round(totalFocusTime / completedSessions.length) : 0,
+      currentStreak,
+      longestStreak,
+      sessionsToday: todaySessions.length,
+      focusTimeToday,
+      categoryBreakdown: Object.values(categoryStats),
     };
   }
   

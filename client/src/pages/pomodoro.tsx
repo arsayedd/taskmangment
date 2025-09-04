@@ -83,6 +83,8 @@ export default function Pomodoro() {
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
   const [sessionNotes, setSessionNotes] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [showCompletionDialog, setShowCompletionDialog] = useState(false);
+  const [lastCompletedSession, setLastCompletedSession] = useState<any>(null);
   const { toast } = useToast();
 
   const { data: tasks = [] } = useQuery<Task[]>({
@@ -94,7 +96,11 @@ export default function Pomodoro() {
   });
 
   const { data: stats } = useQuery({
-    queryKey: ["/api/pomodoro/stats"],
+    queryKey: ["/api/pomodoro-stats"],
+  });
+
+  const { data: recommendations } = useQuery({
+    queryKey: ["/api/pomodoro/recommendations"],
   });
 
   // Timer logic
@@ -123,7 +129,7 @@ export default function Pomodoro() {
 
   const startSessionMutation = useMutation({
     mutationFn: async () => {
-      return apiRequest("/api/pomodoro/start", {
+      return apiRequest("/api/pomodoro-sessions", {
         method: "POST",
         body: JSON.stringify({
           taskId: selectedTaskId || null,
@@ -142,24 +148,29 @@ export default function Pomodoro() {
           ? `Working on task for ${selectedDuration} minutes`
           : `${selectedCategory} session started`,
       });
+      queryClient.invalidateQueries({ queryKey: ["/api/pomodoro/today"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/pomodoro-stats"] });
     },
   });
 
   const completeSessionMutation = useMutation({
     mutationFn: async (data: { outcome: "completed" | "interrupted", notes?: string }) => {
       if (!currentSessionId) return;
-      return apiRequest(`/api/pomodoro/complete/${currentSessionId}`, {
-        method: "POST",
+      return apiRequest(`/api/pomodoro-sessions/${currentSessionId}`, {
+        method: "PATCH",
         body: JSON.stringify({
           actualDuration: Math.round((selectedDuration * 60 - timeLeft) / 60),
-          outcome: data.outcome,
+          isCompleted: data.outcome === "completed",
+          wasInterrupted: data.outcome === "interrupted",
           notes: data.notes,
+          endTime: new Date().toISOString(),
         }),
       });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pomodoro/today"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/pomodoro/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/pomodoro-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/pomodoro/recommendations"] });
       queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
       setIsRunning(false);
       setIsPaused(false);
@@ -188,15 +199,50 @@ export default function Pomodoro() {
   };
 
   const completeSession = () => {
+    // Store completion data for dialog
+    setLastCompletedSession({
+      task: selectedTask,
+      duration: selectedDuration,
+      actualTime: Math.round((selectedDuration * 60 - timeLeft) / 60),
+      notes: sessionNotes,
+      shouldSuggestCompletion: shouldSuggestTaskCompletion()
+    });
+    
     completeSessionMutation.mutate({ 
       outcome: "completed",
       notes: sessionNotes 
     });
+    
+    // Auto-mark task as in_progress if it was pending
+    if (selectedTaskId && selectedTask?.status === "pending") {
+      updateTaskMutation.mutate({
+        id: selectedTaskId,
+        status: "in_progress"
+      });
+    }
+    
+    // Show completion dialog
+    setShowCompletionDialog(true);
+    
     toast({
       title: "✅ Session Completed!",
-      description: "Great work! Time for a break.",
+      description: selectedTask 
+        ? `Made progress on "${selectedTask.title}". Great work!`
+        : "Session completed! Time for a break.",
     });
   };
+
+  const updateTaskMutation = useMutation({
+    mutationFn: async (data: { id: string, status: string }) => {
+      return apiRequest(`/api/tasks/${data.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: data.status }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+    },
+  });
 
   const handleStop = () => {
     completeSessionMutation.mutate({ 
@@ -228,6 +274,15 @@ export default function Pomodoro() {
         description: "Timer adjusted for next session type",
       });
     }
+  };
+
+  // Auto-suggest task completion after multiple sessions
+  const shouldSuggestTaskCompletion = () => {
+    if (!selectedTask || selectedTask.status === "completed") return false;
+    const taskSessions = todaySessions.filter(s => 
+      s.taskId === selectedTaskId && s.isCompleted
+    );
+    return taskSessions.length >= 2; // Suggest after 2+ sessions
   };
 
   const formatTime = (seconds: number) => {
@@ -414,6 +469,49 @@ export default function Pomodoro() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              {/* Smart Recommendations */}
+              {recommendations && (
+                <div className="bg-blue-50 dark:bg-blue-950 rounded-lg p-3 space-y-2">
+                  <div className="flex items-center gap-2 text-sm font-medium text-blue-700 dark:text-blue-300">
+                    <Brain className="h-4 w-4" />
+                    Smart Recommendations
+                  </div>
+                  
+                  {recommendations.suggestedTask && (
+                    <div className="text-sm">
+                      <p className="text-blue-600 dark:text-blue-400 mb-1">Suggested Task:</p>
+                      <Button
+                        variant="ghost" 
+                        size="sm"
+                        className="h-auto p-1 text-left justify-start"
+                        onClick={() => {
+                          setSelectedTaskId(recommendations.suggestedTask.id);
+                          setSelectedDuration(recommendations.suggestedDuration);
+                        }}
+                        data-testid="button-suggested-task"
+                      >
+                        <div className="flex items-center gap-2">
+                          <Badge variant={recommendations.suggestedTask.priority === "high" ? "destructive" : "default"} className="text-xs">
+                            {recommendations.suggestedTask.priority}
+                          </Badge>
+                          <span className="text-xs">{recommendations.suggestedTask.title}</span>
+                        </div>
+                      </Button>
+                    </div>
+                  )}
+                  
+                  <div className="flex items-center gap-4 text-xs text-blue-600 dark:text-blue-400">
+                    <span>✨ Recommended: {recommendations.suggestedDuration}min</span>
+                    {recommendations.nextBreakRecommended && (
+                      <span className="flex items-center gap-1">
+                        <Coffee className="h-3 w-3" />
+                        Break suggested
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Task Selection */}
               <div>
                 <Label htmlFor="task-select">Link to Task (optional)</Label>
@@ -422,7 +520,7 @@ export default function Pomodoro() {
                     <SelectValue placeholder="Choose a task to work on" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">No specific task</SelectItem>
+                    <SelectItem value="">No specific task</SelectItem>
                     {tasks.filter(t => t.status !== "completed").map((task) => (
                       <SelectItem key={task.id} value={task.id}>
                         <div className="flex items-center gap-2">
@@ -559,6 +657,96 @@ export default function Pomodoro() {
           </Card>
         </div>
       </div>
+
+      {/* Session Completion Dialog */}
+      <Dialog open={showCompletionDialog} onOpenChange={setShowCompletionDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-green-500" />
+              Session Complete!
+            </DialogTitle>
+          </DialogHeader>
+          
+          {lastCompletedSession && (
+            <div className="space-y-4">
+              <div className="bg-green-50 dark:bg-green-950 rounded-lg p-3">
+                <div className="text-sm space-y-2">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Duration:</span>
+                    <span className="font-medium">{lastCompletedSession.actualTime}m</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Focus Time:</span>
+                    <span className="font-medium">{lastCompletedSession.duration}m planned</span>
+                  </div>
+                  {lastCompletedSession.task && (
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Task:</span>
+                      <span className="font-medium text-xs">{lastCompletedSession.task.title}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+              
+              {lastCompletedSession.task && lastCompletedSession.shouldSuggestCompletion && (
+                <div className="bg-blue-50 dark:bg-blue-950 rounded-lg p-3">
+                  <p className="text-sm text-blue-700 dark:text-blue-300 mb-2">
+                    🎉 You've completed multiple sessions on this task!
+                  </p>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      updateTaskMutation.mutate({
+                        id: lastCompletedSession.task.id,
+                        status: "completed"
+                      });
+                      setShowCompletionDialog(false);
+                      toast({
+                        title: "✅ Task Completed!",
+                        description: `"${lastCompletedSession.task.title}" marked as complete`,
+                      });
+                    }}
+                    className="w-full"
+                    data-testid="button-complete-task"
+                  >
+                    Mark Task as Complete
+                  </Button>
+                </div>
+              )}
+              
+              <div className="flex gap-2 pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSelectedCategory("break");
+                    setSelectedDuration(5);
+                    setShowCompletionDialog(false);
+                  }}
+                  className="flex-1"
+                  data-testid="button-take-break"
+                >
+                  Take a Break
+                </Button>
+                <Button
+                  onClick={() => {
+                    // Set up next session with recommendations
+                    if (recommendations?.suggestedTask) {
+                      setSelectedTaskId(recommendations.suggestedTask.id);
+                      setSelectedDuration(recommendations.suggestedDuration);
+                    }
+                    setShowCompletionDialog(false);
+                  }}
+                  className="flex-1"
+                  data-testid="button-next-session"
+                >
+                  Next Session
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
 
         </main>
       </div>
