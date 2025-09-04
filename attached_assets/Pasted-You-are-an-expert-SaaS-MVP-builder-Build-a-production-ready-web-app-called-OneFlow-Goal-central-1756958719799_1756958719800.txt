@@ -1,0 +1,174 @@
+You are an expert SaaS MVP builder. Build a production-ready web app called “OneFlow”.
+Goal: centralize tasks, meetings, notes, study courses, and Pomodoro focus into one place with WORKING integrations and a rich Insights page.
+
+========================
+CORE SCOPE (MUST WORK)
+========================
+1) Auth & Accounts
+- OAuth (Google) + Email/Password.
+- Integration tokens stored securely (encrypted, server-side).
+- Roles: owner (solo) now; team later.
+
+2) Integrations (2-way sync, robust)
+- Google Calendar:
+  - Pull: events (all-day + timed), attendees, hangoutLink.
+  - Push: create/update/delete events from app → reflect in GCal.
+  - Webhooks for real-time sync; background polling fallback with delta sync.
+  - Conflict resolution: last-write-wins + audit log. Timezone-aware (IANA).
+- Google Keep / Google Notes:
+  - Pull: notes, labels; Push: create/update/delete.
+  - Map to app “Notes”.
+- Asana:
+  - Pull/push tasks (title, description, due date, status, project, assignee, tags).
+- Notion:
+  - Pull/push tasks (database), notes (pages), bi-directional.
+- Trello:
+  - Pull/push cards (list, labels, due date, completed), board + list mapping.
+
+General Integration Rules:
+- Each integration has: connect, disconnect, status, last sync, error logs.
+- Rate-limit handling, pagination, retries (exponential backoff).
+- Sync engine with per-integration queues; idempotent upserts; “source_of_truth” field per record.
+- Data mapping tables per provider; store provider_id and last_provider_etag/rev.
+- Full audit trail for all writes (who/when/source).
+- Health checks and user-facing sync status (OK / Warning / Error with message).
+
+3) Core Features & Pages
+A) Dashboard (Home)
+   - Today timeline (meetings + tasks + scheduled study + pomodoros).
+   - Widgets: Today’s Meetings (join/open), My Tasks (quick actions), Quick Add (task/meeting/note).
+   - Connected tools panel (status + “Sync now”).
+
+B) Meetings Page
+   - Calendar (month/week/day) + list views.
+   - CRUD: create/edit/delete, reschedule, invitees, join link.
+   - 2-way sync with Google Calendar.
+   - Attach notes + auto-create action items (tasks).
+
+C) Tasks Page
+   - List + Kanban (To Do / In Progress / Done).
+   - CRUD + subtasks, priority, due date, tags.
+   - 2-way sync with Asana, Notion, Trello (toggle per project/board/db).
+
+D) Notes Page
+   - Rich-text notes with tags, pin to dashboard.
+   - 2-way sync with Google Keep and Notion pages.
+
+E) Pomodoro Page
+   - Task-linked timer (25/5 default; custom lengths; deep work 90/30).
+   - Session history with outcomes: Finished / Interrupted / Extended.
+   - Auto-log time to linked task; mark complete if chosen.
+
+F) Courses & Study Page
+   - CRUD Courses → Topics/Modules → planned study blocks.
+   - Schedule study sessions (blocks visible on calendar/dashboard).
+   - Track target hours vs completed hours; attach notes/resources.
+
+G) Insights Page (Charts & Reports)
+   - Time distribution: Meetings vs Tasks vs Study vs Breaks (daily/weekly/monthly).
+   - Productivity: tasks completed, overdue trend, completion rate by priority.
+   - Pomodoro analytics: sessions/day, average focus length, interruption rate, streaks.
+   - Study analytics: hours per course, topic completion %, weekly heatmap.
+   - Meetings analytics: hours in meetings, late/missed, reschedules, top participants.
+   - Integration coverage: items by source, sync errors, last sync times.
+   - Filters by date range, source, project/course, tag.
+   - Export CSV/PNG; schedule weekly summary email.
+
+========================
+AI LAYER
+========================
+- Natural language add: “Meeting with Ahmed tomorrow 3pm → 45m” → create in Google Calendar + app.
+- Daily summary: top priorities, upcoming meetings, study plan, overdue tasks.
+- Smart suggestions: reorder today by urgency/effort; propose study blocks to hit goals.
+
+========================
+TECH STACK (suggested)
+========================
+- Frontend: Next.js + Tailwind; React Query; FullCalendar for calendar; Recharts for charts.
+- Backend: Node/TypeScript (Express/Nest); Postgres (Supabase) + Redis queue; Prisma ORM.
+- Background jobs: BullMQ/Redis for sync pipelines + webhooks processing.
+- Notifications: OneSignal (push) + SendGrid (email).
+- Environment: Docker; .env for secrets; OpenAPI (Swagger) docs.
+
+========================
+DATA MODEL (high-level)
+========================
+users(id, name, email, tz, created_at)
+integrations(id, user_id, provider, status, access_token, refresh_token, scopes, last_sync_at, error_message)
+meetings(id, user_id, title, description, start_at, end_at, location, join_url, provider, provider_id, status, updated_from, updated_at)
+tasks(id, user_id, title, description, priority, due_date, status, board, provider, provider_id, project_ref, updated_from, updated_at)
+notes(id, user_id, title, body, tags[], pinned, provider, provider_id, updated_from, updated_at)
+courses(id, user_id, name, target_hours, progress_hours, tags[], created_at)
+course_topics(id, course_id, name, order_index, target_hours, progress_hours)
+study_blocks(id, user_id, course_id, topic_id, start_at, end_at, status)
+pomodoros(id, user_id, task_id, started_at, ended_at, duration_min, outcome, interruption_reason)
+audit_logs(id, user_id, entity, entity_id, action, source, payload_json, created_at)
+sync_checkpoints(id, user_id, provider, cursor/token, last_run_at)
+events_analytics(id, user_id, type, meta_json, created_at)
+
+Notes:
+- provider & provider_id exist on meetings/tasks/notes for reconciliation.
+- updated_from enum: 'local' | 'provider' | 'ai' (helps conflict resolution).
+- Indexes: (user_id, provider, provider_id), (user_id, start_at), (user_id, due_date).
+
+========================
+INTEGRATION FLOWS (examples)
+========================
+Google Calendar:
+- OAuth → store tokens.
+- Webhooks for channels; verify, renew.
+- On webhook: fetch by sync token (delta), upsert events → map attendees, hangoutLink.
+- On local change: push to GCal; handle 409 conflicts by fetching latest → merge → retry.
+
+Asana/Trello/Notion:
+- Select project/board/database to sync.
+- Poll/webhook for changes; upsert to tasks table.
+- Push local task changes back; keep mapping table (task_provider_map).
+
+Google Keep:
+- Pull/push notes; map labels to tags; support pin.
+
+========================
+INSIGHTS IMPLEMENTATION
+========================
+- Materialized views or nightly jobs to aggregate:
+  - focus_time_daily(user_id, date, minutes)
+  - tasks_completed_daily(user_id, date, count)
+  - meetings_minutes_daily(user_id, date, minutes)
+  - study_minutes_by_course_weekly(user_id, course_id, week, minutes)
+- Recharts visualizations: line (trends), bar (distribution), pie (sources), heatmap (study).
+- Filters: date range, provider, priority, course, tag.
+
+========================
+UX REQUIREMENTS
+========================
+- Global command bar (⌘K): /task, /meeting, /note, /study.
+- Quick Add modal everywhere.
+- Kanban drag & drop; drag task to calendar to schedule.
+- Toasts + inline error states for sync failures.
+- Light/Dark mode; responsive; accessible (keyboard + ARIA).
+
+========================
+ACCEPTANCE CRITERIA
+========================
+- Connect/disconnect each provider; see status + last sync time.
+- Create/edit/delete meeting locally → appears in Google Calendar within 60s.
+- External change in Google Calendar → reflected in app within 60s (webhook) or 5 min (poll).
+- Create/edit/delete task locally → updates Asana/Notion/Trello (where mapped).
+- Notes created in app → appear in Google Keep (and vice versa).
+- Pomodoro session linked to a task; upon completion it logs history and increments task progress.
+- Insights page renders charts for last 7/30/90 days with working filters and exports.
+- All writes visible in audit log; all errors visible in integration logs.
+
+========================
+TEST PLAN (ESSENTIAL)
+========================
+- Unit tests for mapping & conflict resolution.
+- Integration tests: OAuth flows, webhook handlers, push-pull symmetry.
+- E2E paths: connect providers → create items → verify in providers → modify in providers → verify in app.
+- Load test sync queues with 5k items; verify idempotency and no dupes.
+- Timezone tests (DST changes, cross-timezone invites).
+
+Deliver:
+- Running app (Docker), seed data, demo users, sample charts.
+- Swagger/OpenAPI docs, README with env setup, CI script.

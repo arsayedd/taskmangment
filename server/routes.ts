@@ -9,7 +9,14 @@ import {
   insertTaskSchema, 
   insertMeetingSchema, 
   insertReminderSchema, 
-  insertNoteSchema 
+  insertNoteSchema,
+  insertPomodoroSessionSchema,
+  insertCourseSchema,
+  insertCourseTopicSchema,
+  insertStudySessionSchema,
+  insertHabitSchema,
+  insertHabitLogSchema,
+  insertJournalEntrySchema
 } from "@shared/schema";
 import { format } from 'date-fns';
 
@@ -532,6 +539,88 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error generating recommendations:", error);
       res.status(500).json({ message: "Failed to generate recommendations" });
+    }
+  });
+
+  // Pomodoro Sessions API
+  app.get('/api/pomodoro-sessions', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const sessions = await storage.getPomodoroSessions(userId);
+      res.json(sessions);
+    } catch (error) {
+      console.error("Error fetching pomodoro sessions:", error);
+      res.status(500).json({ message: "Failed to fetch pomodoro sessions" });
+    }
+  });
+
+  app.post('/api/pomodoro-sessions', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const validatedData = insertPomodoroSessionSchema.parse({ ...req.body, userId });
+      const session = await storage.createPomodoroSession(validatedData);
+      res.status(201).json(session);
+    } catch (error) {
+      console.error("Error creating pomodoro session:", error);
+      res.status(500).json({ message: "Failed to create pomodoro session" });
+    }
+  });
+
+  app.get('/api/pomodoro-stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const stats = await storage.getPomodoroStats(userId);
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching pomodoro stats:", error);
+      res.status(500).json({ message: "Failed to fetch pomodoro stats" });
+    }
+  });
+
+  // Courses API
+  app.get('/api/courses', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const courses = await storage.getCourses(userId);
+      res.json(courses);
+    } catch (error) {
+      console.error("Error fetching courses:", error);
+      res.status(500).json({ message: "Failed to fetch courses" });
+    }
+  });
+
+  app.post('/api/courses', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const validatedData = insertCourseSchema.parse({ ...req.body, userId });
+      const course = await storage.createCourse(validatedData);
+      res.status(201).json(course);
+    } catch (error) {
+      console.error("Error creating course:", error);
+      res.status(500).json({ message: "Failed to create course" });
+    }
+  });
+
+  app.get('/api/study-stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const stats = await storage.getStudyStats(userId);
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching study stats:", error);
+      res.status(500).json({ message: "Failed to fetch study stats" });
+    }
+  });
+
+  // Course Topics API
+  app.post('/api/course-topics', isAuthenticated, async (req: any, res) => {
+    try {
+      const validatedData = insertCourseTopicSchema.parse(req.body);
+      const topic = await storage.createCourseTopic(validatedData);
+      res.status(201).json(topic);
+    } catch (error) {
+      console.error("Error creating course topic:", error);
+      res.status(500).json({ message: "Failed to create course topic" });
     }
   });
 

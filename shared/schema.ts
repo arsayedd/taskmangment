@@ -103,6 +103,100 @@ export const notes = pgTable("notes", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Pomodoro Sessions table
+export const pomodoroSessions = pgTable("pomodoro_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  taskId: varchar("task_id").references(() => tasks.id, { onDelete: 'set null' }),
+  duration: integer("duration").notNull().default(25), // minutes
+  actualDuration: integer("actual_duration"), // minutes actually worked
+  category: varchar("category").notNull().default("work"), // work, study, reading, deep-work
+  isCompleted: boolean("is_completed").notNull().default(false),
+  wasInterrupted: boolean("was_interrupted").notNull().default(false),
+  startTime: timestamp("start_time").notNull(),
+  endTime: timestamp("end_time"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Courses table
+export const courses = pgTable("courses", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  targetHours: integer("target_hours").notNull().default(0),
+  hoursStudied: integer("hours_studied").notNull().default(0),
+  color: varchar("color").notNull().default("#3b82f6"),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Course Topics/Modules table
+export const courseTopics = pgTable("course_topics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  courseId: varchar("course_id").notNull().references(() => courses.id, { onDelete: 'cascade' }),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  estimatedHours: integer("estimated_hours").notNull().default(1),
+  actualHours: integer("actual_hours").notNull().default(0),
+  isCompleted: boolean("is_completed").notNull().default(false),
+  orderIndex: integer("order_index").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Study Sessions table
+export const studySessions = pgTable("study_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  courseId: varchar("course_id").notNull().references(() => courses.id, { onDelete: 'cascade' }),
+  topicId: varchar("topic_id").references(() => courseTopics.id, { onDelete: 'set null' }),
+  scheduledDate: timestamp("scheduled_date").notNull(),
+  scheduledDuration: integer("scheduled_duration").notNull().default(60), // minutes
+  actualDuration: integer("actual_duration"), // minutes actually studied
+  isCompleted: boolean("is_completed").notNull().default(false),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Habits table
+export const habits = pgTable("habits", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  category: varchar("category").notNull().default("personal"), // personal, health, learning, work
+  targetFrequency: varchar("target_frequency").notNull().default("daily"), // daily, weekly, monthly
+  color: varchar("color").notNull().default("#10b981"),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Habit Logs table
+export const habitLogs = pgTable("habit_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  habitId: varchar("habit_id").notNull().references(() => habits.id, { onDelete: 'cascade' }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  date: timestamp("date").notNull(),
+  isCompleted: boolean("is_completed").notNull().default(true),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Journal Entries table
+export const journalEntries = pgTable("journal_entries", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  date: timestamp("date").notNull(),
+  content: text("content").notNull(),
+  mood: varchar("mood"), // happy, neutral, sad, excited, stressed
+  productivity: integer("productivity"), // 1-10 scale
+  tags: text("tags").array(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   tasks: many(tasks),
@@ -110,10 +204,17 @@ export const usersRelations = relations(users, ({ many }) => ({
   reminders: many(reminders),
   prayerTimes: many(prayerTimes),
   notes: many(notes),
+  pomodoroSessions: many(pomodoroSessions),
+  courses: many(courses),
+  studySessions: many(studySessions),
+  habits: many(habits),
+  habitLogs: many(habitLogs),
+  journalEntries: many(journalEntries),
 }));
 
-export const tasksRelations = relations(tasks, ({ one }) => ({
+export const tasksRelations = relations(tasks, ({ one, many }) => ({
   user: one(users, { fields: [tasks.userId], references: [users.id] }),
+  pomodoroSessions: many(pomodoroSessions),
 }));
 
 export const meetingsRelations = relations(meetings, ({ one }) => ({
@@ -130,6 +231,41 @@ export const prayerTimesRelations = relations(prayerTimes, ({ one }) => ({
 
 export const notesRelations = relations(notes, ({ one }) => ({
   user: one(users, { fields: [notes.userId], references: [users.id] }),
+}));
+
+export const pomodoroSessionsRelations = relations(pomodoroSessions, ({ one }) => ({
+  user: one(users, { fields: [pomodoroSessions.userId], references: [users.id] }),
+  task: one(tasks, { fields: [pomodoroSessions.taskId], references: [tasks.id] }),
+}));
+
+export const coursesRelations = relations(courses, ({ one, many }) => ({
+  user: one(users, { fields: [courses.userId], references: [users.id] }),
+  topics: many(courseTopics),
+  studySessions: many(studySessions),
+}));
+
+export const courseTopicsRelations = relations(courseTopics, ({ one }) => ({
+  course: one(courses, { fields: [courseTopics.courseId], references: [courses.id] }),
+}));
+
+export const studySessionsRelations = relations(studySessions, ({ one }) => ({
+  user: one(users, { fields: [studySessions.userId], references: [users.id] }),
+  course: one(courses, { fields: [studySessions.courseId], references: [courses.id] }),
+  topic: one(courseTopics, { fields: [studySessions.topicId], references: [courseTopics.id] }),
+}));
+
+export const habitsRelations = relations(habits, ({ one, many }) => ({
+  user: one(users, { fields: [habits.userId], references: [users.id] }),
+  logs: many(habitLogs),
+}));
+
+export const habitLogsRelations = relations(habitLogs, ({ one }) => ({
+  user: one(users, { fields: [habitLogs.userId], references: [users.id] }),
+  habit: one(habits, { fields: [habitLogs.habitId], references: [habits.id] }),
+}));
+
+export const journalEntriesRelations = relations(journalEntries, ({ one }) => ({
+  user: one(users, { fields: [journalEntries.userId], references: [users.id] }),
 }));
 
 // Insert schemas
@@ -157,6 +293,43 @@ export const insertNoteSchema = createInsertSchema(notes).omit({
   updatedAt: true,
 });
 
+export const insertPomodoroSessionSchema = createInsertSchema(pomodoroSessions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCourseSchema = createInsertSchema(courses).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCourseTopicSchema = createInsertSchema(courseTopics).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertStudySessionSchema = createInsertSchema(studySessions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertHabitSchema = createInsertSchema(habits).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertHabitLogSchema = createInsertSchema(habitLogs).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertJournalEntrySchema = createInsertSchema(journalEntries).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -169,3 +342,19 @@ export type InsertReminder = z.infer<typeof insertReminderSchema>;
 export type PrayerTime = typeof prayerTimes.$inferSelect;
 export type Note = typeof notes.$inferSelect;
 export type InsertNote = z.infer<typeof insertNoteSchema>;
+
+// Types for new tables
+export type PomodoroSession = typeof pomodoroSessions.$inferSelect;
+export type InsertPomodoroSession = z.infer<typeof insertPomodoroSessionSchema>;
+export type Course = typeof courses.$inferSelect;
+export type InsertCourse = z.infer<typeof insertCourseSchema>;
+export type CourseTopic = typeof courseTopics.$inferSelect;
+export type InsertCourseTopic = z.infer<typeof insertCourseTopicSchema>;
+export type StudySession = typeof studySessions.$inferSelect;
+export type InsertStudySession = z.infer<typeof insertStudySessionSchema>;
+export type Habit = typeof habits.$inferSelect;
+export type InsertHabit = z.infer<typeof insertHabitSchema>;
+export type HabitLog = typeof habitLogs.$inferSelect;
+export type InsertHabitLog = z.infer<typeof insertHabitLogSchema>;
+export type JournalEntry = typeof journalEntries.$inferSelect;
+export type InsertJournalEntry = z.infer<typeof insertJournalEntrySchema>;
