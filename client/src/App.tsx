@@ -30,15 +30,16 @@ function Router() {
 
   return (
     <Switch>
+      {/* Always accessible auth routes */}
+      <Route path="/signin" component={SignIn} />
+      <Route path="/register" component={Register} />
+      
       {isLoading || !isAuthenticated ? (
-        <>
-          <Route path="/" component={Landing} />
-          <Route path="/signin" component={SignIn} />
-          <Route path="/register" component={Register} />
-        </>
+        <Route path="/" component={Landing} />
       ) : (
         <>
           <Route path="/" component={Dashboard} />
+          <Route path="/dashboard" component={Dashboard} />
           <Route path="/calendar" component={Calendar} />
           <Route path="/tasks" component={Tasks} />
           <Route path="/reminders" component={Reminders} />
