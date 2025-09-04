@@ -12,6 +12,8 @@ import PendingTasks from "@/components/dashboard/PendingTasks";
 import PrayerTimes from "@/components/dashboard/PrayerTimes";
 import AIAssistant from "@/components/dashboard/AIAssistant";
 import AISummary from "@/components/dashboard/AISummary";
+import PomodoroTimer from "@/components/PomodoroTimer";
+import ProductivityStreaks from "@/components/ProductivityStreaks";
 
 export default function Dashboard() {
   const { toast } = useToast();
@@ -97,11 +99,17 @@ export default function Dashboard() {
 
             {/* Right Column - Widgets */}
             <div className="space-y-6">
+              <PomodoroTimer />
               <TodaysMeetings meetings={safeData.meetings || []} />
               <PendingTasks tasks={safeData.tasks || []} />
               <PrayerTimes prayerTimes={safeData.prayerTimes} />
               <AIAssistant />
             </div>
+          </div>
+          
+          {/* Full Width - Productivity Stats */}
+          <div className="mt-6">
+            <ProductivityStreaks />
           </div>
         </main>
       </div>
