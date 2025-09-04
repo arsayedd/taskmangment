@@ -184,10 +184,7 @@ export default function Meetings() {
   // Mutations
   const createMeetingMutation = useMutation({
     mutationFn: async (data: Partial<Meeting>) => {
-      return await apiRequest('/api/meetings', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      });
+      return await apiRequest('/api/meetings', 'POST', data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/meetings"] });
@@ -202,10 +199,7 @@ export default function Meetings() {
 
   const updateMeetingMutation = useMutation({
     mutationFn: async ({ id, ...data }: Partial<Meeting> & { id: string }) => {
-      return await apiRequest(`/api/meetings/${id}`, {
-        method: 'PATCH',
-        body: JSON.stringify(data),
-      });
+      return await apiRequest(`/api/meetings/${id}`, 'PATCH', data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/meetings"] });
@@ -220,9 +214,7 @@ export default function Meetings() {
 
   const deleteMeetingMutation = useMutation({
     mutationFn: async (meetingId: string) => {
-      return await apiRequest(`/api/meetings/${meetingId}`, {
-        method: 'DELETE',
-      });
+      return await apiRequest(`/api/meetings/${meetingId}`, 'DELETE');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/meetings"] });
@@ -235,9 +227,7 @@ export default function Meetings() {
 
   const syncGoogleCalendarMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('/api/meetings/sync-google-calendar', {
-        method: 'POST',
-      });
+      return await apiRequest('/api/meetings/sync-google-calendar', 'POST');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/meetings"] });
@@ -250,12 +240,9 @@ export default function Meetings() {
 
   const generateSmartAgendaMutation = useMutation({
     mutationFn: async (meetingData: any) => {
-      return await apiRequest('/api/meetings/generate-agenda', {
-        method: 'POST',
-        body: JSON.stringify(meetingData),
-      });
+      return await apiRequest('/api/meetings/generate-agenda', 'POST', meetingData);
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       setMeetingForm(prev => ({
         ...prev,
         agenda: data.agenda,
