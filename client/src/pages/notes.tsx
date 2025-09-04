@@ -849,7 +849,7 @@ export default function Notes() {
                           <SelectValue placeholder="Select a task to link" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">No task linked</SelectItem>
+                          <SelectItem value="none">No task linked</SelectItem>
                           {tasks.map(task => (
                             <SelectItem key={task.id} value={task.id}>{task.title}</SelectItem>
                           ))}
@@ -867,7 +867,7 @@ export default function Notes() {
                           <SelectValue placeholder="Select a meeting to link" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">No meeting linked</SelectItem>
+                          <SelectItem value="none">No meeting linked</SelectItem>
                           {meetings.map(meeting => (
                             <SelectItem key={meeting.id} value={meeting.id}>{meeting.title}</SelectItem>
                           ))}
