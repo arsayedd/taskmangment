@@ -31,6 +31,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import Sidebar from "@/components/dashboard/Sidebar";
+import Header from "@/components/dashboard/Header";
 import type { Course, CourseTopic, StudySession, InsertCourse, InsertCourseTopic } from "@shared/schema";
 import { insertCourseSchema, insertCourseTopicSchema } from "@shared/schema";
 
@@ -185,7 +187,12 @@ export default function Courses() {
   }
 
   return (
-    <div className="container mx-auto p-6" data-testid="page-courses">
+    <div className="flex h-screen bg-background" data-testid="page-courses">
+      <Sidebar />
+      <div className="flex-1 overflow-hidden">
+        <Header />
+        
+        <main className="flex-1 overflow-y-auto p-6">
       <div className="mb-8">
         <div className="flex justify-between items-start">
           <div>
@@ -731,6 +738,8 @@ export default function Courses() {
           )}
         </DialogContent>
       </Dialog>
+        </main>
+      </div>
     </div>
   );
 }

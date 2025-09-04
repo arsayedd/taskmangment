@@ -29,6 +29,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import Sidebar from "@/components/dashboard/Sidebar";
+import Header from "@/components/dashboard/Header";
 
 interface Task {
   id: string;
@@ -243,7 +245,12 @@ export default function Pomodoro() {
   const categoryInfo = CATEGORIES.find(c => c.value === selectedCategory);
 
   return (
-    <div className="container mx-auto p-6" data-testid="page-pomodoro">
+    <div className="flex h-screen bg-background" data-testid="page-pomodoro">
+      <Sidebar />
+      <div className="flex-1 overflow-hidden">
+        <Header />
+        
+        <main className="flex-1 overflow-y-auto p-6">
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-2 flex items-center gap-3" data-testid="title-page">
           <Timer className="h-8 w-8 text-red-500" />
@@ -337,6 +344,45 @@ export default function Pomodoro() {
                       <Settings className="h-5 w-5" />
                     </Button>
                   </DialogTrigger>
+                  <DialogContent className="max-w-md">
+                    <DialogHeader>
+                      <DialogTitle>Pomodoro Settings</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                      <div>
+                        <h4 className="font-medium mb-2">Smart Suggestions</h4>
+                        <div className="text-sm text-muted-foreground space-y-1">
+                          <p>• You focus best in the morning - schedule important tasks then</p>
+                          <p>• Take breaks every 2 sessions for peak performance</p>
+                          <p>• Your average session length is 23 minutes</p>
+                        </div>
+                      </div>
+                      
+                      <div>
+                        <h4 className="font-medium mb-2">Automatic Features</h4>
+                        <div className="space-y-2">
+                          <label className="flex items-center space-x-2 text-sm">
+                            <input type="checkbox" defaultChecked />
+                            <span>Auto-start breaks after focus sessions</span>
+                          </label>
+                          <label className="flex items-center space-x-2 text-sm">
+                            <input type="checkbox" defaultChecked />
+                            <span>Mark task complete when finishing session</span>
+                          </label>
+                          <label className="flex items-center space-x-2 text-sm">
+                            <input type="checkbox" defaultChecked />
+                            <span>Send break reminders</span>
+                          </label>
+                        </div>
+                      </div>
+
+                      <div className="flex justify-end pt-4">
+                        <Button onClick={() => setIsSettingsOpen(false)}>
+                          Save Settings
+                        </Button>
+                      </div>
+                    </div>
+                  </DialogContent>
                 </Dialog>
               </div>
 
@@ -514,46 +560,8 @@ export default function Pomodoro() {
         </div>
       </div>
 
-      {/* Settings Dialog */}
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>Pomodoro Settings</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4">
-          <div>
-            <h4 className="font-medium mb-2">Smart Suggestions</h4>
-            <div className="text-sm text-muted-foreground space-y-1">
-              <p>• You focus best in the morning - schedule important tasks then</p>
-              <p>• Take breaks every 2 sessions for peak performance</p>
-              <p>• Your average session length is 23 minutes</p>
-            </div>
-          </div>
-          
-          <div>
-            <h4 className="font-medium mb-2">Automatic Features</h4>
-            <div className="space-y-2">
-              <label className="flex items-center space-x-2 text-sm">
-                <input type="checkbox" defaultChecked />
-                <span>Auto-start breaks after focus sessions</span>
-              </label>
-              <label className="flex items-center space-x-2 text-sm">
-                <input type="checkbox" defaultChecked />
-                <span>Mark task complete when finishing session</span>
-              </label>
-              <label className="flex items-center space-x-2 text-sm">
-                <input type="checkbox" defaultChecked />
-                <span>Send break reminders</span>
-              </label>
-            </div>
-          </div>
-
-          <div className="flex justify-end pt-4">
-            <Button onClick={() => setIsSettingsOpen(false)}>
-              Save Settings
-            </Button>
-          </div>
-        </div>
-      </DialogContent>
+        </main>
+      </div>
     </div>
   );
 }

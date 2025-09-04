@@ -36,6 +36,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import Sidebar from "@/components/dashboard/Sidebar";
+import Header from "@/components/dashboard/Header";
 import { KanbanTask, KanbanColumn } from "@/components/kanban/KanbanComponents";
 import type { Task, InsertTask } from "@shared/schema";
 import { insertTaskSchema } from "@shared/schema";
@@ -216,7 +218,12 @@ export default function Kanban() {
   }
 
   return (
-    <div className="container mx-auto p-6" data-testid="page-kanban">
+    <div className="flex h-screen bg-background" data-testid="page-kanban">
+      <Sidebar />
+      <div className="flex-1 overflow-hidden">
+        <Header />
+        
+        <main className="flex-1 overflow-y-auto p-6">
       <div className="mb-8">
         <div className="flex justify-between items-start">
           <div>
@@ -403,6 +410,8 @@ export default function Kanban() {
           </form>
         </DialogContent>
       </Dialog>
+        </main>
+      </div>
     </div>
   );
 }
