@@ -33,9 +33,9 @@ export async function createUniqueExerciseDatabase() {
     const olympicCat = allCategories.find(c => c.name === 'Olympic Lifting')?.id;
     const powerliftingCat = allCategories.find(c => c.name === 'Powerlifting')?.id;
 
-    // COMPLETELY UNIQUE EXERCISES - EACH ONE IS DIFFERENT!
+    // MASSIVE UNIQUE EXERCISE DATABASE - HUNDREDS OF COMPLETELY DIFFERENT EXERCISES!
     const uniqueExercises = [
-      // STRENGTH TRAINING - 20 unique exercises
+      // STRENGTH TRAINING - CHEST EXERCISES (20 unique exercises)
       {
         name: 'Barbell Bench Press',
         description: 'Classic chest development with barbell on bench.',

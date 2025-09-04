@@ -40,8 +40,8 @@ import {
 import { format } from 'date-fns';
 // Removed Replit Auth dependency - using custom authentication only
 
-// Import unique exercise database
-import { createUniqueExerciseDatabase } from "./unique_exercises";
+// Import expanded exercise database
+import { createExpandedExerciseDatabase } from "./expanded_exercises";
 
 // Comprehensive exercise database seeder
 async function seedExerciseDatabase() {
@@ -2617,8 +2617,8 @@ async function seedExerciseDatabase() {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Seed unique exercise database on startup
-  await createUniqueExerciseDatabase();
+  // Seed massive expanded exercise database on startup
+  await createExpandedExerciseDatabase();
   
   // Session configuration
   const pgStore = connectPg(session);
