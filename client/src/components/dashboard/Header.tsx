@@ -39,7 +39,7 @@ export default function Header() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
   
-  const safeUser = user || {};
+  const safeUser = user || { firstName: '', email: '', profileImageUrl: '' };
   const today = new Date();
   const dayName = format(today, 'EEEE');
   const formattedDate = format(today, 'MMMM d, yyyy');
