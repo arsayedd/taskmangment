@@ -83,6 +83,8 @@ export default function Tasks() {
   const [filter, setFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedTasks, setSelectedTasks] = useState<string[]>([]);
+  const [showBulkActions, setShowBulkActions] = useState(false);
 
   // Form states
   const [taskForm, setTaskForm] = useState({
@@ -319,6 +321,113 @@ export default function Tasks() {
     });
   };
 
+  // Bulk task management functions
+  const handleSelectTask = (taskId: string) => {
+    setSelectedTasks(prev => 
+      prev.includes(taskId) 
+        ? prev.filter(id => id !== taskId)
+        : [...prev, taskId]
+    );
+  };
+
+  const handleSelectAll = () => {
+    const visibleTaskIds = filteredTasks.map(task => task.id);
+    setSelectedTasks(visibleTaskIds);
+  };
+
+  const handleDeselectAll = () => {
+    setSelectedTasks([]);
+  };
+
+  const handleBulkMarkDone = () => {
+    selectedTasks.forEach(taskId => {
+      const task = tasks.find(t => t.id === taskId);
+      if (task && task.status !== 'completed') {
+        updateTaskMutation.mutate({
+          id: taskId,
+          status: 'completed',
+          actualDuration: task.estimatedDuration
+        });
+      }
+    });
+    setSelectedTasks([]);
+    toast({
+      title: "Bulk Action Completed",
+      description: `${selectedTasks.length} tasks marked as done!`,
+    });
+  };
+
+  const handleBulkReschedule = () => {
+    const newDate = prompt('Enter new due date for selected tasks (YYYY-MM-DD):');
+    if (newDate && newDate.trim()) {
+      selectedTasks.forEach(taskId => {
+        updateTaskMutation.mutate({
+          id: taskId,
+          dueDate: new Date(newDate).toISOString()
+        });
+      });
+      setSelectedTasks([]);
+      toast({
+        title: "Bulk Rescheduled",
+        description: `${selectedTasks.length} tasks rescheduled to ${newDate}`,
+      });
+    }
+  };
+
+  const handleBulkSetPriority = (priority: 'high' | 'medium' | 'low') => {
+    selectedTasks.forEach(taskId => {
+      updateTaskMutation.mutate({
+        id: taskId,
+        priority: priority
+      });
+    });
+    setSelectedTasks([]);
+    toast({
+      title: "Priority Updated",
+      description: `${selectedTasks.length} tasks set to ${priority} priority`,
+    });
+  };
+
+  const handleBulkDelete = () => {
+    if (confirm(`Are you sure you want to delete ${selectedTasks.length} tasks?`)) {
+      selectedTasks.forEach(taskId => {
+        deleteTaskMutation.mutate(taskId);
+      });
+      setSelectedTasks([]);
+      toast({
+        title: "Tasks Deleted",
+        description: `${selectedTasks.length} tasks have been deleted`,
+      });
+    }
+  };
+
+  // Sync all pending tasks to high priority
+  const syncPendingTasks = useMutation({
+    mutationFn: async () => {
+      const pendingTasks = tasks.filter(t => t.status === 'pending');
+      await Promise.all(
+        pendingTasks.map(task => 
+          apiRequest(`/api/tasks/${task.id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ 
+              priority: 'high',
+              status: 'pending' // Ensure status stays pending during sync
+            })
+          })
+        )
+      );
+      return pendingTasks.length;
+    },
+    onSuccess: (count) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks/insights"] });
+      toast({
+        title: "Pending Tasks Synced",
+        description: `${count} pending tasks synchronized and prioritized`,
+      });
+    },
+  });
+
   // Filter tasks based on current filters
   const filteredTasks = tasks.filter(task => {
     const matchesStatus = filter === 'all' || 
@@ -376,6 +485,17 @@ export default function Tasks() {
                 </p>
               </div>
               <div className="flex gap-2">
+                <Button
+                  onClick={() => syncPendingTasks.mutate()}
+                  disabled={syncPendingTasks.isPending}
+                  variant="default"
+                  className="bg-blue-600 hover:bg-blue-700"
+                  data-testid="button-sync-pending"
+                >
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  {syncPendingTasks.isPending ? 'Syncing...' : 'Sync Pending'}
+                </Button>
+
                 <Button
                   onClick={() => smartPrioritizeMutation.mutate()}
                   disabled={smartPrioritizeMutation.isPending}
@@ -570,6 +690,116 @@ export default function Tasks() {
             </Card>
           )}
 
+          {/* Bulk Actions Control Panel */}
+          <div className="mb-6 p-4 bg-muted/50 rounded-lg border">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <h3 className="font-medium text-lg">Task Control Center</h3>
+                <Badge variant="outline" data-testid="badge-total-tasks">
+                  {filteredTasks.length} tasks displayed
+                </Badge>
+                <Badge variant="outline" data-testid="badge-pending-tasks">
+                  {filteredTasks.filter(t => t.status === 'pending').length} pending
+                </Badge>
+                {selectedTasks.length > 0 && (
+                  <Badge variant="default" className="bg-blue-600" data-testid="badge-selected-tasks">
+                    {selectedTasks.length} selected
+                  </Badge>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleSelectAll}
+                  disabled={filteredTasks.length === 0}
+                  data-testid="button-select-all"
+                >
+                  <CheckSquare className="h-4 w-4 mr-1" />
+                  Select All
+                </Button>
+                
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleDeselectAll}
+                  disabled={selectedTasks.length === 0}
+                  data-testid="button-deselect-all"
+                >
+                  Clear
+                </Button>
+              </div>
+            </div>
+
+            {/* Bulk Actions Row */}
+            {selectedTasks.length > 0 && (
+              <div className="mt-4 pt-4 border-t flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  onClick={handleBulkMarkDone}
+                  className="bg-green-600 hover:bg-green-700"
+                  data-testid="button-bulk-mark-done"
+                >
+                  <CheckCircle2 className="h-4 w-4 mr-1" />
+                  Mark Done ({selectedTasks.length})
+                </Button>
+                
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleBulkReschedule}
+                  data-testid="button-bulk-reschedule"
+                >
+                  <Calendar className="h-4 w-4 mr-1" />
+                  Reschedule ({selectedTasks.length})
+                </Button>
+                
+                <div className="flex items-center gap-1">
+                  <span className="text-sm text-muted-foreground">Set Priority:</span>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleBulkSetPriority('high')}
+                    className="text-red-600 hover:text-red-700"
+                    data-testid="button-bulk-priority-high"
+                  >
+                    High
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleBulkSetPriority('medium')}
+                    className="text-orange-600 hover:text-orange-700"
+                    data-testid="button-bulk-priority-medium"
+                  >
+                    Medium
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleBulkSetPriority('low')}
+                    className="text-green-600 hover:text-green-700"
+                    data-testid="button-bulk-priority-low"
+                  >
+                    Low
+                  </Button>
+                </div>
+                
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleBulkDelete}
+                  className="text-red-600 hover:text-red-700 ml-auto"
+                  data-testid="button-bulk-delete"
+                >
+                  <Trash2 className="h-4 w-4 mr-1" />
+                  Delete ({selectedTasks.length})
+                </Button>
+              </div>
+            )}
+          </div>
+
           {/* Filters and Search */}
           <div className="flex flex-wrap gap-4 mb-6">
             <div className="flex items-center gap-2">
@@ -624,8 +854,17 @@ export default function Tasks() {
                 <CardContent>
                   <div className="space-y-3">
                     {projectTasks.map((task) => (
-                      <div key={task.id} className="flex items-center gap-3 p-3 rounded-lg border bg-card hover:shadow-sm transition-shadow">
+                      <div key={task.id} className={`flex items-center gap-3 p-3 rounded-lg border bg-card hover:shadow-sm transition-shadow ${
+                        selectedTasks.includes(task.id) ? 'ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-950' : ''
+                      }`}>
                         <div className="flex items-center gap-3 flex-1">
+                          <Checkbox
+                            checked={selectedTasks.includes(task.id)}
+                            onCheckedChange={() => handleSelectTask(task.id)}
+                            className="mr-2"
+                            data-testid={`checkbox-select-task-${task.id}`}
+                          />
+
                           <GripVertical className="h-4 w-4 text-muted-foreground cursor-move" />
                           
                           <Checkbox
