@@ -14,6 +14,7 @@ import AIAssistant from "@/components/dashboard/AIAssistant";
 import AISummary from "@/components/dashboard/AISummary";
 import PomodoroTimer from "@/components/PomodoroTimer";
 import ProductivityStreaks from "@/components/ProductivityStreaks";
+import SmartRecommendations from "@/components/SmartRecommendations";
 
 export default function Dashboard() {
   const { toast } = useToast();
@@ -99,6 +100,7 @@ export default function Dashboard() {
 
             {/* Right Column - Widgets */}
             <div className="space-y-6">
+              <SmartRecommendations />
               <PomodoroTimer />
               <TodaysMeetings meetings={safeData.meetings || []} />
               <PendingTasks tasks={safeData.tasks || []} />
