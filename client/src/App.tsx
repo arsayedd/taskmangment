@@ -13,6 +13,7 @@ import Reminders from "@/pages/reminders";
 import Settings from "@/pages/settings";
 import Meetings from "@/pages/meetings";
 import Notes from "@/pages/notes";
+import Integrations from "@/pages/integrations";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -29,6 +30,7 @@ function Router() {
           <Route path="/reminders" component={Reminders} />
           <Route path="/meetings" component={Meetings} />
           <Route path="/notes" component={Notes} />
+          <Route path="/integrations" component={Integrations} />
           <Route path="/settings" component={Settings} />
         </>
       )}

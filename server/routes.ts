@@ -269,12 +269,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Integration routes
   app.get('/api/integrations/status', isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
       const { integrationsManager } = await import('./integrations');
-      const statuses = await integrationsManager.getIntegrationStatuses();
+      const statuses = await integrationsManager.getIntegrationStatuses(userId);
       res.json(statuses);
     } catch (error) {
       console.error("Error fetching integration statuses:", error);
       res.status(500).json({ message: "Failed to fetch integration statuses" });
+    }
+  });
+
+  app.post('/api/integrations/connect', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { integration, credentials } = req.body;
+      
+      // Store integration credentials securely (in production, encrypt these)
+      await storage.saveIntegrationCredentials(userId, integration, credentials);
+      
+      res.json({ message: `Successfully connected to ${integration}` });
+    } catch (error) {
+      console.error("Error connecting integration:", error);
+      res.status(400).json({ message: "Failed to connect integration" });
+    }
+  });
+
+  app.delete('/api/integrations/:integration', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { integration } = req.params;
+      
+      await storage.removeIntegrationCredentials(userId, integration);
+      
+      res.json({ message: `Successfully disconnected from ${integration}` });
+    } catch (error) {
+      console.error("Error disconnecting integration:", error);
+      res.status(400).json({ message: "Failed to disconnect integration" });
     }
   });
 

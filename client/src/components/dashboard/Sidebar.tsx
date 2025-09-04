@@ -101,6 +101,18 @@ export default function Sidebar() {
           <span>Notes</span>
         </Link>
         <Link 
+          to="/integrations"
+          className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
+            location === '/integrations' 
+              ? 'bg-primary text-primary-foreground' 
+              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+          }`}
+          data-testid="nav-integrations"
+        >
+          <i className="fas fa-plug w-5"></i>
+          <span>Integrations</span>
+        </Link>
+        <Link 
           to="/settings"
           className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
             location === '/settings' 

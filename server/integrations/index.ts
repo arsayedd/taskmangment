@@ -14,35 +14,42 @@ export class IntegrationsManager {
     // Services will be initialized when needed
   }
 
-  async getIntegrationStatuses(): Promise<IntegrationStatus[]> {
-    // Return status for available integrations
-    return [
-      {
-        name: 'Google Calendar',
-        connected: !!process.env.GOOGLE_CALENDAR_CREDENTIALS,
-        error: process.env.GOOGLE_CALENDAR_CREDENTIALS ? undefined : 'API credentials required',
-      },
-      {
-        name: 'Asana',
-        connected: !!process.env.ASANA_API_KEY,
-        error: process.env.ASANA_API_KEY ? undefined : 'API key required',
-      },
-      {
-        name: 'Notion',
-        connected: !!process.env.NOTION_INTEGRATION_SECRET,
-        error: process.env.NOTION_INTEGRATION_SECRET ? undefined : 'Integration token required',
-      },
-      {
-        name: 'Trello',
-        connected: !!process.env.TRELLO_API_KEY,
-        error: process.env.TRELLO_API_KEY ? undefined : 'API key required',
-      },
-      {
-        name: 'Google Keep',
-        connected: false,
-        error: 'No official API available',
-      },
-    ];
+  async getIntegrationStatuses(userId: string): Promise<IntegrationStatus[]> {
+    const { storage } = await import('../storage');
+    
+    const statuses = [];
+    
+    // Check each integration
+    const integrations = ['Google Calendar', 'Notion', 'Asana', 'Trello'];
+    
+    for (const integration of integrations) {
+      try {
+        const credentials = await storage.getIntegrationCredentials(userId, integration);
+        const connected = !!credentials;
+        
+        statuses.push({
+          name: integration,
+          connected,
+          lastSync: connected ? new Date() : undefined,
+          error: connected ? undefined : 'Not configured',
+        });
+      } catch (error) {
+        statuses.push({
+          name: integration,
+          connected: false,
+          error: 'Configuration required',
+        });
+      }
+    }
+    
+    // Add Google Keep (no official API)
+    statuses.push({
+      name: 'Google Keep',
+      connected: false,
+      error: 'No official API available',
+    });
+    
+    return statuses;
   }
 
   async syncCalendar(userId: string) {

@@ -57,6 +57,11 @@ export interface IStorage {
   createNote(note: InsertNote): Promise<Note>;
   updateNote(id: string, note: Partial<InsertNote>): Promise<Note>;
   deleteNote(id: string): Promise<void>;
+  
+  // Integration operations
+  saveIntegrationCredentials(userId: string, integration: string, credentials: any): Promise<void>;
+  getIntegrationCredentials(userId: string, integration: string): Promise<any>;
+  removeIntegrationCredentials(userId: string, integration: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -279,6 +284,24 @@ export class DatabaseStorage implements IStorage {
 
   async deleteNote(id: string): Promise<void> {
     await db.delete(notes).where(eq(notes.id, id));
+  }
+  
+  // Integration credentials (stored in memory for development)
+  private integrationCredentials = new Map<string, any>();
+  
+  async saveIntegrationCredentials(userId: string, integration: string, credentials: any): Promise<void> {
+    const key = `${userId}-${integration}`;
+    this.integrationCredentials.set(key, credentials);
+  }
+  
+  async getIntegrationCredentials(userId: string, integration: string): Promise<any> {
+    const key = `${userId}-${integration}`;
+    return this.integrationCredentials.get(key);
+  }
+  
+  async removeIntegrationCredentials(userId: string, integration: string): Promise<void> {
+    const key = `${userId}-${integration}`;
+    this.integrationCredentials.delete(key);
   }
 }
 
