@@ -456,7 +456,7 @@ export default function Tasks() {
           </div>
 
           {/* Smart Recommendations Panel */}
-          {recommendations && recommendations.recommendations?.length > 0 && (
+          {recommendations && recommendations.recommendations && recommendations.recommendations.length > 0 && (
             <Card className="mb-6 border-purple-200 bg-purple-50 dark:bg-purple-950">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-purple-700 dark:text-purple-300">
@@ -497,7 +497,7 @@ export default function Tasks() {
           )}
 
           {/* Smart Insights Panel */}
-          {insights && insights.recommendations?.length > 0 && (
+          {insights && insights.recommendations && insights.recommendations.length > 0 && (
             <Card className="mb-6 border-blue-200 bg-blue-50 dark:bg-blue-950">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-blue-700 dark:text-blue-300">

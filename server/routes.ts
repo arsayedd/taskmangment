@@ -393,6 +393,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const recommendations = [];
       
+      // Only provide recommendations if there are tasks
+      if (tasks.length === 0) {
+        return res.json({ recommendations: [] });
+      }
+      
       // Based on time of day
       const hour = new Date().getHours();
       if (hour >= 9 && hour <= 11) {
@@ -448,27 +453,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Category focus
-      const categoryBreakdown = tasks.reduce((acc, task) => {
-        if (task.status === 'pending') {
+      // Category focus (only if there are enough pending tasks)
+      const pendingTasks = tasks.filter(t => t.status === 'pending');
+      if (pendingTasks.length >= 3) {
+        const categoryBreakdown = pendingTasks.reduce((acc, task) => {
           const cat = task.category || 'uncategorized';
           if (!acc[cat]) acc[cat] = [];
           acc[cat].push(task);
+          return acc;
+        }, {} as Record<string, any[]>);
+        
+        const largestCategory = Object.entries(categoryBreakdown)
+          .sort(([,a], [,b]) => b.length - a.length)[0];
+        
+        if (largestCategory && largestCategory[1].length >= 3) {
+          recommendations.push({
+            type: 'focus_session',
+            title: `Focus on ${largestCategory[0]} tasks`,
+            description: `You have ${largestCategory[1].length} pending ${largestCategory[0]} tasks`,
+            tasks: largestCategory[1].slice(0, 3).map(t => ({ id: t.id, title: t.title })),
+            icon: 'target'
+          });
         }
-        return acc;
-      }, {} as Record<string, any[]>);
-      
-      const largestCategory = Object.entries(categoryBreakdown)
-        .sort(([,a], [,b]) => b.length - a.length)[0];
-      
-      if (largestCategory && largestCategory[1].length >= 3) {
-        recommendations.push({
-          type: 'focus_session',
-          title: `Focus on ${largestCategory[0]} tasks`,
-          description: `You have ${largestCategory[1].length} pending ${largestCategory[0]} tasks`,
-          tasks: largestCategory[1].slice(0, 3).map(t => ({ id: t.id, title: t.title })),
-          icon: 'target'
-        });
       }
       
       res.json({ recommendations });
@@ -491,59 +497,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
         t.dueDate && new Date(t.dueDate) < new Date() && t.status !== 'completed'
       ).length;
       
-      const categoryBreakdown = tasks.reduce((acc, task) => {
+      const categoryBreakdown = totalTasks > 0 ? tasks.reduce((acc, task) => {
         const cat = task.category || 'uncategorized';
         if (!acc[cat]) acc[cat] = { total: 0, completed: 0 };
         acc[cat].total++;
         if (task.status === 'completed') acc[cat].completed++;
         return acc;
-      }, {} as Record<string, { total: number; completed: number }>);
+      }, {} as Record<string, { total: number; completed: number }>) : {};
       
-      const averageCompletionTime = tasks
-        .filter(t => t.actualDuration)
-        .reduce((sum, t) => sum + (t.actualDuration || 0), 0) / 
-        Math.max(tasks.filter(t => t.actualDuration).length, 1);
+      const tasksWithDuration = tasks.filter(t => t.actualDuration && t.actualDuration > 0);
+      const averageCompletionTime = tasksWithDuration.length > 0 
+        ? tasksWithDuration.reduce((sum, t) => sum + (t.actualDuration || 0), 0) / tasksWithDuration.length
+        : 0;
       
-      // Smart recommendations
+      // Smart recommendations (only generate if there are tasks)
       const recommendations = [];
       
-      if (overdueTasks > 0) {
-        recommendations.push({
-          type: 'urgent',
-          title: `${overdueTasks} overdue tasks need attention`,
-          action: 'Review and reschedule overdue tasks',
-          priority: 'high'
+      if (totalTasks === 0) {
+        // No recommendations if no tasks exist
+      } else {
+        if (overdueTasks > 0) {
+          recommendations.push({
+            type: 'urgent',
+            title: `${overdueTasks} overdue tasks need attention`,
+            action: 'Review and reschedule overdue tasks',
+            priority: 'high'
+          });
+        }
+        
+        if (totalTasks >= 3 && completedTasks / totalTasks < 0.7) {
+          recommendations.push({
+            type: 'productivity',
+            title: 'Consider breaking down large tasks',
+            action: 'Split complex tasks into smaller, manageable subtasks',
+            priority: 'medium'
+          });
+        }
+        
+        const upcomingDeadlines = tasks.filter(t => {
+          if (!t.dueDate || t.status === 'completed') return false;
+          const daysUntil = Math.ceil((new Date(t.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+          return daysUntil <= 3 && daysUntil >= 0;
         });
+        
+        if (upcomingDeadlines.length > 0) {
+          recommendations.push({
+            type: 'deadline',
+            title: `${upcomingDeadlines.length} tasks due soon`,
+            action: 'Focus on upcoming deadlines this week',
+            priority: 'high'
+          });
+        }
       }
       
-      if (completedTasks / totalTasks < 0.7) {
-        recommendations.push({
-          type: 'productivity',
-          title: 'Consider breaking down large tasks',
-          action: 'Split complex tasks into smaller, manageable subtasks',
-          priority: 'medium'
-        });
-      }
-      
-      const upcomingDeadlines = tasks.filter(t => {
+      const upcomingDeadlines = totalTasks > 0 ? tasks.filter(t => {
         if (!t.dueDate || t.status === 'completed') return false;
         const daysUntil = Math.ceil((new Date(t.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
         return daysUntil <= 3 && daysUntil >= 0;
-      });
-      
-      if (upcomingDeadlines.length > 0) {
-        recommendations.push({
-          type: 'deadline',
-          title: `${upcomingDeadlines.length} tasks due soon`,
-          action: 'Focus on upcoming deadlines this week',
-          priority: 'high'
-        });
-      }
-      
+      }) : [];
+
       res.json({
         totalTasks,
         completedTasks,
-        completionRate: Math.round((completedTasks / Math.max(totalTasks, 1)) * 100),
+        completionRate: totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0,
         overdueTasks,
         categoryBreakdown,
         averageCompletionTime: Math.round(averageCompletionTime),
