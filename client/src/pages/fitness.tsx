@@ -97,6 +97,7 @@ export default function Fitness() {
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [isWorkoutDialogOpen, setIsWorkoutDialogOpen] = useState(false);
   const [isExerciseDialogOpen, setIsExerciseDialogOpen] = useState(false);
+  const [isExerciseCreationOpen, setIsExerciseCreationOpen] = useState(false);
   const [isGoalDialogOpen, setIsGoalDialogOpen] = useState(false);
   const [activeWorkout, setActiveWorkout] = useState<ActiveWorkout | null>(null);
   const [editingExercise, setEditingExercise] = useState<Exercise | null>(null);
@@ -125,6 +126,21 @@ export default function Fitness() {
     category: 'strength',
     estimatedDuration: 60,
     exercises: [],
+  });
+  
+  // Exercise creation form state
+  const [exerciseForm, setExerciseForm] = useState({
+    name: '',
+    description: '',
+    instructions: '',
+    categoryId: '',
+    difficulty: 'beginner',
+    caloriesPerMinute: 8,
+    isCardio: false,
+    muscleGroups: [] as string[],
+    equipment: [] as string[],
+    videoUrl: '',
+    tagsInput: '',
   });
   
   const queryClient = useQueryClient();
@@ -191,6 +207,35 @@ export default function Fitness() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/fitness/exercise-progress'] });
       toast({ title: "Set Logged", description: "Progress recorded successfully" });
+    },
+  });
+
+  const createExerciseMutation = useMutation({
+    mutationFn: async (exerciseData: Partial<InsertExercise>) => {
+      return await apiRequest('/api/fitness/exercises', { method: 'POST', body: JSON.stringify(exerciseData), headers: { 'Content-Type': 'application/json' } });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/fitness/exercises'] });
+      toast({ title: "Success", description: "Exercise created successfully" });
+      setIsExerciseCreationOpen(false);
+      resetExerciseCreationForm();
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Error", 
+        description: error.message || "Failed to create exercise",
+        variant: "destructive"
+      });
+    },
+  });
+
+  const deleteExerciseMutation = useMutation({
+    mutationFn: async (exerciseId: string) => {
+      return await apiRequest(`/api/fitness/exercises/${exerciseId}`, { method: 'DELETE' });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/fitness/exercises'] });
+      toast({ title: "Success", description: "Exercise deleted successfully" });
     },
   });
 
@@ -261,6 +306,69 @@ export default function Fitness() {
     setEditingExercise(null);
   };
 
+  // Exercise creation form handlers
+  const resetExerciseCreationForm = () => {
+    setExerciseForm({
+      name: '',
+      description: '',
+      instructions: '',
+      categoryId: '',
+      difficulty: 'beginner',
+      caloriesPerMinute: 8,
+      isCardio: false,
+      muscleGroups: [],
+      equipment: [],
+      videoUrl: '',
+      tagsInput: '',
+    });
+  };
+
+  const handleExerciseFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value, type } = e.target;
+    setExerciseForm(prev => ({
+      ...prev,
+      [name]: type === 'number' ? Number(value) : value
+    }));
+  };
+
+  const handleCreateExercise = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!exerciseForm.name || !exerciseForm.description || !exerciseForm.instructions || !exerciseForm.categoryId) {
+      toast({
+        title: "Validation Error",
+        description: "Please fill in all required fields",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (exerciseForm.muscleGroups.length === 0) {
+      toast({
+        title: "Validation Error", 
+        description: "Please select at least one muscle group",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const exerciseData: Partial<InsertExercise> = {
+      name: exerciseForm.name,
+      description: exerciseForm.description,
+      instructions: exerciseForm.instructions,
+      categoryId: exerciseForm.categoryId,
+      difficulty: exerciseForm.difficulty as 'beginner' | 'intermediate' | 'advanced',
+      caloriesPerMinute: exerciseForm.caloriesPerMinute || 8,
+      isCardio: exerciseForm.isCardio,
+      muscleGroups: exerciseForm.muscleGroups,
+      equipment: exerciseForm.equipment.length > 0 ? exerciseForm.equipment : ['bodyweight'],
+      videoUrl: exerciseForm.videoUrl || null,
+      tags: exerciseForm.tagsInput ? exerciseForm.tagsInput.split(',').map(tag => tag.trim()) : [],
+    };
+
+    createExerciseMutation.mutate(exerciseData);
+  };
+
   const addExerciseToWorkout = (exercise: Exercise) => {
     setWorkoutForm(prev => ({
       ...prev,
@@ -276,16 +384,6 @@ export default function Fitness() {
     }));
   };
 
-  // Delete mutations
-  const deleteExerciseMutation = useMutation({
-    mutationFn: async (exerciseId: string) => {
-      return await apiRequest(`/api/fitness/exercises/${exerciseId}`, { method: 'DELETE' });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/fitness/exercises'] });
-      toast({ title: "Exercise Deleted", description: "Exercise removed successfully" });
-    },
-  });
 
   const deleteWorkoutMutation = useMutation({
     mutationFn: async (workoutId: string) => {
@@ -1409,7 +1507,232 @@ export default function Fitness() {
         <TabsContent value="exercise-browser" className="space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="text-2xl font-bold">🌍 World Exercise Database</h2>
-            <Badge variant="outline">{filteredExercises.length} exercises available</Badge>
+            <div className="flex items-center gap-3">
+              <Badge variant="outline">{filteredExercises.length} exercises available</Badge>
+              <Dialog open={isExerciseCreationOpen} onOpenChange={setIsExerciseCreationOpen}>
+                <DialogTrigger asChild>
+                  <Button data-testid="button-add-exercise">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add New Exercise
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle>Create New Exercise</DialogTitle>
+                  </DialogHeader>
+                  
+                  <form onSubmit={handleCreateExercise} className="space-y-6">
+                    {/* Basic Information */}
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="exercise-name">Exercise Name *</Label>
+                          <Input
+                            id="exercise-name"
+                            name="name"
+                            value={exerciseForm.name}
+                            onChange={handleExerciseFormChange}
+                            placeholder="e.g., Barbell Bench Press"
+                            required
+                            data-testid="input-exercise-name"
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="exercise-category">Category *</Label>
+                          <Select name="categoryId" value={exerciseForm.categoryId} onValueChange={(value) => setExerciseForm(prev => ({...prev, categoryId: value}))}>
+                            <SelectTrigger data-testid="select-exercise-category">
+                              <SelectValue placeholder="Select category" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {exerciseCategories?.map((category) => (
+                                <SelectItem key={category.id} value={category.id}>
+                                  {category.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                      
+                      <div>
+                        <Label htmlFor="exercise-description">Description *</Label>
+                        <Textarea
+                          id="exercise-description"
+                          name="description"
+                          value={exerciseForm.description}
+                          onChange={handleExerciseFormChange}
+                          placeholder="Brief description of the exercise..."
+                          required
+                          data-testid="textarea-exercise-description"
+                        />
+                      </div>
+                      
+                      <div>
+                        <Label htmlFor="exercise-instructions">Step-by-Step Instructions *</Label>
+                        <Textarea
+                          id="exercise-instructions"
+                          name="instructions"
+                          value={exerciseForm.instructions}
+                          onChange={handleExerciseFormChange}
+                          placeholder="1. Starting position&#10;2. Movement execution&#10;3. Return to start&#10;4. Safety tips&#10;5. Common mistakes to avoid"
+                          rows={6}
+                          required
+                          data-testid="textarea-exercise-instructions"
+                        />
+                      </div>
+                    </div>
+                    
+                    {/* Physical Properties */}
+                    <div className="space-y-4">
+                      <h3 className="text-lg font-semibold">Physical Properties</h3>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                          <Label htmlFor="exercise-difficulty">Difficulty Level *</Label>
+                          <Select name="difficulty" value={exerciseForm.difficulty} onValueChange={(value) => setExerciseForm(prev => ({...prev, difficulty: value}))}>
+                            <SelectTrigger data-testid="select-exercise-difficulty">
+                              <SelectValue placeholder="Select difficulty" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="beginner">Beginner</SelectItem>
+                              <SelectItem value="intermediate">Intermediate</SelectItem>
+                              <SelectItem value="advanced">Advanced</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="exercise-calories">Calories per Minute</Label>
+                          <Input
+                            id="exercise-calories"
+                            name="caloriesPerMinute"
+                            type="number"
+                            min="1"
+                            max="25"
+                            value={exerciseForm.caloriesPerMinute}
+                            onChange={handleExerciseFormChange}
+                            placeholder="8"
+                            data-testid="input-exercise-calories"
+                          />
+                        </div>
+                        
+                        <div className="flex items-center space-x-2 pt-6">
+                          <Switch
+                            id="exercise-cardio"
+                            checked={exerciseForm.isCardio}
+                            onCheckedChange={(checked) => setExerciseForm(prev => ({...prev, isCardio: checked}))}
+                            data-testid="switch-exercise-cardio"
+                          />
+                          <Label htmlFor="exercise-cardio">Cardio Exercise</Label>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {/* Muscle Groups */}
+                    <div className="space-y-4">
+                      <h3 className="text-lg font-semibold">Target Muscle Groups *</h3>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                        {['chest', 'back', 'shoulders', 'arms', 'biceps', 'triceps', 'forearms', 'core', 'abs', 'obliques', 'legs', 'quads', 'hamstrings', 'glutes', 'calves', 'full-body', 'cardiovascular'].map((muscle) => (
+                          <div key={muscle} className="flex items-center space-x-2">
+                            <input
+                              type="checkbox"
+                              id={`muscle-${muscle}`}
+                              checked={exerciseForm.muscleGroups.includes(muscle)}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setExerciseForm(prev => ({...prev, muscleGroups: [...prev.muscleGroups, muscle]}));
+                                } else {
+                                  setExerciseForm(prev => ({...prev, muscleGroups: prev.muscleGroups.filter(m => m !== muscle)}));
+                                }
+                              }}
+                              className="rounded"
+                              data-testid={`checkbox-muscle-${muscle}`}
+                            />
+                            <Label htmlFor={`muscle-${muscle}`} className="text-sm">{muscle.replace('-', ' ')}</Label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    
+                    {/* Equipment */}
+                    <div className="space-y-4">
+                      <h3 className="text-lg font-semibold">Required Equipment</h3>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                        {['none', 'barbell', 'dumbbells', 'kettlebell', 'resistance-bands', 'pull-up-bar', 'bench', 'squat-rack', 'cable-machine', 'machine', 'mat', 'ball', 'foam-roller', 'pool', 'treadmill', 'bike', 'elliptical'].map((equipment) => (
+                          <div key={equipment} className="flex items-center space-x-2">
+                            <input
+                              type="checkbox"
+                              id={`equipment-${equipment}`}
+                              checked={exerciseForm.equipment.includes(equipment)}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setExerciseForm(prev => ({...prev, equipment: [...prev.equipment, equipment]}));
+                                } else {
+                                  setExerciseForm(prev => ({...prev, equipment: prev.equipment.filter(eq => eq !== equipment)}));
+                                }
+                              }}
+                              className="rounded"
+                              data-testid={`checkbox-equipment-${equipment}`}
+                            />
+                            <Label htmlFor={`equipment-${equipment}`} className="text-sm">{equipment.replace('-', ' ')}</Label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    
+                    {/* Media & References */}
+                    <div className="space-y-4">
+                      <h3 className="text-lg font-semibold">Media & References</h3>
+                      
+                      <div>
+                        <Label htmlFor="exercise-video">YouTube Video URL</Label>
+                        <Input
+                          id="exercise-video"
+                          name="videoUrl"
+                          type="url"
+                          value={exerciseForm.videoUrl}
+                          onChange={handleExerciseFormChange}
+                          placeholder="https://www.youtube.com/watch?v=..."
+                          data-testid="input-exercise-video"
+                        />
+                      </div>
+                      
+                      <div>
+                        <Label htmlFor="exercise-tags">Tags (comma-separated)</Label>
+                        <Input
+                          id="exercise-tags"
+                          name="tagsInput"
+                          value={exerciseForm.tagsInput}
+                          onChange={handleExerciseFormChange}
+                          placeholder="compound, strength, mass, beginner-friendly"
+                          data-testid="input-exercise-tags"
+                        />
+                      </div>
+                    </div>
+                    
+                    {/* Form Actions */}
+                    <div className="flex justify-end space-x-3 pt-6 border-t">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setIsExerciseCreationOpen(false)}
+                        data-testid="button-cancel-exercise"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="submit"
+                        disabled={createExerciseMutation.isPending}
+                        data-testid="button-create-exercise"
+                      >
+                        {createExerciseMutation.isPending ? 'Creating...' : 'Create Exercise'}
+                      </Button>
+                    </div>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            </div>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
