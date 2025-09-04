@@ -6,33 +6,94 @@ import { isUnauthorizedError } from "@/lib/authUtils";
 import { apiRequest } from "@/lib/queryClient";
 import Sidebar from "@/components/dashboard/Sidebar";
 import Header from "@/components/dashboard/Header";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { format } from "date-fns";
+import { Progress } from "@/components/ui/progress";
+import { 
+  Calendar, 
+  Clock, 
+  Plus, 
+  Filter, 
+  Search, 
+  MoreHorizontal,
+  Edit3,
+  Trash2,
+  CheckCircle2,
+  Circle,
+  AlertCircle,
+  Target,
+  FolderOpen,
+  Tag,
+  Zap,
+  BarChart3,
+  GripVertical,
+  Play
+} from "lucide-react";
+import { format, parseISO, addDays } from "date-fns";
 
+// Enhanced Task interface with new fields
 interface Task {
   id: string;
   title: string;
   description?: string;
   priority: 'high' | 'medium' | 'low';
   status: 'pending' | 'completed' | 'in_progress';
+  category?: string;
+  project?: string;
+  tags: string[];
   dueDate?: string;
+  estimatedDuration?: number; // minutes
+  actualDuration?: number; // minutes
+  sortOrder: number;
   source: string;
+  createdAt: string;
+  updatedAt: string;
 }
+
+const TASK_CATEGORIES = [
+  { value: 'work', label: 'Work', color: 'bg-blue-500' },
+  { value: 'personal', label: 'Personal', color: 'bg-green-500' },
+  { value: 'study', label: 'Study', color: 'bg-purple-500' },
+  { value: 'health', label: 'Health', color: 'bg-red-500' },
+  { value: 'finance', label: 'Finance', color: 'bg-yellow-500' },
+  { value: 'social', label: 'Social', color: 'bg-pink-500' },
+];
+
+const PRIORITY_CONFIG = {
+  high: { color: 'bg-red-100 text-red-800 border-red-200', icon: AlertCircle, label: 'High Priority' },
+  medium: { color: 'bg-yellow-100 text-yellow-800 border-yellow-200', icon: Circle, label: 'Medium Priority' },
+  low: { color: 'bg-green-100 text-green-800 border-green-200', icon: Target, label: 'Low Priority' },
+};
 
 export default function Tasks() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading } = useAuth();
   const queryClient = useQueryClient();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [filter, setFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Form states
+  const [taskForm, setTaskForm] = useState({
+    title: '',
+    description: '',
+    priority: 'medium' as 'high' | 'medium' | 'low',
+    category: '',
+    project: '',
+    tags: [] as string[],
+    dueDate: '',
+    estimatedDuration: 30,
+  });
 
   // Redirect to home if not authenticated
   useEffect(() => {
@@ -49,12 +110,13 @@ export default function Tasks() {
     }
   }, [isAuthenticated, isLoading, toast]);
 
-  const { data: tasks, isLoading: tasksLoading, error } = useQuery({
+  const { data: tasks = [], isLoading: tasksLoading, error } = useQuery<Task[]>({
     queryKey: ["/api/tasks"],
     retry: false,
     enabled: isAuthenticated,
   });
 
+  // Handle unauthorized errors
   useEffect(() => {
     if (error && isUnauthorizedError(error as Error)) {
       toast({
@@ -68,223 +130,573 @@ export default function Tasks() {
     }
   }, [error, toast]);
 
+  // Create task mutation
   const createTaskMutation = useMutation({
-    mutationFn: async (data: any) => {
-      return await apiRequest('POST', '/api/tasks', data);
+    mutationFn: async (data: Partial<Task>) => {
+      return await apiRequest('/api/tasks', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/tasks'] });
-      toast({ title: "Success", description: "Task created successfully" });
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
       setIsCreateDialogOpen(false);
+      resetForm();
+      toast({
+        title: "Success",
+        description: "Task created successfully with smart scheduling applied.",
+      });
     },
-    onError: () => {
-      toast({ title: "Error", description: "Failed to create task", variant: "destructive" });
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to create task",
+        variant: "destructive",
+      });
     },
   });
 
+  // Update task mutation
   const updateTaskMutation = useMutation({
-    mutationFn: async ({ id, updates }: { id: string; updates: any }) => {
-      return await apiRequest('PATCH', `/api/tasks/${id}`, updates);
+    mutationFn: async ({ id, ...data }: Partial<Task> & { id: string }) => {
+      return await apiRequest(`/api/tasks/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+      });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/tasks'] });
-      toast({ title: "Success", description: "Task updated successfully" });
-    },
-    onError: () => {
-      toast({ title: "Error", description: "Failed to update task", variant: "destructive" });
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+      setEditingTask(null);
+      resetForm();
+      toast({
+        title: "Success",
+        description: "Task updated successfully",
+      });
     },
   });
 
+  // Delete task mutation
   const deleteTaskMutation = useMutation({
-    mutationFn: async (id: string) => {
-      return await apiRequest('DELETE', `/api/tasks/${id}`);
+    mutationFn: async (taskId: string) => {
+      return await apiRequest(`/api/tasks/${taskId}`, {
+        method: 'DELETE',
+      });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/tasks'] });
-      toast({ title: "Success", description: "Task deleted successfully" });
-    },
-    onError: () => {
-      toast({ title: "Error", description: "Failed to delete task", variant: "destructive" });
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+      toast({
+        title: "Success",
+        description: "Task deleted successfully",
+      });
     },
   });
 
-  if (isLoading || tasksLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading tasks...</p>
-        </div>
-      </div>
-    );
-  }
+  // Smart scheduling mutation
+  const smartScheduleMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('/api/tasks/smart-schedule', {
+        method: 'POST',
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+      toast({
+        title: "Smart Scheduling Applied",
+        description: "AI has optimized your task deadlines based on workload and priorities.",
+      });
+    },
+  });
 
-  if (!isAuthenticated) {
-    return null;
-  }
+  const resetForm = () => {
+    setTaskForm({
+      title: '',
+      description: '',
+      priority: 'medium',
+      category: '',
+      project: '',
+      tags: [],
+      dueDate: '',
+      estimatedDuration: 30,
+    });
+  };
 
-  const filteredTasks = tasks?.filter((task: Task) => {
-    if (filter === 'all') return true;
-    if (filter === 'pending') return task.status === 'pending' || task.status === 'in_progress';
-    if (filter === 'completed') return task.status === 'completed';
-    if (filter === 'high') return task.priority === 'high';
-    return true;
-  }) || [];
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    const taskData = {
+      ...taskForm,
+      tags: taskForm.tags.filter(tag => tag.trim() !== ''),
+      dueDate: taskForm.dueDate ? new Date(taskForm.dueDate).toISOString() : undefined,
+    };
 
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case 'high': return 'bg-red-500';
-      case 'medium': return 'bg-yellow-500';
-      case 'low': return 'bg-green-500';
-      default: return 'bg-gray-500';
+    if (editingTask) {
+      updateTaskMutation.mutate({ id: editingTask.id, ...taskData });
+    } else {
+      createTaskMutation.mutate(taskData);
     }
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'completed': return 'text-green-600';
-      case 'in_progress': return 'text-blue-600';
-      default: return 'text-muted-foreground';
-    }
+  const handleEdit = (task: Task) => {
+    setEditingTask(task);
+    setTaskForm({
+      title: task.title,
+      description: task.description || '',
+      priority: task.priority,
+      category: task.category || '',
+      project: task.project || '',
+      tags: task.tags || [],
+      dueDate: task.dueDate ? format(parseISO(task.dueDate), 'yyyy-MM-dd') : '',
+      estimatedDuration: task.estimatedDuration || 30,
+    });
   };
+
+  const handleStatusToggle = (task: Task) => {
+    const newStatus = task.status === 'completed' ? 'pending' : 'completed';
+    updateTaskMutation.mutate({ id: task.id, status: newStatus });
+  };
+
+  const handleStartPomodoro = (task: Task) => {
+    // Navigate to Pomodoro timer with pre-selected task
+    window.location.href = `/pomodoro?taskId=${task.id}`;
+  };
+
+  // Filter tasks based on current filters
+  const filteredTasks = tasks.filter(task => {
+    const matchesStatus = filter === 'all' || 
+      (filter === 'pending' && task.status === 'pending') ||
+      (filter === 'completed' && task.status === 'completed') ||
+      (filter === 'in_progress' && task.status === 'in_progress');
+    
+    const matchesCategory = categoryFilter === 'all' || task.category === categoryFilter;
+    
+    const matchesSearch = searchQuery === '' || 
+      task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      task.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      task.project?.toLowerCase().includes(searchQuery.toLowerCase());
+
+    return matchesStatus && matchesCategory && matchesSearch;
+  });
+
+  // Group tasks by project
+  const tasksByProject = filteredTasks.reduce((acc, task) => {
+    const project = task.project || 'No Project';
+    if (!acc[project]) acc[project] = [];
+    acc[project].push(task);
+    return acc;
+  }, {} as Record<string, Task[]>);
+
+  // Statistics
+  const stats = {
+    total: tasks.length,
+    completed: tasks.filter(t => t.status === 'completed').length,
+    pending: tasks.filter(t => t.status === 'pending').length,
+    overdue: tasks.filter(t => t.dueDate && new Date(t.dueDate) < new Date() && t.status !== 'completed').length,
+    completionRate: tasks.length > 0 ? Math.round((tasks.filter(t => t.status === 'completed').length / tasks.length) * 100) : 0,
+  };
+
+  if (isLoading) {
+    return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+  }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background text-foreground">
+    <div className="flex h-screen bg-background" data-testid="page-tasks">
       <Sidebar />
-      
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 overflow-hidden">
         <Header />
         
-        <main className="flex-1 overflow-auto p-6" data-testid="tasks-main">
-          <div className="max-w-7xl mx-auto">
-            {/* Tasks Header */}
-            <div className="flex items-center justify-between mb-6">
+        <main className="flex-1 overflow-y-auto p-6">
+          {/* Header with Smart Scheduling */}
+          <div className="mb-8">
+            <div className="flex justify-between items-start mb-4">
               <div>
-                <h1 className="text-2xl font-semibold">Tasks</h1>
-                <p className="text-muted-foreground">Manage your tasks and to-dos</p>
+                <h1 className="text-3xl font-bold mb-2" data-testid="title-tasks">
+                  Smart Task Management
+                </h1>
+                <p className="text-muted-foreground">
+                  Organize, prioritize, and track your tasks with AI-powered scheduling
+                </p>
               </div>
-              <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button data-testid="button-create-task">
-                    <i className="fas fa-plus mr-2"></i>New Task
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Create New Task</DialogTitle>
-                  </DialogHeader>
-                  <form onSubmit={(e) => {
-                    e.preventDefault();
-                    const formData = new FormData(e.target as HTMLFormElement);
-                    createTaskMutation.mutate({
-                      title: formData.get('title'),
-                      description: formData.get('description'),
-                      priority: formData.get('priority'),
-                      dueDate: formData.get('dueDate') ? new Date(formData.get('dueDate') as string) : undefined,
-                    });
-                  }}>
-                    <div className="space-y-4">
-                      <Input name="title" placeholder="Task title" required data-testid="input-task-title" />
-                      <Textarea name="description" placeholder="Description (optional)" data-testid="textarea-task-description" />
-                      <Select name="priority" defaultValue="medium">
-                        <SelectTrigger data-testid="select-task-priority">
-                          <SelectValue placeholder="Priority" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="low">Low</SelectItem>
-                          <SelectItem value="medium">Medium</SelectItem>
-                          <SelectItem value="high">High</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <Input name="dueDate" type="datetime-local" data-testid="input-task-due-date" />
-                      <Button type="submit" disabled={createTaskMutation.isPending} data-testid="button-submit-task">
-                        {createTaskMutation.isPending ? 'Creating...' : 'Create Task'}
-                      </Button>
-                    </div>
-                  </form>
-                </DialogContent>
-              </Dialog>
+              <div className="flex gap-2">
+                <Button 
+                  onClick={() => smartScheduleMutation.mutate()}
+                  disabled={smartScheduleMutation.isPending}
+                  variant="outline" 
+                  data-testid="button-smart-schedule"
+                >
+                  <Zap className="h-4 w-4 mr-2" />
+                  {smartScheduleMutation.isPending ? 'Scheduling...' : 'Smart Schedule'}
+                </Button>
+                <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button data-testid="button-new-task">
+                      <Plus className="h-4 w-4 mr-2" />
+                      New Task
+                    </Button>
+                  </DialogTrigger>
+                </Dialog>
+              </div>
             </div>
 
-            {/* Filter Tabs */}
-            <Tabs value={filter} onValueChange={setFilter} className="mb-6">
-              <TabsList>
-                <TabsTrigger value="all" data-testid="tab-all-tasks">All Tasks</TabsTrigger>
-                <TabsTrigger value="pending" data-testid="tab-pending-tasks">Pending</TabsTrigger>
-                <TabsTrigger value="completed" data-testid="tab-completed-tasks">Completed</TabsTrigger>
-                <TabsTrigger value="high" data-testid="tab-high-priority-tasks">High Priority</TabsTrigger>
-              </TabsList>
-            </Tabs>
+            {/* Statistics Cards */}
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center">
+                    <CheckCircle2 className="h-4 w-4 text-green-500 mr-2" />
+                    <div>
+                      <p className="text-sm font-medium">Completed</p>
+                      <p className="text-2xl font-bold">{stats.completed}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center">
+                    <Circle className="h-4 w-4 text-blue-500 mr-2" />
+                    <div>
+                      <p className="text-sm font-medium">Pending</p>
+                      <p className="text-2xl font-bold">{stats.pending}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
 
-            {/* Tasks List */}
-            <div className="space-y-4">
-              {filteredTasks.length === 0 ? (
-                <Card className="p-8 text-center">
-                  <i className="fas fa-tasks text-4xl text-muted-foreground mb-4"></i>
-                  <h3 className="text-lg font-medium mb-2">No tasks found</h3>
-                  <p className="text-muted-foreground">Create your first task to get started!</p>
-                </Card>
-              ) : (
-                filteredTasks.map((task: Task) => (
-                  <Card key={task.id} className="p-4" data-testid={`task-card-${task.id}`}>
-                    <div className="flex items-start space-x-4">
-                      <Checkbox
-                        checked={task.status === 'completed'}
-                        onCheckedChange={(checked) => {
-                          updateTaskMutation.mutate({
-                            id: task.id,
-                            updates: { status: checked ? 'completed' : 'pending' }
-                          });
-                        }}
-                        data-testid={`checkbox-task-${task.id}`}
-                      />
-                      
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-2 mb-2">
-                          <h3 className={`font-medium ${task.status === 'completed' ? 'line-through text-muted-foreground' : ''}`}>
-                            {task.title}
-                          </h3>
-                          <Badge className={`${getPriorityColor(task.priority)} text-white`}>
-                            {task.priority.toUpperCase()}
-                          </Badge>
-                          <Badge variant="outline" className={getStatusColor(task.status)}>
-                            {task.status.replace('_', ' ').toUpperCase()}
-                          </Badge>
-                        </div>
-                        
-                        {task.description && (
-                          <p className="text-muted-foreground text-sm mb-2">{task.description}</p>
-                        )}
-                        
-                        <div className="flex items-center space-x-4 text-sm text-muted-foreground">
-                          {task.dueDate && (
-                            <span>
-                              <i className="fas fa-calendar mr-1"></i>
-                              Due {format(new Date(task.dueDate), 'MMM d, yyyy h:mm a')}
-                            </span>
-                          )}
-                          <span>
-                            <i className="fas fa-tag mr-1"></i>
-                            {task.source}
-                          </span>
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center">
+                    <AlertCircle className="h-4 w-4 text-red-500 mr-2" />
+                    <div>
+                      <p className="text-sm font-medium">Overdue</p>
+                      <p className="text-2xl font-bold">{stats.overdue}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center">
+                    <BarChart3 className="h-4 w-4 text-purple-500 mr-2" />
+                    <div>
+                      <p className="text-sm font-medium">Completion</p>
+                      <p className="text-2xl font-bold">{stats.completionRate}%</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center">
+                    <Target className="h-4 w-4 text-orange-500 mr-2" />
+                    <div>
+                      <p className="text-sm font-medium">Total</p>
+                      <p className="text-2xl font-bold">{stats.total}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Progress Bar */}
+            <Card className="mb-6">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium">Overall Progress</span>
+                  <span className="text-sm text-muted-foreground">{stats.completed} of {stats.total} completed</span>
+                </div>
+                <Progress value={stats.completionRate} className="h-3" />
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Filters and Search */}
+          <div className="flex flex-wrap gap-4 mb-6">
+            <div className="flex items-center gap-2">
+              <Search className="h-4 w-4" />
+              <Input
+                placeholder="Search tasks..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-64"
+                data-testid="input-search"
+              />
+            </div>
+
+            <Select value={filter} onValueChange={setFilter}>
+              <SelectTrigger className="w-40" data-testid="select-status-filter">
+                <Filter className="h-4 w-4 mr-2" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Tasks</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="in_progress">In Progress</SelectItem>
+                <SelectItem value="completed">Completed</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <SelectTrigger className="w-40" data-testid="select-category-filter">
+                <Tag className="h-4 w-4 mr-2" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Categories</SelectItem>
+                {TASK_CATEGORIES.map(cat => (
+                  <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Tasks by Project */}
+          <div className="space-y-6">
+            {Object.entries(tasksByProject).map(([project, projectTasks]) => (
+              <Card key={project}>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <FolderOpen className="h-5 w-5" />
+                    {project}
+                    <Badge variant="secondary">{projectTasks.length}</Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {projectTasks.map((task) => (
+                      <div key={task.id} className="flex items-center gap-3 p-3 rounded-lg border bg-card hover:shadow-sm transition-shadow">
+                        <div className="flex items-center gap-3 flex-1">
+                          <GripVertical className="h-4 w-4 text-muted-foreground cursor-move" />
+                          
+                          <Checkbox
+                            checked={task.status === 'completed'}
+                            onCheckedChange={() => handleStatusToggle(task)}
+                            data-testid={`checkbox-task-${task.id}`}
+                          />
+
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className={`font-medium ${task.status === 'completed' ? 'line-through text-muted-foreground' : ''}`}>
+                                {task.title}
+                              </span>
+                              
+                              {task.category && (
+                                <Badge 
+                                  variant="outline" 
+                                  className={`text-xs ${TASK_CATEGORIES.find(c => c.value === task.category)?.color} text-white border-none`}
+                                >
+                                  {TASK_CATEGORIES.find(c => c.value === task.category)?.label}
+                                </Badge>
+                              )}
+
+                              <Badge 
+                                variant="outline" 
+                                className={`text-xs ${PRIORITY_CONFIG[task.priority].color}`}
+                              >
+                                {task.priority}
+                              </Badge>
+                            </div>
+                            
+                            {task.description && (
+                              <p className="text-sm text-muted-foreground mb-1">{task.description}</p>
+                            )}
+                            
+                            <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                              {task.dueDate && (
+                                <span className="flex items-center gap-1">
+                                  <Calendar className="h-3 w-3" />
+                                  Due {format(parseISO(task.dueDate), 'MMM d')}
+                                </span>
+                              )}
+                              {task.estimatedDuration && (
+                                <span className="flex items-center gap-1">
+                                  <Clock className="h-3 w-3" />
+                                  {task.estimatedDuration}m
+                                </span>
+                              )}
+                              {task.tags.length > 0 && (
+                                <div className="flex gap-1">
+                                  {task.tags.map(tag => (
+                                    <Badge key={tag} variant="outline" className="text-xs">
+                                      {tag}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleStartPomodoro(task)}
+                              disabled={task.status === 'completed'}
+                              data-testid={`button-start-pomodoro-${task.id}`}
+                            >
+                              <Play className="h-3 w-3" />
+                            </Button>
+                            
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleEdit(task)}
+                              data-testid={`button-edit-task-${task.id}`}
+                            >
+                              <Edit3 className="h-3 w-3" />
+                            </Button>
+                            
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => deleteTaskMutation.mutate(task.id)}
+                              disabled={deleteTaskMutation.isPending}
+                              data-testid={`button-delete-task-${task.id}`}
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </Button>
+                          </div>
                         </div>
                       </div>
-                      
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => deleteTaskMutation.mutate(task.id)}
-                        disabled={deleteTaskMutation.isPending}
-                        data-testid={`button-delete-task-${task.id}`}
-                      >
-                        <i className="fas fa-trash text-red-500"></i>
-                      </Button>
-                    </div>
-                  </Card>
-                ))
-              )}
-            </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
+
+          {/* Task Dialog */}
+          <Dialog open={isCreateDialogOpen || !!editingTask} onOpenChange={(open) => {
+            if (!open) {
+              setIsCreateDialogOpen(false);
+              setEditingTask(null);
+              resetForm();
+            }
+          }}>
+            <DialogContent className="max-w-md" data-testid="dialog-task">
+              <DialogHeader>
+                <DialogTitle>{editingTask ? 'Edit Task' : 'Create New Task'}</DialogTitle>
+              </DialogHeader>
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <Label htmlFor="title">Title *</Label>
+                  <Input
+                    id="title"
+                    value={taskForm.title}
+                    onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })}
+                    required
+                    data-testid="input-task-title"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea
+                    id="description"
+                    value={taskForm.description}
+                    onChange={(e) => setTaskForm({ ...taskForm, description: e.target.value })}
+                    data-testid="textarea-task-description"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Priority</Label>
+                    <Select value={taskForm.priority} onValueChange={(value: 'high' | 'medium' | 'low') => 
+                      setTaskForm({ ...taskForm, priority: value })
+                    }>
+                      <SelectTrigger data-testid="select-task-priority">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="high">High Priority</SelectItem>
+                        <SelectItem value="medium">Medium Priority</SelectItem>
+                        <SelectItem value="low">Low Priority</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <Label>Category</Label>
+                    <Select value={taskForm.category} onValueChange={(value) => 
+                      setTaskForm({ ...taskForm, category: value })
+                    }>
+                      <SelectTrigger data-testid="select-task-category">
+                        <SelectValue placeholder="Select category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {TASK_CATEGORIES.map(cat => (
+                          <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="project">Project</Label>
+                  <Input
+                    id="project"
+                    value={taskForm.project}
+                    onChange={(e) => setTaskForm({ ...taskForm, project: e.target.value })}
+                    placeholder="Optional project name"
+                    data-testid="input-task-project"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="dueDate">Due Date</Label>
+                    <Input
+                      id="dueDate"
+                      type="date"
+                      value={taskForm.dueDate}
+                      onChange={(e) => setTaskForm({ ...taskForm, dueDate: e.target.value })}
+                      data-testid="input-task-due-date"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="estimatedDuration">Est. Duration (min)</Label>
+                    <Input
+                      id="estimatedDuration"
+                      type="number"
+                      min="5"
+                      max="480"
+                      value={taskForm.estimatedDuration}
+                      onChange={(e) => setTaskForm({ ...taskForm, estimatedDuration: parseInt(e.target.value) })}
+                      data-testid="input-task-duration"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2 pt-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setIsCreateDialogOpen(false);
+                      setEditingTask(null);
+                      resetForm();
+                    }}
+                    data-testid="button-cancel"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={createTaskMutation.isPending || updateTaskMutation.isPending}
+                    data-testid="button-save-task"
+                  >
+                    {createTaskMutation.isPending || updateTaskMutation.isPending ? 'Saving...' : (editingTask ? 'Update Task' : 'Create Task')}
+                  </Button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
         </main>
       </div>
     </div>

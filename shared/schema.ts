@@ -44,7 +44,13 @@ export const tasks = pgTable("tasks", {
   description: text("description"),
   priority: varchar("priority", { enum: ["high", "medium", "low"] }).notNull().default("medium"),
   status: varchar("status", { enum: ["pending", "completed", "in_progress"] }).notNull().default("pending"),
+  category: varchar("category").default("general"), // work, personal, study, health, etc.
+  project: varchar("project"), // project grouping
+  tags: text("tags").array().default([]), // flexible tagging system
   dueDate: timestamp("due_date"),
+  estimatedDuration: integer("estimated_duration"), // minutes
+  actualDuration: integer("actual_duration"), // minutes
+  sortOrder: integer("sort_order").default(0), // for drag-drop ordering
   source: varchar("source").notNull().default("manual"), // manual, asana, notion, trello
   externalId: varchar("external_id"),
   createdAt: timestamp("created_at").defaultNow(),
@@ -61,6 +67,11 @@ export const meetings = pgTable("meetings", {
   location: text("location"),
   meetingUrl: text("meeting_url"),
   attendees: text("attendees").array(),
+  agenda: jsonb("agenda").default([]), // structured agenda items
+  smartNotes: text("smart_notes"), // AI-generated notes
+  actionItems: jsonb("action_items").default([]), // follow-up tasks
+  reminderSent: boolean("reminder_sent").default(false),
+  reminderTime: timestamp("reminder_time"), // custom reminder time
   source: varchar("source").notNull().default("manual"), // manual, google_calendar, zoom, teams
   externalId: varchar("external_id"),
   createdAt: timestamp("created_at").defaultNow(),
@@ -98,7 +109,16 @@ export const notes = pgTable("notes", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
   title: text("title").notNull(),
-  content: text("content").notNull(),
+  content: text("content").notNull(), // supports Markdown
+  contentType: varchar("content_type").default("markdown"), // markdown, rich-text
+  linkedTaskId: varchar("linked_task_id").references(() => tasks.id, { onDelete: 'set null' }),
+  linkedMeetingId: varchar("linked_meeting_id").references(() => meetings.id, { onDelete: 'set null' }),
+  tags: text("tags").array().default([]),
+  voiceNoteUrl: text("voice_note_url"), // URL to voice recording
+  aiSummary: text("ai_summary"), // AI-generated summary
+  isShared: boolean("is_shared").default(false),
+  source: varchar("source").default("manual"), // manual, google_keep, notion
+  externalId: varchar("external_id"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

@@ -6,16 +6,43 @@ import { isUnauthorizedError } from "@/lib/authUtils";
 import { apiRequest } from "@/lib/queryClient";
 import Sidebar from "@/components/dashboard/Sidebar";
 import Header from "@/components/dashboard/Header";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { format, addDays, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, parseISO, addMinutes } from "date-fns";
+import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
+import { 
+  Calendar, 
+  Clock, 
+  Plus, 
+  Users, 
+  MapPin,
+  Video,
+  Edit3,
+  Trash2,
+  Bell,
+  FileText,
+  Zap,
+  CheckSquare,
+  MoreHorizontal,
+  ExternalLink,
+  RefreshCw,
+  Calendar as CalendarIcon,
+  Lightbulb,
+  MessageSquare,
+  Filter,
+  List,
+  Grid
+} from "lucide-react";
+import { format, parseISO, addMinutes, isFuture, isPast, addHours, startOfDay } from "date-fns";
 
+// Enhanced Meeting interface
 interface Meeting {
   id: string;
   title: string;
@@ -24,22 +51,101 @@ interface Meeting {
   endTime: string;
   location?: string;
   meetingUrl?: string;
-  attendees?: string[];
+  attendees: string[];
+  agenda: AgendaItem[];
+  smartNotes?: string;
+  actionItems: ActionItem[];
+  reminderSent: boolean;
+  reminderTime?: string;
   source: string;
-  status: 'scheduled' | 'completed' | 'cancelled';
+  externalId?: string;
+  createdAt: string;
+  updatedAt: string;
 }
+
+interface AgendaItem {
+  id: string;
+  title: string;
+  duration: number; // minutes
+  type: 'discussion' | 'presentation' | 'decision' | 'update';
+  presenter?: string;
+}
+
+interface ActionItem {
+  id: string;
+  task: string;
+  assignee: string;
+  dueDate?: string;
+  completed: boolean;
+}
+
+const MEETING_TYPES = [
+  { value: 'team-standup', label: 'Team Standup', duration: 30 },
+  { value: 'one-on-one', label: 'One-on-One', duration: 60 },
+  { value: 'project-review', label: 'Project Review', duration: 90 },
+  { value: 'client-call', label: 'Client Call', duration: 60 },
+  { value: 'interview', label: 'Interview', duration: 45 },
+  { value: 'workshop', label: 'Workshop', duration: 120 },
+];
+
+const AGENDA_TEMPLATES = {
+  'team-standup': [
+    { title: 'Check-in & Updates', duration: 10, type: 'update' as const },
+    { title: 'Current Sprint Progress', duration: 10, type: 'discussion' as const },
+    { title: 'Blockers & Support Needed', duration: 5, type: 'discussion' as const },
+    { title: 'Next Steps', duration: 5, type: 'decision' as const },
+  ],
+  'one-on-one': [
+    { title: 'Personal Updates', duration: 10, type: 'discussion' as const },
+    { title: 'Project Progress Review', duration: 20, type: 'update' as const },
+    { title: 'Goals & Development', duration: 20, type: 'discussion' as const },
+    { title: 'Feedback & Action Items', duration: 10, type: 'decision' as const },
+  ],
+  'project-review': [
+    { title: 'Project Status Overview', duration: 15, type: 'presentation' as const },
+    { title: 'Key Deliverables Review', duration: 30, type: 'discussion' as const },
+    { title: 'Budget & Timeline Update', duration: 20, type: 'update' as const },
+    { title: 'Risk Assessment', duration: 15, type: 'discussion' as const },
+    { title: 'Next Phase Planning', duration: 10, type: 'decision' as const },
+  ],
+};
 
 export default function Meetings() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading } = useAuth();
   const queryClient = useQueryClient();
-  const [selectedDate, setSelectedDate] = useState(new Date());
+  
+  // State management
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingMeeting, setEditingMeeting] = useState<Meeting | null>(null);
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
+  const [filterType, setFilterType] = useState('all');
+  const [selectedDate, setSelectedDate] = useState(new Date());
 
-  // Redirect to home if not authenticated
+  // Form states
+  const [meetingForm, setMeetingForm] = useState({
+    title: '',
+    description: '',
+    startTime: '',
+    endTime: '',
+    location: '',
+    meetingUrl: '',
+    attendees: [] as string[],
+    agenda: [] as AgendaItem[],
+    reminderTime: '',
+    enableReminder: false,
+    meetingType: '',
+  });
+
+  const [newAttendee, setNewAttendee] = useState('');
+  const [newAgendaItem, setNewAgendaItem] = useState({
+    title: '',
+    duration: 15,
+    type: 'discussion' as const,
+    presenter: '',
+  });
+
+  // Auth check
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       toast({
@@ -54,12 +160,14 @@ export default function Meetings() {
     }
   }, [isAuthenticated, isLoading, toast]);
 
-  const { data: meetings, isLoading: meetingsLoading, error } = useQuery({
+  // Fetch meetings
+  const { data: meetings = [], isLoading: meetingsLoading, error } = useQuery<Meeting[]>({
     queryKey: ["/api/meetings"],
     retry: false,
     enabled: isAuthenticated,
   });
 
+  // Handle unauthorized errors
   useEffect(() => {
     if (error && isUnauthorizedError(error as Error)) {
       toast({
@@ -73,516 +181,817 @@ export default function Meetings() {
     }
   }, [error, toast]);
 
+  // Mutations
   const createMeetingMutation = useMutation({
-    mutationFn: async (data: any) => {
-      return await apiRequest('POST', '/api/meetings', data);
+    mutationFn: async (data: Partial<Meeting>) => {
+      return await apiRequest('/api/meetings', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/meetings'] });
-      toast({ 
-        title: "✅ Success", 
-        description: "Meeting created successfully!",
-      });
+      queryClient.invalidateQueries({ queryKey: ["/api/meetings"] });
       setIsCreateDialogOpen(false);
-    },
-    onError: (error) => {
-      if (isUnauthorizedError(error as Error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
-      toast({ 
-        title: "❌ Error", 
-        description: "Failed to create meeting", 
-        variant: "destructive" 
+      resetForm();
+      toast({
+        title: "Success",
+        description: "Meeting created with smart agenda and reminders set up",
       });
     },
   });
 
   const updateMeetingMutation = useMutation({
-    mutationFn: async ({ id, updates }: { id: string; updates: any }) => {
-      return await apiRequest('PATCH', `/api/meetings/${id}`, updates);
+    mutationFn: async ({ id, ...data }: Partial<Meeting> & { id: string }) => {
+      return await apiRequest(`/api/meetings/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+      });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/meetings'] });
-      toast({ 
-        title: "✅ Success", 
-        description: "Meeting updated successfully!",
-      });
-      setIsEditDialogOpen(false);
+      queryClient.invalidateQueries({ queryKey: ["/api/meetings"] });
       setEditingMeeting(null);
-    },
-    onError: (error) => {
-      if (isUnauthorizedError(error as Error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
-      toast({ 
-        title: "❌ Error", 
-        description: "Failed to update meeting", 
-        variant: "destructive" 
+      resetForm();
+      toast({
+        title: "Success",
+        description: "Meeting updated successfully",
       });
     },
   });
 
   const deleteMeetingMutation = useMutation({
-    mutationFn: async (id: string) => {
-      return await apiRequest('DELETE', `/api/meetings/${id}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/meetings'] });
-      toast({ 
-        title: "✅ Success", 
-        description: "Meeting deleted successfully!",
+    mutationFn: async (meetingId: string) => {
+      return await apiRequest(`/api/meetings/${meetingId}`, {
+        method: 'DELETE',
       });
     },
-    onError: (error) => {
-      if (isUnauthorizedError(error as Error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
-      toast({ 
-        title: "❌ Error", 
-        description: "Failed to delete meeting", 
-        variant: "destructive" 
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/meetings"] });
+      toast({
+        title: "Success",
+        description: "Meeting deleted successfully",
       });
     },
   });
 
-  if (isLoading || meetingsLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading meetings...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return null;
-  }
-
-  const handleEditMeeting = (meeting: Meeting) => {
-    setEditingMeeting(meeting);
-    setIsEditDialogOpen(true);
-  };
-
-  const handleJoinMeeting = (meeting: Meeting) => {
-    if (meeting.meetingUrl) {
-      window.open(meeting.meetingUrl, '_blank');
-    } else {
+  const syncGoogleCalendarMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('/api/meetings/sync-google-calendar', {
+        method: 'POST',
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/meetings"] });
       toast({
-        title: "No meeting link",
-        description: "This meeting doesn't have a join link",
-        variant: "destructive",
+        title: "Calendar Synced",
+        description: "Google Calendar events have been synchronized",
+      });
+    },
+  });
+
+  const generateSmartAgendaMutation = useMutation({
+    mutationFn: async (meetingData: any) => {
+      return await apiRequest('/api/meetings/generate-agenda', {
+        method: 'POST',
+        body: JSON.stringify(meetingData),
+      });
+    },
+    onSuccess: (data) => {
+      setMeetingForm(prev => ({
+        ...prev,
+        agenda: data.agenda,
+      }));
+      toast({
+        title: "Smart Agenda Generated",
+        description: "AI has created an optimized agenda for your meeting",
+      });
+    },
+  });
+
+  // Helper functions
+  const resetForm = () => {
+    setMeetingForm({
+      title: '',
+      description: '',
+      startTime: '',
+      endTime: '',
+      location: '',
+      meetingUrl: '',
+      attendees: [],
+      agenda: [],
+      reminderTime: '',
+      enableReminder: false,
+      meetingType: '',
+    });
+    setNewAttendee('');
+    setNewAgendaItem({
+      title: '',
+      duration: 15,
+      type: 'discussion',
+      presenter: '',
+    });
+  };
+
+  const addAttendee = () => {
+    if (newAttendee.trim() && !meetingForm.attendees.includes(newAttendee.trim())) {
+      setMeetingForm(prev => ({
+        ...prev,
+        attendees: [...prev.attendees, newAttendee.trim()],
+      }));
+      setNewAttendee('');
+    }
+  };
+
+  const removeAttendee = (email: string) => {
+    setMeetingForm(prev => ({
+      ...prev,
+      attendees: prev.attendees.filter(a => a !== email),
+    }));
+  };
+
+  const addAgendaItem = () => {
+    if (newAgendaItem.title.trim()) {
+      const item: AgendaItem = {
+        id: Date.now().toString(),
+        ...newAgendaItem,
+        title: newAgendaItem.title.trim(),
+      };
+      setMeetingForm(prev => ({
+        ...prev,
+        agenda: [...prev.agenda, item],
+      }));
+      setNewAgendaItem({
+        title: '',
+        duration: 15,
+        type: 'discussion',
+        presenter: '',
       });
     }
   };
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'scheduled':
-        return <Badge className="bg-blue-500 text-white">Scheduled</Badge>;
-      case 'completed':
-        return <Badge className="bg-green-500 text-white">Completed</Badge>;
-      case 'cancelled':
-        return <Badge className="bg-red-500 text-white">Cancelled</Badge>;
-      default:
-        return <Badge variant="outline">{status}</Badge>;
+  const removeAgendaItem = (id: string) => {
+    setMeetingForm(prev => ({
+      ...prev,
+      agenda: prev.agenda.filter(item => item.id !== id),
+    }));
+  };
+
+  const applyAgendaTemplate = (templateKey: string) => {
+    const template = AGENDA_TEMPLATES[templateKey as keyof typeof AGENDA_TEMPLATES];
+    if (template) {
+      const agendaItems = template.map((item, index) => ({
+        ...item,
+        id: (Date.now() + index).toString(),
+      }));
+      setMeetingForm(prev => ({
+        ...prev,
+        agenda: agendaItems,
+      }));
     }
   };
 
-  const weekStart = startOfWeek(selectedDate);
-  const weekEnd = endOfWeek(selectedDate);
-  const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
-
-  const getMeetingsForDate = (date: Date) => {
-    if (!meetings || !Array.isArray(meetings)) return [];
-    return (meetings as Meeting[]).filter((meeting: Meeting) => 
-      isSameDay(parseISO(meeting.startTime), date)
-    );
+  const handleEdit = (meeting: Meeting) => {
+    setEditingMeeting(meeting);
+    setMeetingForm({
+      title: meeting.title,
+      description: meeting.description || '',
+      startTime: format(parseISO(meeting.startTime), "yyyy-MM-dd'T'HH:mm"),
+      endTime: format(parseISO(meeting.endTime), "yyyy-MM-dd'T'HH:mm"),
+      location: meeting.location || '',
+      meetingUrl: meeting.meetingUrl || '',
+      attendees: meeting.attendees || [],
+      agenda: meeting.agenda || [],
+      reminderTime: meeting.reminderTime ? format(parseISO(meeting.reminderTime), "yyyy-MM-dd'T'HH:mm") : '',
+      enableReminder: !!meeting.reminderTime,
+      meetingType: '',
+    });
   };
 
-  const upcomingMeetings = (meetings as Meeting[] || []).filter((meeting: Meeting) => {
-    const meetingDate = parseISO(meeting.startTime);
-    return meetingDate > new Date() && meeting.status === 'scheduled';
-  }).slice(0, 5);
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    const meetingData = {
+      ...meetingForm,
+      startTime: new Date(meetingForm.startTime).toISOString(),
+      endTime: new Date(meetingForm.endTime).toISOString(),
+      reminderTime: meetingForm.enableReminder && meetingForm.reminderTime 
+        ? new Date(meetingForm.reminderTime).toISOString() 
+        : undefined,
+    };
 
-  const MeetingForm = ({ meeting, onSubmit, isLoading }: { meeting?: Meeting; onSubmit: (data: any) => void; isLoading: boolean }) => (
-    <form onSubmit={(e) => {
-      e.preventDefault();
-      const formData = new FormData(e.target as HTMLFormElement);
-      onSubmit({
-        title: formData.get('title'),
-        description: formData.get('description'),
-        startTime: new Date(formData.get('startTime') as string),
-        endTime: new Date(formData.get('endTime') as string),
-        location: formData.get('location'),
-        meetingUrl: formData.get('meetingUrl'),
-        attendees: (formData.get('attendees') as string)?.split(',').map(email => email.trim()).filter(Boolean) || [],
-      });
-    }}>
-      <div className="space-y-4">
-        <Input 
-          name="title" 
-          placeholder="Meeting title" 
-          required 
-          defaultValue={meeting?.title}
-          data-testid="input-meeting-title" 
-        />
-        <Textarea 
-          name="description" 
-          placeholder="Meeting description (optional)" 
-          defaultValue={meeting?.description}
-          data-testid="textarea-meeting-description" 
-        />
-        <div className="grid grid-cols-2 gap-4">
-          <Input 
-            name="startTime" 
-            type="datetime-local" 
-            required 
-            defaultValue={meeting ? format(parseISO(meeting.startTime), "yyyy-MM-dd'T'HH:mm") : ''}
-            data-testid="input-meeting-start" 
-          />
-          <Input 
-            name="endTime" 
-            type="datetime-local" 
-            required 
-            defaultValue={meeting ? format(parseISO(meeting.endTime), "yyyy-MM-dd'T'HH:mm") : ''}
-            data-testid="input-meeting-end" 
-          />
-        </div>
-        <Input 
-          name="location" 
-          placeholder="Location (optional)" 
-          defaultValue={meeting?.location}
-          data-testid="input-meeting-location" 
-        />
-        <Input 
-          name="meetingUrl" 
-          placeholder="Meeting URL/Link (optional)" 
-          defaultValue={meeting?.meetingUrl}
-          data-testid="input-meeting-url" 
-        />
-        <Input 
-          name="attendees" 
-          placeholder="Attendees (comma-separated emails)" 
-          defaultValue={meeting?.attendees?.join(', ')}
-          data-testid="input-meeting-attendees" 
-        />
-        <Button type="submit" disabled={isLoading} className="w-full" data-testid="button-submit-meeting">
-          {isLoading ? (
-            <>
-              <i className="fas fa-spinner animate-spin mr-2"></i>
-              {meeting ? 'Updating...' : 'Creating...'}
-            </>
-          ) : (
-            <>
-              <i className={`fas ${meeting ? 'fa-edit' : 'fa-plus'} mr-2`}></i>
-              {meeting ? 'Update Meeting' : 'Create Meeting'}
-            </>
-          )}
-        </Button>
-      </div>
-    </form>
-  );
+    if (editingMeeting) {
+      updateMeetingMutation.mutate({ id: editingMeeting.id, ...meetingData });
+    } else {
+      createMeetingMutation.mutate(meetingData);
+    }
+  };
+
+  // Filter meetings
+  const filteredMeetings = meetings.filter(meeting => {
+    if (filterType === 'upcoming') return isFuture(parseISO(meeting.startTime));
+    if (filterType === 'past') return isPast(parseISO(meeting.endTime));
+    if (filterType === 'today') {
+      const meetingDate = startOfDay(parseISO(meeting.startTime));
+      const today = startOfDay(new Date());
+      return meetingDate.getTime() === today.getTime();
+    }
+    return true;
+  });
+
+  // Meeting statistics
+  const stats = {
+    total: meetings.length,
+    upcoming: meetings.filter(m => isFuture(parseISO(m.startTime))).length,
+    today: meetings.filter(m => {
+      const meetingDate = startOfDay(parseISO(m.startTime));
+      const today = startOfDay(new Date());
+      return meetingDate.getTime() === today.getTime();
+    }).length,
+    thisWeek: meetings.filter(m => {
+      const meetingDate = parseISO(m.startTime);
+      const weekStart = startOfDay(new Date());
+      const weekEnd = addHours(weekStart, 7 * 24);
+      return meetingDate >= weekStart && meetingDate <= weekEnd;
+    }).length,
+  };
+
+  if (isLoading) {
+    return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+  }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background text-foreground">
+    <div className="flex h-screen bg-background" data-testid="page-meetings">
       <Sidebar />
-      
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 overflow-hidden">
         <Header />
         
-        <main className="flex-1 overflow-auto p-6" data-testid="meetings-main">
-          <div className="max-w-7xl mx-auto">
-            {/* Meetings Header */}
-            <div className="flex items-center justify-between mb-6">
+        <main className="flex-1 overflow-y-auto p-6">
+          {/* Header */}
+          <div className="mb-8">
+            <div className="flex justify-between items-start mb-4">
               <div>
-                <h1 className="text-3xl font-bold flex items-center">
-                  <i className="fas fa-video mr-3 text-blue-500"></i>
-                  Meetings
+                <h1 className="text-3xl font-bold mb-2" data-testid="title-meetings">
+                  Smart Meeting Management
                 </h1>
-                <p className="text-muted-foreground">Manage your meetings and video conferences</p>
+                <p className="text-muted-foreground">
+                  Schedule, organize, and optimize your meetings with AI-powered agendas
+                </p>
               </div>
-              <div className="flex items-center space-x-3">
-                <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as 'list' | 'calendar')}>
-                  <TabsList>
-                    <TabsTrigger value="list" data-testid="tab-list-view">
-                      <i className="fas fa-list mr-2"></i>List
-                    </TabsTrigger>
-                    <TabsTrigger value="calendar" data-testid="tab-calendar-view">
-                      <i className="fas fa-calendar mr-2"></i>Calendar
-                    </TabsTrigger>
-                  </TabsList>
-                </Tabs>
+              <div className="flex gap-2">
+                <Button 
+                  onClick={() => syncGoogleCalendarMutation.mutate()}
+                  disabled={syncGoogleCalendarMutation.isPending}
+                  variant="outline"
+                  data-testid="button-sync-calendar"
+                >
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  {syncGoogleCalendarMutation.isPending ? 'Syncing...' : 'Sync Google Calendar'}
+                </Button>
                 <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
                   <DialogTrigger asChild>
-                    <Button className="bg-blue-500 hover:bg-blue-600" data-testid="button-create-meeting">
-                      <i className="fas fa-plus mr-2"></i>New Meeting
+                    <Button data-testid="button-new-meeting">
+                      <Plus className="h-4 w-4 mr-2" />
+                      New Meeting
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="max-w-md">
-                    <DialogHeader>
-                      <DialogTitle>
-                        <i className="fas fa-video mr-2 text-blue-500"></i>
-                        Create New Meeting
-                      </DialogTitle>
-                    </DialogHeader>
-                    <MeetingForm onSubmit={createMeetingMutation.mutate} isLoading={createMeetingMutation.isPending} />
-                  </DialogContent>
                 </Dialog>
               </div>
             </div>
 
-            {/* Quick Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-              <Card className="p-4">
-                <div className="flex items-center space-x-3">
-                  <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                    <i className="fas fa-calendar-day text-blue-500"></i>
+            {/* Statistics */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center">
+                    <CalendarIcon className="h-4 w-4 text-blue-500 mr-2" />
+                    <div>
+                      <p className="text-sm font-medium">Total</p>
+                      <p className="text-2xl font-bold">{stats.total}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Today's Meetings</p>
-                    <p className="text-2xl font-bold">{getMeetingsForDate(new Date()).length}</p>
-                  </div>
-                </div>
+                </CardContent>
               </Card>
-              <Card className="p-4">
-                <div className="flex items-center space-x-3">
-                  <div className="p-2 bg-green-100 dark:bg-green-900 rounded-lg">
-                    <i className="fas fa-clock text-green-500"></i>
+
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center">
+                    <Clock className="h-4 w-4 text-green-500 mr-2" />
+                    <div>
+                      <p className="text-sm font-medium">Today</p>
+                      <p className="text-2xl font-bold">{stats.today}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Upcoming</p>
-                    <p className="text-2xl font-bold">{upcomingMeetings.length}</p>
-                  </div>
-                </div>
+                </CardContent>
               </Card>
-              <Card className="p-4">
-                <div className="flex items-center space-x-3">
-                  <div className="p-2 bg-purple-100 dark:bg-purple-900 rounded-lg">
-                    <i className="fas fa-users text-purple-500"></i>
+
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center">
+                    <Users className="h-4 w-4 text-purple-500 mr-2" />
+                    <div>
+                      <p className="text-sm font-medium">Upcoming</p>
+                      <p className="text-2xl font-bold">{stats.upcoming}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Total Meetings</p>
-                    <p className="text-2xl font-bold">{Array.isArray(meetings) ? meetings.length : 0}</p>
-                  </div>
-                </div>
+                </CardContent>
               </Card>
-              <Card className="p-4">
-                <div className="flex items-center space-x-3">
-                  <div className="p-2 bg-orange-100 dark:bg-orange-900 rounded-lg">
-                    <i className="fas fa-link text-orange-500"></i>
+
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center">
+                    <Bell className="h-4 w-4 text-orange-500 mr-2" />
+                    <div>
+                      <p className="text-sm font-medium">This Week</p>
+                      <p className="text-2xl font-bold">{stats.thisWeek}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Integrations</p>
-                    <p className="text-2xl font-bold">3</p>
-                  </div>
-                </div>
+                </CardContent>
               </Card>
             </div>
-
-            {/* View Content */}
-            {viewMode === 'list' ? (
-              // List View
-              <div className="space-y-4">
-                {!meetings || !Array.isArray(meetings) || meetings.length === 0 ? (
-                  <Card className="p-12 text-center">
-                    <i className="fas fa-video text-6xl text-muted-foreground mb-4"></i>
-                    <h3 className="text-xl font-semibold mb-2">No meetings scheduled</h3>
-                    <p className="text-muted-foreground mb-6">Create your first meeting to get started!</p>
-                    <Button onClick={() => setIsCreateDialogOpen(true)} className="bg-blue-500 hover:bg-blue-600">
-                      <i className="fas fa-plus mr-2"></i>Schedule Meeting
-                    </Button>
-                  </Card>
-                ) : (
-                  (meetings as Meeting[]).map((meeting: Meeting) => (
-                    <Card key={meeting.id} className="p-6 hover:shadow-lg transition-shadow" data-testid={`meeting-card-${meeting.id}`}>
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center space-x-3 mb-2">
-                            <h3 className="text-lg font-semibold">{meeting.title}</h3>
-                            {getStatusBadge(meeting.status)}
-                            <Badge variant="outline" className="text-xs">
-                              <i className="fas fa-tag mr-1"></i>
-                              {meeting.source}
-                            </Badge>
-                          </div>
-                          
-                          {meeting.description && (
-                            <p className="text-muted-foreground text-sm mb-3">{meeting.description}</p>
-                          )}
-                          
-                          <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-                            <span className="flex items-center">
-                              <i className="fas fa-calendar mr-2 text-blue-500"></i>
-                              {format(parseISO(meeting.startTime), 'MMM d, yyyy')}
-                            </span>
-                            <span className="flex items-center">
-                              <i className="fas fa-clock mr-2 text-green-500"></i>
-                              {format(parseISO(meeting.startTime), 'h:mm a')} - {format(parseISO(meeting.endTime), 'h:mm a')}
-                            </span>
-                            {meeting.location && (
-                              <span className="flex items-center">
-                                <i className="fas fa-map-marker-alt mr-2 text-red-500"></i>
-                                {meeting.location}
-                              </span>
-                            )}
-                            {meeting.attendees && meeting.attendees.length > 0 && (
-                              <span className="flex items-center">
-                                <i className="fas fa-users mr-2 text-purple-500"></i>
-                                {meeting.attendees.length} attendee{meeting.attendees.length > 1 ? 's' : ''}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center space-x-2 ml-4">
-                          {meeting.meetingUrl && (
-                            <Button
-                              size="sm"
-                              onClick={() => handleJoinMeeting(meeting)}
-                              className="bg-green-500 hover:bg-green-600"
-                              data-testid={`button-join-${meeting.id}`}
-                            >
-                              <i className="fas fa-video mr-2"></i>Join
-                            </Button>
-                          )}
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleEditMeeting(meeting)}
-                            data-testid={`button-edit-${meeting.id}`}
-                          >
-                            <i className="fas fa-edit"></i>
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => deleteMeetingMutation.mutate(meeting.id)}
-                            disabled={deleteMeetingMutation.isPending}
-                            data-testid={`button-delete-${meeting.id}`}
-                            className="text-red-500 hover:text-red-700"
-                          >
-                            <i className="fas fa-trash"></i>
-                          </Button>
-                        </div>
-                      </div>
-                    </Card>
-                  ))
-                )}
-              </div>
-            ) : (
-              // Calendar View
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <Button
-                    variant="outline"
-                    onClick={() => setSelectedDate(addDays(selectedDate, -7))}
-                    data-testid="button-prev-week"
-                  >
-                    <i className="fas fa-chevron-left mr-2"></i>Previous Week
-                  </Button>
-                  <h2 className="text-lg font-medium">
-                    {format(weekStart, 'MMM d')} - {format(weekEnd, 'MMM d, yyyy')}
-                  </h2>
-                  <Button
-                    variant="outline"
-                    onClick={() => setSelectedDate(addDays(selectedDate, 7))}
-                    data-testid="button-next-week"
-                  >
-                    Next Week<i className="fas fa-chevron-right ml-2"></i>
-                  </Button>
-                </div>
-
-                <div className="grid grid-cols-7 gap-4">
-                  {weekDays.map((day) => {
-                    const dayMeetings = getMeetingsForDate(day);
-                    const isToday = isSameDay(day, new Date());
-                    
-                    return (
-                      <Card key={day.toISOString()} className={`p-4 min-h-[200px] ${isToday ? 'ring-2 ring-primary' : ''}`}>
-                        <div className="flex items-center justify-between mb-3">
-                          <div>
-                            <h3 className="font-medium">{format(day, 'EEE')}</h3>
-                            <p className={`text-2xl ${isToday ? 'text-primary font-bold' : ''}`}>
-                              {format(day, 'd')}
-                            </p>
-                          </div>
-                          {dayMeetings.length > 0 && (
-                            <Badge variant="secondary">{dayMeetings.length}</Badge>
-                          )}
-                        </div>
-                        
-                        <div className="space-y-2">
-                          {dayMeetings.slice(0, 3).map((meeting: Meeting) => (
-                            <div
-                              key={meeting.id}
-                              className="p-2 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded text-xs cursor-pointer hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
-                              onClick={() => handleEditMeeting(meeting)}
-                              data-testid={`calendar-meeting-${meeting.id}`}
-                            >
-                              <p className="font-medium truncate">{meeting.title}</p>
-                              <p className="text-muted-foreground">
-                                {format(parseISO(meeting.startTime), 'h:mm a')}
-                              </p>
-                            </div>
-                          ))}
-                          {dayMeetings.length > 3 && (
-                            <p className="text-xs text-muted-foreground">
-                              +{dayMeetings.length - 3} more
-                            </p>
-                          )}
-                        </div>
-                      </Card>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Edit Dialog */}
-            <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-              <DialogContent className="max-w-md">
-                <DialogHeader>
-                  <DialogTitle>
-                    <i className="fas fa-edit mr-2 text-blue-500"></i>
-                    Edit Meeting
-                  </DialogTitle>
-                </DialogHeader>
-                {editingMeeting && (
-                  <MeetingForm 
-                    meeting={editingMeeting}
-                    onSubmit={(updates) => updateMeetingMutation.mutate({ id: editingMeeting.id, updates })}
-                    isLoading={updateMeetingMutation.isPending}
-                  />
-                )}
-              </DialogContent>
-            </Dialog>
           </div>
+
+          {/* Filters and View Mode */}
+          <div className="flex justify-between items-center mb-6">
+            <div className="flex gap-4">
+              <Select value={filterType} onValueChange={setFilterType}>
+                <SelectTrigger className="w-40" data-testid="select-meeting-filter">
+                  <Filter className="h-4 w-4 mr-2" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Meetings</SelectItem>
+                  <SelectItem value="today">Today</SelectItem>
+                  <SelectItem value="upcoming">Upcoming</SelectItem>
+                  <SelectItem value="past">Past</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex gap-2">
+              <Button
+                variant={viewMode === 'list' ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setViewMode('list')}
+                data-testid="button-list-view"
+              >
+                <List className="h-4 w-4 mr-2" />
+                List
+              </Button>
+              <Button
+                variant={viewMode === 'calendar' ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setViewMode('calendar')}
+                data-testid="button-calendar-view"
+              >
+                <Grid className="h-4 w-4 mr-2" />
+                Calendar
+              </Button>
+            </div>
+          </div>
+
+          {/* Meetings List */}
+          <div className="space-y-4">
+            {filteredMeetings.length === 0 ? (
+              <Card>
+                <CardContent className="p-8 text-center">
+                  <CalendarIcon className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <h3 className="text-lg font-medium mb-2">No meetings found</h3>
+                  <p className="text-muted-foreground mb-4">
+                    {filterType === 'all' ? 'Get started by scheduling your first meeting' : 'No meetings match your current filter'}
+                  </p>
+                  <Button onClick={() => setIsCreateDialogOpen(true)}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Schedule Meeting
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              filteredMeetings.map((meeting) => (
+                <Card key={meeting.id} className="hover:shadow-md transition-shadow">
+                  <CardContent className="p-6">
+                    <div className="flex justify-between items-start mb-4">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <h3 className="text-lg font-semibold">{meeting.title}</h3>
+                          {isFuture(parseISO(meeting.startTime)) && (
+                            <Badge variant="outline" className="text-green-600 border-green-200">
+                              Upcoming
+                            </Badge>
+                          )}
+                          {isPast(parseISO(meeting.endTime)) && (
+                            <Badge variant="outline" className="text-gray-500 border-gray-200">
+                              Completed
+                            </Badge>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
+                          <span className="flex items-center gap-1">
+                            <Clock className="h-4 w-4" />
+                            {format(parseISO(meeting.startTime), 'MMM d, yyyy h:mm a')} - 
+                            {format(parseISO(meeting.endTime), 'h:mm a')}
+                          </span>
+                          
+                          {meeting.location && (
+                            <span className="flex items-center gap-1">
+                              <MapPin className="h-4 w-4" />
+                              {meeting.location}
+                            </span>
+                          )}
+                          
+                          {meeting.attendees.length > 0 && (
+                            <span className="flex items-center gap-1">
+                              <Users className="h-4 w-4" />
+                              {meeting.attendees.length} attendees
+                            </span>
+                          )}
+                        </div>
+
+                        {meeting.description && (
+                          <p className="text-sm text-muted-foreground mb-3">
+                            {meeting.description}
+                          </p>
+                        )}
+
+                        {/* Agenda Preview */}
+                        {meeting.agenda.length > 0 && (
+                          <div className="mb-3">
+                            <h4 className="text-sm font-medium mb-2 flex items-center gap-1">
+                              <FileText className="h-4 w-4" />
+                              Agenda ({meeting.agenda.length} items)
+                            </h4>
+                            <div className="space-y-1">
+                              {meeting.agenda.slice(0, 3).map((item) => (
+                                <div key={item.id} className="text-xs flex items-center gap-2 text-muted-foreground">
+                                  <span className="w-2 h-2 bg-blue-200 rounded-full"></span>
+                                  {item.title} ({item.duration}min)
+                                </div>
+                              ))}
+                              {meeting.agenda.length > 3 && (
+                                <div className="text-xs text-muted-foreground">
+                                  +{meeting.agenda.length - 3} more items...
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Action Items */}
+                        {meeting.actionItems.length > 0 && (
+                          <div className="mb-3">
+                            <h4 className="text-sm font-medium mb-2 flex items-center gap-1">
+                              <CheckSquare className="h-4 w-4" />
+                              Action Items ({meeting.actionItems.filter(a => !a.completed).length} pending)
+                            </h4>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {meeting.meetingUrl && (
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={() => window.open(meeting.meetingUrl, '_blank')}
+                            data-testid={`button-join-meeting-${meeting.id}`}
+                          >
+                            <Video className="h-4 w-4 mr-1" />
+                            Join
+                          </Button>
+                        )}
+                        
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleEdit(meeting)}
+                          data-testid={`button-edit-meeting-${meeting.id}`}
+                        >
+                          <Edit3 className="h-4 w-4" />
+                        </Button>
+                        
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => deleteMeetingMutation.mutate(meeting.id)}
+                          disabled={deleteMeetingMutation.isPending}
+                          data-testid={`button-delete-meeting-${meeting.id}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
+
+          {/* Meeting Dialog */}
+          <Dialog open={isCreateDialogOpen || !!editingMeeting} onOpenChange={(open) => {
+            if (!open) {
+              setIsCreateDialogOpen(false);
+              setEditingMeeting(null);
+              resetForm();
+            }
+          }}>
+            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto" data-testid="dialog-meeting">
+              <DialogHeader>
+                <DialogTitle>{editingMeeting ? 'Edit Meeting' : 'Schedule New Meeting'}</DialogTitle>
+              </DialogHeader>
+
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <Tabs defaultValue="details" className="w-full">
+                  <TabsList className="grid w-full grid-cols-4">
+                    <TabsTrigger value="details">Details</TabsTrigger>
+                    <TabsTrigger value="attendees">Attendees</TabsTrigger>
+                    <TabsTrigger value="agenda">Smart Agenda</TabsTrigger>
+                    <TabsTrigger value="reminders">Reminders</TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="details" className="space-y-4">
+                    <div>
+                      <Label htmlFor="title">Meeting Title *</Label>
+                      <Input
+                        id="title"
+                        value={meetingForm.title}
+                        onChange={(e) => setMeetingForm({ ...meetingForm, title: e.target.value })}
+                        required
+                        data-testid="input-meeting-title"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="description">Description</Label>
+                      <Textarea
+                        id="description"
+                        value={meetingForm.description}
+                        onChange={(e) => setMeetingForm({ ...meetingForm, description: e.target.value })}
+                        data-testid="textarea-meeting-description"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="startTime">Start Time *</Label>
+                        <Input
+                          id="startTime"
+                          type="datetime-local"
+                          value={meetingForm.startTime}
+                          onChange={(e) => setMeetingForm({ ...meetingForm, startTime: e.target.value })}
+                          required
+                          data-testid="input-meeting-start"
+                        />
+                      </div>
+
+                      <div>
+                        <Label htmlFor="endTime">End Time *</Label>
+                        <Input
+                          id="endTime"
+                          type="datetime-local"
+                          value={meetingForm.endTime}
+                          onChange={(e) => setMeetingForm({ ...meetingForm, endTime: e.target.value })}
+                          required
+                          data-testid="input-meeting-end"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="location">Location</Label>
+                        <Input
+                          id="location"
+                          value={meetingForm.location}
+                          onChange={(e) => setMeetingForm({ ...meetingForm, location: e.target.value })}
+                          placeholder="Meeting room or address"
+                          data-testid="input-meeting-location"
+                        />
+                      </div>
+
+                      <div>
+                        <Label htmlFor="meetingUrl">Meeting URL</Label>
+                        <Input
+                          id="meetingUrl"
+                          value={meetingForm.meetingUrl}
+                          onChange={(e) => setMeetingForm({ ...meetingForm, meetingUrl: e.target.value })}
+                          placeholder="Zoom, Teams, or Meet link"
+                          data-testid="input-meeting-url"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <Label>Meeting Type (for smart agenda)</Label>
+                      <Select value={meetingForm.meetingType} onValueChange={(value) => {
+                        setMeetingForm({ ...meetingForm, meetingType: value });
+                        applyAgendaTemplate(value);
+                      }}>
+                        <SelectTrigger data-testid="select-meeting-type">
+                          <SelectValue placeholder="Select meeting type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {MEETING_TYPES.map(type => (
+                            <SelectItem key={type.value} value={type.value}>
+                              {type.label} ({type.duration}min)
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="attendees" className="space-y-4">
+                    <div>
+                      <Label>Add Attendees</Label>
+                      <div className="flex gap-2">
+                        <Input
+                          value={newAttendee}
+                          onChange={(e) => setNewAttendee(e.target.value)}
+                          placeholder="Email address"
+                          onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addAttendee())}
+                          data-testid="input-new-attendee"
+                        />
+                        <Button type="button" onClick={addAttendee} data-testid="button-add-attendee">
+                          Add
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <Label>Attendees ({meetingForm.attendees.length})</Label>
+                      <div className="space-y-2 mt-2">
+                        {meetingForm.attendees.map((attendee) => (
+                          <div key={attendee} className="flex items-center justify-between p-2 bg-muted rounded">
+                            <span>{attendee}</span>
+                            <Button 
+                              type="button" 
+                              variant="ghost" 
+                              size="sm"
+                              onClick={() => removeAttendee(attendee)}
+                              data-testid={`button-remove-attendee-${attendee}`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="agenda" className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <Label>Meeting Agenda</Label>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => generateSmartAgendaMutation.mutate({
+                          title: meetingForm.title,
+                          description: meetingForm.description,
+                          duration: meetingForm.startTime && meetingForm.endTime 
+                            ? Math.round((new Date(meetingForm.endTime).getTime() - new Date(meetingForm.startTime).getTime()) / 60000)
+                            : 60
+                        })}
+                        disabled={!meetingForm.title || generateSmartAgendaMutation.isPending}
+                        data-testid="button-generate-agenda"
+                      >
+                        <Zap className="h-4 w-4 mr-2" />
+                        {generateSmartAgendaMutation.isPending ? 'Generating...' : 'Generate Smart Agenda'}
+                      </Button>
+                    </div>
+
+                    <div>
+                      <Label>Add Agenda Item</Label>
+                      <div className="grid grid-cols-12 gap-2">
+                        <Input
+                          className="col-span-5"
+                          value={newAgendaItem.title}
+                          onChange={(e) => setNewAgendaItem({ ...newAgendaItem, title: e.target.value })}
+                          placeholder="Agenda item title"
+                          data-testid="input-new-agenda-title"
+                        />
+                        <Input
+                          className="col-span-2"
+                          type="number"
+                          min="5"
+                          max="120"
+                          value={newAgendaItem.duration}
+                          onChange={(e) => setNewAgendaItem({ ...newAgendaItem, duration: parseInt(e.target.value) })}
+                          data-testid="input-agenda-duration"
+                        />
+                        <Select value={newAgendaItem.type} onValueChange={(value: any) => 
+                          setNewAgendaItem({ ...newAgendaItem, type: value })
+                        }>
+                          <SelectTrigger className="col-span-3" data-testid="select-agenda-type">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="discussion">Discussion</SelectItem>
+                            <SelectItem value="presentation">Presentation</SelectItem>
+                            <SelectItem value="decision">Decision</SelectItem>
+                            <SelectItem value="update">Update</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Button 
+                          type="button" 
+                          className="col-span-2"
+                          onClick={addAgendaItem}
+                          data-testid="button-add-agenda-item"
+                        >
+                          Add
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <Label>Agenda Items ({meetingForm.agenda.reduce((sum, item) => sum + item.duration, 0)} total minutes)</Label>
+                      <div className="space-y-2 mt-2">
+                        {meetingForm.agenda.map((item) => (
+                          <div key={item.id} className="flex items-center justify-between p-3 bg-muted rounded">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className="font-medium">{item.title}</span>
+                                <Badge variant="outline" className="text-xs">
+                                  {item.type}
+                                </Badge>
+                                <span className="text-sm text-muted-foreground">
+                                  {item.duration}min
+                                </span>
+                              </div>
+                              {item.presenter && (
+                                <div className="text-sm text-muted-foreground">
+                                  Presenter: {item.presenter}
+                                </div>
+                              )}
+                            </div>
+                            <Button 
+                              type="button" 
+                              variant="ghost" 
+                              size="sm"
+                              onClick={() => removeAgendaItem(item.id)}
+                              data-testid={`button-remove-agenda-${item.id}`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="reminders" className="space-y-4">
+                    <div className="flex items-center space-x-2">
+                      <Switch 
+                        id="enableReminder"
+                        checked={meetingForm.enableReminder}
+                        onCheckedChange={(checked) => setMeetingForm({ ...meetingForm, enableReminder: checked })}
+                        data-testid="switch-enable-reminder"
+                      />
+                      <Label htmlFor="enableReminder">Enable meeting reminder</Label>
+                    </div>
+
+                    {meetingForm.enableReminder && (
+                      <div>
+                        <Label htmlFor="reminderTime">Reminder Time</Label>
+                        <Input
+                          id="reminderTime"
+                          type="datetime-local"
+                          value={meetingForm.reminderTime}
+                          onChange={(e) => setMeetingForm({ ...meetingForm, reminderTime: e.target.value })}
+                          data-testid="input-reminder-time"
+                        />
+                        <p className="text-sm text-muted-foreground mt-1">
+                          You'll receive a notification at this time
+                        </p>
+                      </div>
+                    )}
+                  </TabsContent>
+                </Tabs>
+
+                <div className="flex justify-end gap-2 pt-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setIsCreateDialogOpen(false);
+                      setEditingMeeting(null);
+                      resetForm();
+                    }}
+                    data-testid="button-cancel"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={createMeetingMutation.isPending || updateMeetingMutation.isPending}
+                    data-testid="button-save-meeting"
+                  >
+                    {createMeetingMutation.isPending || updateMeetingMutation.isPending 
+                      ? 'Saving...' 
+                      : (editingMeeting ? 'Update Meeting' : 'Schedule Meeting')}
+                  </Button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
         </main>
       </div>
     </div>
