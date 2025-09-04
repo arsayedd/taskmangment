@@ -32,6 +32,7 @@ import {
   Sparkles,
   Search,
   Filter,
+  Info,
 } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
