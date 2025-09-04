@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
 import { format, startOfMonth, endOfMonth, subMonths, addMonths } from "date-fns";
 import {
   DollarSign,
@@ -108,6 +109,12 @@ export default function Finance() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  // Form instances
+  const accountForm = useForm();
+  const transactionForm = useForm();
+  const budgetForm = useForm();
+  const goalForm = useForm();
+
   // Fetch financial data
   const { data: accounts = [] } = useQuery<AccountWithBalance[]>({
     queryKey: ["/api/financial/accounts"],
@@ -180,6 +187,51 @@ export default function Finance() {
     },
   });
 
+  // Form submission handlers
+  const onAccountSubmit = (data: any) => {
+    createAccountMutation.mutate({
+      name: data.name,
+      type: data.type,
+      balance: parseFloat(data.balance) || 0,
+      institution: data.institution,
+      currency: 'USD',
+      isActive: true
+    });
+  };
+
+  const onTransactionSubmit = (data: any) => {
+    createTransactionMutation.mutate({
+      accountId: data.accountId,
+      type: data.type,
+      amount: parseFloat(data.amount),
+      description: data.description,
+      transactionDate: new Date(),
+      currency: 'USD'
+    });
+  };
+
+  const onBudgetSubmit = (data: any) => {
+    createBudgetMutation.mutate({
+      name: data.name,
+      amount: parseFloat(data.amount),
+      period: data.period || 'monthly',
+      startDate: new Date(),
+      isActive: true
+    });
+  };
+
+  const onGoalSubmit = (data: any) => {
+    createGoalMutation.mutate({
+      name: data.name,
+      type: data.type,
+      targetAmount: parseFloat(data.targetAmount),
+      currentAmount: parseFloat(data.currentAmount) || 0,
+      description: data.description,
+      priority: data.priority || 'medium',
+      isActive: true
+    });
+  };
+
   // Helper functions
   const formatCurrency = (amount: number, currency = 'USD') => {
     return new Intl.NumberFormat('en-US', {
@@ -250,10 +302,10 @@ export default function Finance() {
                 <DialogHeader>
                   <DialogTitle>Add Transaction</DialogTitle>
                 </DialogHeader>
-                <div className="grid gap-4 py-4">
+                <form onSubmit={transactionForm.handleSubmit(onTransactionSubmit)} className="grid gap-4 py-4">
                   <div className="grid gap-2">
                     <Label>Type</Label>
-                    <Select>
+                    <Select value={transactionForm.watch('type')} onValueChange={(value) => transactionForm.setValue('type', value)}>
                       <SelectTrigger>
                         <SelectValue placeholder="Select type" />
                       </SelectTrigger>
@@ -266,15 +318,23 @@ export default function Finance() {
                   </div>
                   <div className="grid gap-2">
                     <Label>Amount</Label>
-                    <Input type="number" placeholder="0.00" />
+                    <Input 
+                      type="number" 
+                      step="0.01"
+                      placeholder="0.00" 
+                      {...transactionForm.register('amount', { required: true })}
+                    />
                   </div>
                   <div className="grid gap-2">
                     <Label>Description</Label>
-                    <Input placeholder="Transaction description" />
+                    <Input 
+                      placeholder="Transaction description" 
+                      {...transactionForm.register('description', { required: true })}
+                    />
                   </div>
                   <div className="grid gap-2">
                     <Label>Account</Label>
-                    <Select>
+                    <Select value={transactionForm.watch('accountId')} onValueChange={(value) => transactionForm.setValue('accountId', value)}>
                       <SelectTrigger>
                         <SelectValue placeholder="Select account" />
                       </SelectTrigger>
@@ -287,8 +347,10 @@ export default function Finance() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <Button>Add Transaction</Button>
-                </div>
+                  <Button type="submit" disabled={createTransactionMutation.isPending}>
+                    {createTransactionMutation.isPending ? 'Adding...' : 'Add Transaction'}
+                  </Button>
+                </form>
               </DialogContent>
             </Dialog>
             
@@ -303,14 +365,17 @@ export default function Finance() {
                 <DialogHeader>
                   <DialogTitle>Add Financial Account</DialogTitle>
                 </DialogHeader>
-                <div className="grid gap-4 py-4">
+                <form onSubmit={accountForm.handleSubmit(onAccountSubmit)} className="grid gap-4 py-4">
                   <div className="grid gap-2">
                     <Label>Account Name</Label>
-                    <Input placeholder="e.g., Chase Checking" />
+                    <Input 
+                      placeholder="e.g., Chase Checking" 
+                      {...accountForm.register('name', { required: true })}
+                    />
                   </div>
                   <div className="grid gap-2">
                     <Label>Account Type</Label>
-                    <Select>
+                    <Select value={accountForm.watch('type')} onValueChange={(value) => accountForm.setValue('type', value)}>
                       <SelectTrigger>
                         <SelectValue placeholder="Select type" />
                       </SelectTrigger>
@@ -325,14 +390,24 @@ export default function Finance() {
                   </div>
                   <div className="grid gap-2">
                     <Label>Initial Balance</Label>
-                    <Input type="number" placeholder="0.00" />
+                    <Input 
+                      type="number" 
+                      step="0.01"
+                      placeholder="0.00" 
+                      {...accountForm.register('balance')}
+                    />
                   </div>
                   <div className="grid gap-2">
                     <Label>Institution</Label>
-                    <Input placeholder="Bank name" />
+                    <Input 
+                      placeholder="Bank name" 
+                      {...accountForm.register('institution')}
+                    />
                   </div>
-                  <Button>Create Account</Button>
-                </div>
+                  <Button type="submit" disabled={createAccountMutation.isPending}>
+                    {createAccountMutation.isPending ? 'Creating...' : 'Create Account'}
+                  </Button>
+                </form>
               </DialogContent>
             </Dialog>
             
@@ -343,12 +418,118 @@ export default function Finance() {
                   Create Budget
                 </Button>
               </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Create Budget</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={budgetForm.handleSubmit(onBudgetSubmit)} className="grid gap-4 py-4">
+                  <div className="grid gap-2">
+                    <Label>Budget Name</Label>
+                    <Input 
+                      placeholder="e.g., Monthly Groceries" 
+                      {...budgetForm.register('name', { required: true })}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label>Amount</Label>
+                    <Input 
+                      type="number" 
+                      step="0.01"
+                      placeholder="500.00" 
+                      {...budgetForm.register('amount', { required: true })}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label>Period</Label>
+                    <Select value={budgetForm.watch('period')} onValueChange={(value) => budgetForm.setValue('period', value)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select period" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="weekly">Weekly</SelectItem>
+                        <SelectItem value="monthly">Monthly</SelectItem>
+                        <SelectItem value="quarterly">Quarterly</SelectItem>
+                        <SelectItem value="yearly">Yearly</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Button type="submit" disabled={createBudgetMutation.isPending}>
+                    {createBudgetMutation.isPending ? 'Creating...' : 'Create Budget'}
+                  </Button>
+                </form>
+              </DialogContent>
             </Dialog>
             
             <Button variant="outline" data-testid="button-financial-reports">
               <BarChart3 className="h-4 w-4 mr-2" />
               Reports
             </Button>
+            
+            <Dialog open={isGoalDialogOpen} onOpenChange={setIsGoalDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" data-testid="button-create-goal">
+                  <PiggyBank className="h-4 w-4 mr-2" />
+                  Add Goal
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Create Financial Goal</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={goalForm.handleSubmit(onGoalSubmit)} className="grid gap-4 py-4">
+                  <div className="grid gap-2">
+                    <Label>Goal Name</Label>
+                    <Input 
+                      placeholder="e.g., Emergency Fund" 
+                      {...goalForm.register('name', { required: true })}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label>Goal Type</Label>
+                    <Select value={goalForm.watch('type')} onValueChange={(value) => goalForm.setValue('type', value)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="savings">Savings</SelectItem>
+                        <SelectItem value="debt_payoff">Debt Payoff</SelectItem>
+                        <SelectItem value="investment">Investment</SelectItem>
+                        <SelectItem value="emergency_fund">Emergency Fund</SelectItem>
+                        <SelectItem value="purchase">Purchase</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label>Target Amount</Label>
+                    <Input 
+                      type="number" 
+                      step="0.01"
+                      placeholder="10000.00" 
+                      {...goalForm.register('targetAmount', { required: true })}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label>Current Amount</Label>
+                    <Input 
+                      type="number" 
+                      step="0.01"
+                      placeholder="0.00" 
+                      {...goalForm.register('currentAmount')}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label>Description</Label>
+                    <Textarea 
+                      placeholder="Goal description..." 
+                      {...goalForm.register('description')}
+                    />
+                  </div>
+                  <Button type="submit" disabled={createAccountMutation.isPending}>
+                    {createAccountMutation.isPending ? 'Creating...' : 'Create Goal'}
+                  </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
             
             <Button variant="outline" data-testid="button-import-export">
               <Upload className="h-4 w-4 mr-2" />

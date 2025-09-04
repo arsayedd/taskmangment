@@ -12,6 +12,13 @@ import {
   habits,
   habitLogs,
   journalEntries,
+  financialAccounts,
+  expenseCategories,
+  budgets,
+  transactions,
+  financialGoals,
+  investmentPortfolios,
+  investments,
   type User,
   type UpsertUser,
   type Task,
@@ -37,6 +44,20 @@ import {
   type InsertHabitLog,
   type JournalEntry,
   type InsertJournalEntry,
+  type FinancialAccount,
+  type InsertFinancialAccount,
+  type ExpenseCategory,
+  type InsertExpenseCategory,
+  type Budget,
+  type InsertBudget,
+  type Transaction,
+  type InsertTransaction,
+  type FinancialGoal,
+  type InsertFinancialGoal,
+  type InvestmentPortfolio,
+  type InsertInvestmentPortfolio,
+  type Investment,
+  type InsertInvestment,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, gte, lte, desc } from "drizzle-orm";
@@ -96,6 +117,42 @@ export interface IStorage {
   
   // Course topic operations
   createCourseTopic(topic: InsertCourseTopic): Promise<CourseTopic>;
+  
+  // Financial operations
+  getFinancialAccounts(userId: string): Promise<FinancialAccount[]>;
+  createFinancialAccount(account: InsertFinancialAccount): Promise<FinancialAccount>;
+  updateFinancialAccount(id: string, account: Partial<InsertFinancialAccount>): Promise<FinancialAccount>;
+  deleteFinancialAccount(id: string): Promise<void>;
+  
+  getExpenseCategories(userId: string): Promise<ExpenseCategory[]>;
+  createExpenseCategory(category: InsertExpenseCategory): Promise<ExpenseCategory>;
+  
+  getBudgets(userId: string, month?: string): Promise<Budget[]>;
+  createBudget(budget: InsertBudget): Promise<Budget>;
+  updateBudget(id: string, budget: Partial<InsertBudget>): Promise<Budget>;
+  deleteBudget(id: string): Promise<void>;
+  
+  getTransactions(userId: string, month?: string): Promise<Transaction[]>;
+  createTransaction(transaction: InsertTransaction): Promise<Transaction>;
+  updateTransaction(id: string, transaction: Partial<InsertTransaction>): Promise<Transaction>;
+  deleteTransaction(id: string): Promise<void>;
+  
+  getFinancialGoals(userId: string): Promise<FinancialGoal[]>;
+  createFinancialGoal(goal: InsertFinancialGoal): Promise<FinancialGoal>;
+  updateFinancialGoal(id: string, goal: Partial<InsertFinancialGoal>): Promise<FinancialGoal>;
+  deleteFinancialGoal(id: string): Promise<void>;
+  
+  getInvestmentPortfolios(userId: string): Promise<InvestmentPortfolio[]>;
+  createInvestmentPortfolio(portfolio: InsertInvestmentPortfolio): Promise<InvestmentPortfolio>;
+  updateInvestmentPortfolio(id: string, portfolio: Partial<InsertInvestmentPortfolio>): Promise<InvestmentPortfolio>;
+  deleteInvestmentPortfolio(id: string): Promise<void>;
+  
+  getInvestments(portfolioId: string): Promise<Investment[]>;
+  createInvestment(investment: InsertInvestment): Promise<Investment>;
+  updateInvestment(id: string, investment: Partial<InsertInvestment>): Promise<Investment>;
+  deleteInvestment(id: string): Promise<void>;
+  
+  getFinancialStats(userId: string, month?: string): Promise<any>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -409,6 +466,289 @@ export class DatabaseStorage implements IStorage {
       createdAt: new Date(),
       updatedAt: new Date(),
     } as CourseTopic;
+  }
+
+  // Financial Account operations
+  async getFinancialAccounts(userId: string): Promise<FinancialAccount[]> {
+    return await db
+      .select()
+      .from(financialAccounts)
+      .where(eq(financialAccounts.userId, userId))
+      .orderBy(desc(financialAccounts.createdAt));
+  }
+
+  async createFinancialAccount(account: InsertFinancialAccount): Promise<FinancialAccount> {
+    const [newAccount] = await db
+      .insert(financialAccounts)
+      .values(account)
+      .returning();
+    return newAccount;
+  }
+
+  async updateFinancialAccount(id: string, account: Partial<InsertFinancialAccount>): Promise<FinancialAccount> {
+    const [updated] = await db
+      .update(financialAccounts)
+      .set({ ...account, updatedAt: new Date() })
+      .where(eq(financialAccounts.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteFinancialAccount(id: string): Promise<void> {
+    await db.delete(financialAccounts).where(eq(financialAccounts.id, id));
+  }
+
+  // Expense Category operations
+  async getExpenseCategories(userId: string): Promise<ExpenseCategory[]> {
+    return await db
+      .select()
+      .from(expenseCategories)
+      .where(eq(expenseCategories.userId, userId))
+      .orderBy(expenseCategories.name);
+  }
+
+  async createExpenseCategory(category: InsertExpenseCategory): Promise<ExpenseCategory> {
+    const [newCategory] = await db
+      .insert(expenseCategories)
+      .values(category)
+      .returning();
+    return newCategory;
+  }
+
+  // Budget operations
+  async getBudgets(userId: string, month?: string): Promise<Budget[]> {
+    let query = db
+      .select()
+      .from(budgets)
+      .where(eq(budgets.userId, userId));
+
+    if (month) {
+      const startDate = new Date(`${month}-01`);
+      const endDate = new Date(startDate.getFullYear(), startDate.getMonth() + 1, 0);
+      query = query.where(
+        and(
+          eq(budgets.userId, userId),
+          gte(budgets.startDate, startDate),
+          lte(budgets.startDate, endDate)
+        )
+      );
+    }
+
+    return await query.orderBy(desc(budgets.createdAt));
+  }
+
+  async createBudget(budget: InsertBudget): Promise<Budget> {
+    const [newBudget] = await db
+      .insert(budgets)
+      .values(budget)
+      .returning();
+    return newBudget;
+  }
+
+  async updateBudget(id: string, budget: Partial<InsertBudget>): Promise<Budget> {
+    const [updated] = await db
+      .update(budgets)
+      .set({ ...budget, updatedAt: new Date() })
+      .where(eq(budgets.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteBudget(id: string): Promise<void> {
+    await db.delete(budgets).where(eq(budgets.id, id));
+  }
+
+  // Transaction operations
+  async getTransactions(userId: string, month?: string): Promise<Transaction[]> {
+    let query = db
+      .select()
+      .from(transactions)
+      .where(eq(transactions.userId, userId));
+
+    if (month) {
+      const startDate = new Date(`${month}-01`);
+      const endDate = new Date(startDate.getFullYear(), startDate.getMonth() + 1, 0);
+      query = query.where(
+        and(
+          eq(transactions.userId, userId),
+          gte(transactions.transactionDate, startDate),
+          lte(transactions.transactionDate, endDate)
+        )
+      );
+    }
+
+    return await query.orderBy(desc(transactions.transactionDate));
+  }
+
+  async createTransaction(transaction: InsertTransaction): Promise<Transaction> {
+    const [newTransaction] = await db
+      .insert(transactions)
+      .values(transaction)
+      .returning();
+
+    // Update account balance
+    const account = await db
+      .select()
+      .from(financialAccounts)
+      .where(eq(financialAccounts.id, transaction.accountId))
+      .limit(1);
+
+    if (account.length > 0) {
+      const currentBalance = account[0].balance;
+      let newBalance = currentBalance;
+
+      if (transaction.type === 'income') {
+        newBalance += transaction.amount;
+      } else if (transaction.type === 'expense') {
+        newBalance -= transaction.amount;
+      }
+
+      await db
+        .update(financialAccounts)
+        .set({ balance: newBalance, updatedAt: new Date() })
+        .where(eq(financialAccounts.id, transaction.accountId));
+    }
+
+    return newTransaction;
+  }
+
+  async updateTransaction(id: string, transaction: Partial<InsertTransaction>): Promise<Transaction> {
+    const [updated] = await db
+      .update(transactions)
+      .set({ ...transaction, updatedAt: new Date() })
+      .where(eq(transactions.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteTransaction(id: string): Promise<void> {
+    await db.delete(transactions).where(eq(transactions.id, id));
+  }
+
+  // Financial Goal operations
+  async getFinancialGoals(userId: string): Promise<FinancialGoal[]> {
+    return await db
+      .select()
+      .from(financialGoals)
+      .where(eq(financialGoals.userId, userId))
+      .orderBy(desc(financialGoals.createdAt));
+  }
+
+  async createFinancialGoal(goal: InsertFinancialGoal): Promise<FinancialGoal> {
+    const [newGoal] = await db
+      .insert(financialGoals)
+      .values(goal)
+      .returning();
+    return newGoal;
+  }
+
+  async updateFinancialGoal(id: string, goal: Partial<InsertFinancialGoal>): Promise<FinancialGoal> {
+    const [updated] = await db
+      .update(financialGoals)
+      .set({ ...goal, updatedAt: new Date() })
+      .where(eq(financialGoals.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteFinancialGoal(id: string): Promise<void> {
+    await db.delete(financialGoals).where(eq(financialGoals.id, id));
+  }
+
+  // Investment Portfolio operations
+  async getInvestmentPortfolios(userId: string): Promise<InvestmentPortfolio[]> {
+    return await db
+      .select()
+      .from(investmentPortfolios)
+      .where(eq(investmentPortfolios.userId, userId))
+      .orderBy(desc(investmentPortfolios.createdAt));
+  }
+
+  async createInvestmentPortfolio(portfolio: InsertInvestmentPortfolio): Promise<InvestmentPortfolio> {
+    const [newPortfolio] = await db
+      .insert(investmentPortfolios)
+      .values(portfolio)
+      .returning();
+    return newPortfolio;
+  }
+
+  async updateInvestmentPortfolio(id: string, portfolio: Partial<InsertInvestmentPortfolio>): Promise<InvestmentPortfolio> {
+    const [updated] = await db
+      .update(investmentPortfolios)
+      .set({ ...portfolio, updatedAt: new Date() })
+      .where(eq(investmentPortfolios.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteInvestmentPortfolio(id: string): Promise<void> {
+    await db.delete(investmentPortfolios).where(eq(investmentPortfolios.id, id));
+  }
+
+  // Investment operations
+  async getInvestments(portfolioId: string): Promise<Investment[]> {
+    return await db
+      .select()
+      .from(investments)
+      .where(eq(investments.portfolioId, portfolioId))
+      .orderBy(desc(investments.createdAt));
+  }
+
+  async createInvestment(investment: InsertInvestment): Promise<Investment> {
+    const [newInvestment] = await db
+      .insert(investments)
+      .values(investment)
+      .returning();
+    return newInvestment;
+  }
+
+  async updateInvestment(id: string, investment: Partial<InsertInvestment>): Promise<Investment> {
+    const [updated] = await db
+      .update(investments)
+      .set({ ...investment, updatedAt: new Date() })
+      .where(eq(investments.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteInvestment(id: string): Promise<void> {
+    await db.delete(investments).where(eq(investments.id, id));
+  }
+
+  // Financial Statistics
+  async getFinancialStats(userId: string, month?: string): Promise<any> {
+    const accounts = await this.getFinancialAccounts(userId);
+    const transactionsData = await this.getTransactions(userId, month);
+    const goals = await this.getFinancialGoals(userId);
+    const budgets = await this.getBudgets(userId, month);
+
+    const totalBalance = accounts.reduce((sum, account) => sum + account.balance, 0);
+    
+    const monthlyIncome = transactionsData
+      .filter(t => t.type === 'income')
+      .reduce((sum, t) => sum + t.amount, 0);
+      
+    const monthlyExpenses = transactionsData
+      .filter(t => t.type === 'expense')
+      .reduce((sum, t) => sum + t.amount, 0);
+
+    const totalBudgetAmount = budgets.reduce((sum, budget) => sum + budget.amount, 0);
+    const budgetUtilization = totalBudgetAmount > 0 ? (monthlyExpenses / totalBudgetAmount) * 100 : 0;
+
+    const activeGoals = goals.filter(goal => goal.isActive);
+    const goalProgress = activeGoals.length > 0 ? 
+      activeGoals.reduce((sum, goal) => sum + ((goal.currentAmount || 0) / goal.targetAmount) * 100, 0) / activeGoals.length : 0;
+
+    return {
+      totalBalance,
+      monthlyIncome,
+      monthlyExpenses,
+      netWorth: totalBalance,
+      savingsRate: monthlyIncome > 0 ? ((monthlyIncome - monthlyExpenses) / monthlyIncome) * 100 : 0,
+      budgetUtilization: Math.min(budgetUtilization, 100),
+      goalProgress: Math.min(goalProgress, 100),
+      investmentReturns: 0, // Placeholder - would need market data integration
+    };
   }
 }
 

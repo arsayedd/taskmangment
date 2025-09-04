@@ -1505,6 +1505,321 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Financial Management Routes
+  
+  // Financial Accounts
+  app.get('/api/financial/accounts', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const accounts = await storage.getFinancialAccounts(userId);
+      res.json(accounts);
+    } catch (error) {
+      console.error('Error fetching financial accounts:', error);
+      res.status(500).json({ error: 'Failed to fetch financial accounts' });
+    }
+  });
+
+  app.post('/api/financial/accounts', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const accountData = { ...req.body, userId };
+      const account = await storage.createFinancialAccount(accountData);
+      res.json(account);
+    } catch (error) {
+      console.error('Error creating financial account:', error);
+      res.status(400).json({ error: 'Failed to create financial account' });
+    }
+  });
+
+  app.put('/api/financial/accounts/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const account = await storage.updateFinancialAccount(id, req.body);
+      res.json(account);
+    } catch (error) {
+      console.error('Error updating financial account:', error);
+      res.status(400).json({ error: 'Failed to update financial account' });
+    }
+  });
+
+  app.delete('/api/financial/accounts/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteFinancialAccount(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting financial account:', error);
+      res.status(400).json({ error: 'Failed to delete financial account' });
+    }
+  });
+
+  // Expense Categories
+  app.get('/api/financial/categories', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const categories = await storage.getExpenseCategories(userId);
+      res.json(categories);
+    } catch (error) {
+      console.error('Error fetching expense categories:', error);
+      res.status(500).json({ error: 'Failed to fetch expense categories' });
+    }
+  });
+
+  app.post('/api/financial/categories', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const categoryData = { ...req.body, userId };
+      const category = await storage.createExpenseCategory(categoryData);
+      res.json(category);
+    } catch (error) {
+      console.error('Error creating expense category:', error);
+      res.status(400).json({ error: 'Failed to create expense category' });
+    }
+  });
+
+  // Budgets
+  app.get('/api/financial/budgets/:month', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const { month } = req.params;
+      const budgets = await storage.getBudgets(userId, month);
+      res.json(budgets);
+    } catch (error) {
+      console.error('Error fetching budgets:', error);
+      res.status(500).json({ error: 'Failed to fetch budgets' });
+    }
+  });
+
+  app.post('/api/financial/budgets', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const budgetData = { ...req.body, userId };
+      const budget = await storage.createBudget(budgetData);
+      res.json(budget);
+    } catch (error) {
+      console.error('Error creating budget:', error);
+      res.status(400).json({ error: 'Failed to create budget' });
+    }
+  });
+
+  app.put('/api/financial/budgets/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const budget = await storage.updateBudget(id, req.body);
+      res.json(budget);
+    } catch (error) {
+      console.error('Error updating budget:', error);
+      res.status(400).json({ error: 'Failed to update budget' });
+    }
+  });
+
+  app.delete('/api/financial/budgets/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteBudget(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting budget:', error);
+      res.status(400).json({ error: 'Failed to delete budget' });
+    }
+  });
+
+  // Transactions
+  app.get('/api/financial/transactions/:month', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const { month } = req.params;
+      const transactions = await storage.getTransactions(userId, month);
+      res.json(transactions);
+    } catch (error) {
+      console.error('Error fetching transactions:', error);
+      res.status(500).json({ error: 'Failed to fetch transactions' });
+    }
+  });
+
+  app.post('/api/financial/transactions', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const transactionData = { ...req.body, userId };
+      const transaction = await storage.createTransaction(transactionData);
+      res.json(transaction);
+    } catch (error) {
+      console.error('Error creating transaction:', error);
+      res.status(400).json({ error: 'Failed to create transaction' });
+    }
+  });
+
+  app.put('/api/financial/transactions/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const transaction = await storage.updateTransaction(id, req.body);
+      res.json(transaction);
+    } catch (error) {
+      console.error('Error updating transaction:', error);
+      res.status(400).json({ error: 'Failed to update transaction' });
+    }
+  });
+
+  app.delete('/api/financial/transactions/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteTransaction(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting transaction:', error);
+      res.status(400).json({ error: 'Failed to delete transaction' });
+    }
+  });
+
+  // Financial Goals
+  app.get('/api/financial/goals', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const goals = await storage.getFinancialGoals(userId);
+      res.json(goals);
+    } catch (error) {
+      console.error('Error fetching financial goals:', error);
+      res.status(500).json({ error: 'Failed to fetch financial goals' });
+    }
+  });
+
+  app.post('/api/financial/goals', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const goalData = { ...req.body, userId };
+      const goal = await storage.createFinancialGoal(goalData);
+      res.json(goal);
+    } catch (error) {
+      console.error('Error creating financial goal:', error);
+      res.status(400).json({ error: 'Failed to create financial goal' });
+    }
+  });
+
+  app.put('/api/financial/goals/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const goal = await storage.updateFinancialGoal(id, req.body);
+      res.json(goal);
+    } catch (error) {
+      console.error('Error updating financial goal:', error);
+      res.status(400).json({ error: 'Failed to update financial goal' });
+    }
+  });
+
+  app.delete('/api/financial/goals/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteFinancialGoal(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting financial goal:', error);
+      res.status(400).json({ error: 'Failed to delete financial goal' });
+    }
+  });
+
+  // Investment Portfolios
+  app.get('/api/financial/portfolios', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const portfolios = await storage.getInvestmentPortfolios(userId);
+      res.json(portfolios);
+    } catch (error) {
+      console.error('Error fetching investment portfolios:', error);
+      res.status(500).json({ error: 'Failed to fetch investment portfolios' });
+    }
+  });
+
+  app.post('/api/financial/portfolios', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const portfolioData = { ...req.body, userId };
+      const portfolio = await storage.createInvestmentPortfolio(portfolioData);
+      res.json(portfolio);
+    } catch (error) {
+      console.error('Error creating investment portfolio:', error);
+      res.status(400).json({ error: 'Failed to create investment portfolio' });
+    }
+  });
+
+  app.put('/api/financial/portfolios/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const portfolio = await storage.updateInvestmentPortfolio(id, req.body);
+      res.json(portfolio);
+    } catch (error) {
+      console.error('Error updating investment portfolio:', error);
+      res.status(400).json({ error: 'Failed to update investment portfolio' });
+    }
+  });
+
+  app.delete('/api/financial/portfolios/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteInvestmentPortfolio(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting investment portfolio:', error);
+      res.status(400).json({ error: 'Failed to delete investment portfolio' });
+    }
+  });
+
+  // Investments
+  app.get('/api/financial/investments/:portfolioId', isAuthenticated, async (req: any, res) => {
+    try {
+      const { portfolioId } = req.params;
+      const investments = await storage.getInvestments(portfolioId);
+      res.json(investments);
+    } catch (error) {
+      console.error('Error fetching investments:', error);
+      res.status(500).json({ error: 'Failed to fetch investments' });
+    }
+  });
+
+  app.post('/api/financial/investments', isAuthenticated, async (req: any, res) => {
+    try {
+      const investment = await storage.createInvestment(req.body);
+      res.json(investment);
+    } catch (error) {
+      console.error('Error creating investment:', error);
+      res.status(400).json({ error: 'Failed to create investment' });
+    }
+  });
+
+  app.put('/api/financial/investments/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const investment = await storage.updateInvestment(id, req.body);
+      res.json(investment);
+    } catch (error) {
+      console.error('Error updating investment:', error);
+      res.status(400).json({ error: 'Failed to update investment' });
+    }
+  });
+
+  app.delete('/api/financial/investments/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteInvestment(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting investment:', error);
+      res.status(400).json({ error: 'Failed to delete investment' });
+    }
+  });
+
+  // Financial Statistics
+  app.get('/api/financial/stats/:month', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const { month } = req.params;
+      const stats = await storage.getFinancialStats(userId, month);
+      res.json(stats);
+    } catch (error) {
+      console.error('Error fetching financial stats:', error);
+      res.status(500).json({ error: 'Failed to fetch financial stats' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
