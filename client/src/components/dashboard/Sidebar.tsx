@@ -197,6 +197,19 @@ export default function Sidebar() {
             <i className="fas fa-chart-bar w-5"></i>
             <span>Productivity Insights</span>
           </Link>
+
+          <Link 
+            to="/ai-assistant"
+            className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
+              location === '/ai-assistant' 
+                ? 'bg-primary text-primary-foreground' 
+                : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+            }`}
+            data-testid="nav-ai-assistant"
+          >
+            <i className="fas fa-microphone w-5"></i>
+            <span>AI Meeting Assistant</span>
+          </Link>
         </div>
 
         <Link 
