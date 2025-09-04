@@ -40,7 +40,7 @@ export default function SignIn() {
         title: "Welcome back!",
         description: "You have successfully signed in.",
       });
-      setLocation('/');
+      setLocation('/dashboard');
     },
     onError: (error: any) => {
       toast({
