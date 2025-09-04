@@ -1,4 +1,5 @@
 import { useIsMobile } from "@/hooks/use-mobile";
+import { Link, useLocation } from "wouter";
 
 const connections = [
   { name: "Google Calendar", status: "connected", color: "bg-green-500" },
@@ -9,6 +10,7 @@ const connections = [
 
 export default function Sidebar() {
   const isMobile = useIsMobile();
+  const [location] = useLocation();
   
   if (isMobile) {
     return null; // Hide sidebar on mobile
@@ -26,46 +28,66 @@ export default function Sidebar() {
       </div>
 
       <nav className="flex-1 px-4 py-6 space-y-2">
-        <a 
-          href="/" 
-          className="flex items-center space-x-3 px-3 py-2 rounded-lg bg-primary text-primary-foreground"
+        <Link
+          to="/"
+          className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
+            location === '/' 
+              ? 'bg-primary text-primary-foreground' 
+              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+          }`}
           data-testid="nav-dashboard"
         >
           <i className="fas fa-home w-5"></i>
           <span>Dashboard</span>
-        </a>
-        <a 
-          href="/calendar" 
-          className="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+        </Link>
+        <Link 
+          to="/calendar"
+          className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
+            location === '/calendar' 
+              ? 'bg-primary text-primary-foreground' 
+              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+          }`}
           data-testid="nav-calendar"
         >
           <i className="fas fa-calendar w-5"></i>
           <span>Calendar</span>
-        </a>
-        <a 
-          href="/tasks" 
-          className="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+        </Link>
+        <Link 
+          to="/tasks"
+          className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
+            location === '/tasks' 
+              ? 'bg-primary text-primary-foreground' 
+              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+          }`}
           data-testid="nav-tasks"
         >
           <i className="fas fa-tasks w-5"></i>
           <span>Tasks</span>
-        </a>
-        <a 
-          href="/reminders" 
-          className="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+        </Link>
+        <Link 
+          to="/reminders"
+          className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
+            location === '/reminders' 
+              ? 'bg-primary text-primary-foreground' 
+              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+          }`}
           data-testid="nav-reminders"
         >
           <i className="fas fa-bell w-5"></i>
           <span>Reminders</span>
-        </a>
-        <a 
-          href="/settings" 
-          className="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+        </Link>
+        <Link 
+          to="/settings"
+          className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
+            location === '/settings' 
+              ? 'bg-primary text-primary-foreground' 
+              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+          }`}
           data-testid="nav-settings"
         >
           <i className="fas fa-cog w-5"></i>
           <span>Settings</span>
-        </a>
+        </Link>
       </nav>
 
       {/* Connected Tools */}

@@ -19,12 +19,18 @@ export default function AIAssistant() {
     onSuccess: async (parsedCommand) => {
       if (parsedCommand.action === 'unknown') {
         toast({
-          title: "Command not recognized",
-          description: "I couldn't understand that command. Try being more specific.",
+          title: "🤔 Command not recognized",
+          description: "I couldn't understand that command. Try using keywords like 'task', 'meeting', 'reminder', or 'note'.",
           variant: "destructive",
         });
         return;
       }
+
+      // Show immediate feedback
+      toast({
+        title: "🧠 Processing command...",
+        description: `Creating ${parsedCommand.action.replace('_', ' ')}: ${parsedCommand.title}`,
+      });
 
       // Execute the parsed command
       executeCommandMutation.mutate(parsedCommand);
@@ -76,15 +82,30 @@ export default function AIAssistant() {
   const isLoading = parseCommandMutation.isPending || executeCommandMutation.isPending;
 
   return (
-    <Card className="bg-card rounded-xl border border-border p-6">
-      <h2 className="text-lg font-semibold mb-4">
-        <i className="fas fa-robot mr-2 text-primary"></i>AI Assistant
-      </h2>
+    <Card className="bg-gradient-to-br from-card to-card/80 rounded-xl border border-border p-6 shadow-lg">
+      <div className="flex items-center space-x-3 mb-4">
+        <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full">
+          <i className="fas fa-robot text-white"></i>
+        </div>
+        <div>
+          <h2 className="text-lg font-semibold">AI Assistant</h2>
+          <p className="text-xs text-muted-foreground">Natural language commands</p>
+        </div>
+        <div className="ml-auto">
+          <div className="flex items-center space-x-1">
+            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+            <span className="text-xs text-green-600 font-medium">Online</span>
+          </div>
+        </div>
+      </div>
       
-      <div className="space-y-3">
-        <div className="bg-muted p-3 rounded-lg">
-          <p className="text-sm text-muted-foreground">Try natural language:</p>
-          <p className="text-sm font-medium">"Schedule meeting with Sarah tomorrow at 3 PM"</p>
+      <div className="space-y-4">
+        <div className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/30 dark:to-purple-950/30 p-3 rounded-lg border border-blue-200 dark:border-blue-800">
+          <div className="flex items-center space-x-2 mb-1">
+            <i className="fas fa-lightbulb text-yellow-500"></i>
+            <p className="text-sm font-medium text-blue-900 dark:text-blue-100">Try saying:</p>
+          </div>
+          <p className="text-sm text-blue-700 dark:text-blue-300 italic">"Schedule meeting with Sarah tomorrow at 3 PM"</p>
         </div>
         
         <form onSubmit={handleSubmit}>
@@ -120,22 +141,28 @@ export default function AIAssistant() {
         </form>
 
         {/* Example commands */}
-        <div className="border-t border-border pt-3">
-          <p className="text-xs text-muted-foreground mb-2">Quick examples:</p>
-          <div className="space-y-1">
+        <div className="border-t border-border pt-4">
+          <div className="flex items-center space-x-2 mb-3">
+            <i className="fas fa-magic text-purple-500"></i>
+            <p className="text-sm font-medium">Quick examples:</p>
+          </div>
+          <div className="grid grid-cols-1 gap-2">
             {[
-              "Add high priority task to finish report by Friday",
-              "Remind me about dentist appointment next week",
-              "Create note about project ideas"
+              { icon: "fas fa-tasks", text: "Add high priority task to finish report by Friday", color: "bg-green-50 hover:bg-green-100 dark:bg-green-950/30" },
+              { icon: "fas fa-bell", text: "Remind me about dentist appointment next week", color: "bg-yellow-50 hover:bg-yellow-100 dark:bg-yellow-950/30" },
+              { icon: "fas fa-sticky-note", text: "Create note about project ideas", color: "bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/30" }
             ].map((example, index) => (
               <button
                 key={index}
-                onClick={() => setInput(example)}
-                className="block text-xs text-primary hover:underline text-left w-full"
+                onClick={() => setInput(example.text)}
+                className={`p-2 rounded-lg text-left w-full transition-colors ${example.color} border border-transparent hover:border-gray-200 dark:hover:border-gray-700`}
                 disabled={isLoading}
                 data-testid={`button-example-${index}`}
               >
-                "{example}"
+                <div className="flex items-start space-x-2">
+                  <i className={`${example.icon} text-gray-500 mt-0.5 text-xs`}></i>
+                  <span className="text-xs text-gray-700 dark:text-gray-300">"{example.text}"</span>
+                </div>
               </button>
             ))}
           </div>

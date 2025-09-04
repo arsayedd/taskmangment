@@ -65,6 +65,7 @@ export class OpenAIService {
           }
         ],
         response_format: { type: "json_object" },
+        max_tokens: 300,
       });
 
       const result = JSON.parse(response.choices[0].message.content || '{}');
@@ -80,14 +81,32 @@ export class OpenAIService {
     } catch (error) {
       console.error("Error generating daily summary:", error);
       
-      // Fallback summary
+      // Enhanced fallback summary with better messaging
+      const totalItems = data.meetings.length + data.tasks.length + data.reminders.length;
+      let summary = "";
+      
+      if (totalItems === 0) {
+        summary = "Good morning! 🌅 Your schedule looks clear today - perfect time to plan ahead and tackle personal goals.";
+      } else {
+        const summaryParts = [];
+        if (data.meetings.length > 0) summaryParts.push(`${data.meetings.length} meeting${data.meetings.length > 1 ? 's' : ''}`);
+        if (data.tasks.length > 0) summaryParts.push(`${data.tasks.length} task${data.tasks.length > 1 ? 's' : ''}`);
+        if (data.reminders.length > 0) summaryParts.push(`${data.reminders.length} reminder${data.reminders.length > 1 ? 's' : ''}`);
+        
+        summary = `Good morning! You have ${summaryParts.join(', ')} scheduled for today. Stay organized and make it count! 💪`;
+      }
+      
       return {
-        summary: `You have ${data.meetings.length} meetings and ${data.tasks.length} tasks scheduled for today. Stay organized and focused!`,
+        summary,
         meetingsCount: data.meetings.length,
         tasksCount: data.tasks.length,
         highPriorityTasks: data.tasks.filter(t => t.priority === 'high').length,
         upcomingReminders: data.reminders.length,
-        suggestions: ["Review your calendar", "Prioritize important tasks", "Set reminders for key activities"]
+        suggestions: [
+          "Start with your highest priority tasks",
+          "Take regular breaks to stay focused", 
+          "Review upcoming deadlines"
+        ]
       };
     }
   }
@@ -142,7 +161,33 @@ export class OpenAIService {
     } catch (error) {
       console.error("Error parsing natural language command:", error);
       
-      // Fallback response
+      // Enhanced fallback with better pattern matching
+      const inputLower = input.toLowerCase();
+      
+      if (inputLower.includes('meeting') || inputLower.includes('schedule') || inputLower.includes('call')) {
+        return {
+          action: 'schedule_meeting',
+          title: input.replace(/schedule|meeting|call/gi, '').trim() || 'New Meeting',
+          description: `Scheduled via AI: ${input}`
+        };
+      } else if (inputLower.includes('task') || inputLower.includes('todo') || inputLower.includes('do')) {
+        return {
+          action: 'create_task',
+          title: input.replace(/task|todo|do/gi, '').trim() || 'New Task',
+          priority: inputLower.includes('urgent') || inputLower.includes('important') ? 'high' : 'medium'
+        };
+      } else if (inputLower.includes('remind') || inputLower.includes('reminder')) {
+        return {
+          action: 'create_reminder',
+          title: input.replace(/remind|reminder/gi, '').trim() || 'New Reminder'
+        };
+      } else if (inputLower.includes('note') || inputLower.includes('write')) {
+        return {
+          action: 'create_note',
+          title: input.replace(/note|write/gi, '').trim() || 'New Note'
+        };
+      }
+      
       return {
         action: 'unknown',
         title: input,
