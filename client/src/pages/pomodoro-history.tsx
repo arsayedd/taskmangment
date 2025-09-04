@@ -25,6 +25,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
+import Sidebar from "@/components/dashboard/Sidebar";
+import Header from "@/components/dashboard/Header";
 import type { PomodoroSession, Task } from "@shared/schema";
 
 interface PomodoroStats {
@@ -95,7 +97,14 @@ export default function PomodoroHistory() {
   }
 
   return (
-    <div className="container mx-auto p-6" data-testid="page-pomodoro-history">
+    <div className="flex h-screen overflow-hidden bg-background text-foreground">
+      <Sidebar />
+      
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <Header />
+        
+        <main className="flex-1 overflow-auto">
+          <div className="container mx-auto p-6" data-testid="page-pomodoro-history">
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-2" data-testid="title-page">
           🍅 Pomodoro History & Analytics
@@ -444,6 +453,9 @@ export default function PomodoroHistory() {
           </Card>
         </TabsContent>
       </Tabs>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
