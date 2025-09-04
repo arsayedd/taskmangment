@@ -166,6 +166,11 @@ export default function Fitness() {
     queryKey: ['/api/fitness/goals'],
   });
 
+  // Fetch exercise categories
+  const { data: exerciseCategories = [] } = useQuery({
+    queryKey: ['/api/fitness/exercise-categories'],
+  });
+
   // Fetch weekly stats
   const { data: weeklyStats } = useQuery<{ workoutsCompleted: number; totalVolume: number; caloriesBurned?: number; avgDuration?: number }>({
     queryKey: ['/api/fitness/weekly-stats'],
