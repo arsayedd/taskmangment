@@ -246,13 +246,6 @@ export default function Fitness() {
   };
 
   // Helper functions
-  const getYouTubeEmbedUrl = (videoUrl: string) => {
-    if (!videoUrl) return '';
-    // Convert YouTube watch URL to embed URL
-    const videoId = videoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/);
-    return videoId ? `https://www.youtube.com/embed/${videoId[1]}` : videoUrl;
-  };
-
   const resetWorkoutForm = () => {
     setWorkoutForm({
       name: '',
@@ -1396,20 +1389,26 @@ export default function Fitness() {
                 </CardHeader>
                 
                 <CardContent className="pt-0">
-                  {/* YouTube Video Preview */}
-                  {exercise.videoUrl && (
-                    <div className="mb-3 bg-gray-100 dark:bg-gray-800 rounded-lg p-2">
-                      <div className="aspect-video bg-gray-200 dark:bg-gray-700 rounded overflow-hidden">
-                        <iframe 
-                          src={getYouTubeEmbedUrl(exercise.videoUrl)}
-                          title={exercise.name}
-                          className="w-full h-full"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                        />
-                      </div>
-                    </div>
-                  )}
+                  {/* Exercise Instructions */}
+                  <div className="mb-3">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                      {exercise.instructions ? exercise.instructions.split('\n').slice(0, 2).join(' • ') : exercise.description}
+                    </p>
+                    {exercise.videoUrl && (
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="w-full" 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          window.open(exercise.videoUrl, '_blank');
+                        }}
+                      >
+                        <Youtube className="h-4 w-4 mr-2" />
+                        Watch on YouTube
+                      </Button>
+                    )}
+                  </div>
                   
                   <div className="space-y-2">
                     {/* YouTube Video Button */}
@@ -1501,22 +1500,30 @@ export default function Fitness() {
             
             <div className="space-y-4">
               {/* GIF Display */}
-              {selectedExerciseForDemo.videoUrl && (
-                <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-4">
-                  <div className="aspect-video bg-gray-200 dark:bg-gray-700 rounded overflow-hidden">
-                    <iframe 
-                      src={getYouTubeEmbedUrl(selectedExerciseForDemo.videoUrl)}
-                      title={selectedExerciseForDemo.name}
-                      className="w-full h-full"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                  </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 text-center">
-                    Watch the proper form and technique demonstration
-                  </p>
+              {/* Exercise Instructions */}
+              <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-4">
+                <h4 className="font-semibold mb-2">Instructions:</h4>
+                <div className="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                  {selectedExerciseForDemo.instructions ? 
+                    selectedExerciseForDemo.instructions.split('\n').map((step, index) => (
+                      <div key={index} className="flex items-start">
+                        <span className="font-medium text-blue-600 dark:text-blue-400 mr-2">{index + 1}.</span>
+                        <span>{step.replace(/^\d+\. /, '')}</span>
+                      </div>
+                    )) :
+                    <p>{selectedExerciseForDemo.description}</p>
+                  }
                 </div>
-              )}
+                {selectedExerciseForDemo.videoUrl && (
+                  <Button 
+                    className="w-full mt-4" 
+                    onClick={() => window.open(selectedExerciseForDemo.videoUrl, '_blank')}
+                  >
+                    <Youtube className="h-4 w-4 mr-2" />
+                    Watch Video Demonstration on YouTube
+                  </Button>
+                )}
+              </div>
               
               <div className="grid grid-cols-2 gap-4">
                 <div>
