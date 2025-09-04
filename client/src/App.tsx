@@ -20,6 +20,7 @@ import Courses from "@/pages/courses";
 import Kanban from "@/pages/kanban";
 import Habits from "@/pages/habits";
 import AICoach from "@/pages/ai-coach";
+import Insights from "@/pages/insights";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -43,6 +44,7 @@ function Router() {
           <Route path="/kanban" component={Kanban} />
           <Route path="/habits" component={Habits} />
           <Route path="/ai-coach" component={AICoach} />
+          <Route path="/insights" component={Insights} />
           <Route path="/settings" component={Settings} />
         </>
       )}

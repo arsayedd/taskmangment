@@ -184,6 +184,19 @@ export default function Sidebar() {
             <i className="fas fa-history w-5"></i>
             <span>Focus Analytics</span>
           </Link>
+
+          <Link 
+            to="/insights"
+            className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
+              location === '/insights' 
+                ? 'bg-primary text-primary-foreground' 
+                : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+            }`}
+            data-testid="nav-insights"
+          >
+            <i className="fas fa-chart-bar w-5"></i>
+            <span>Productivity Insights</span>
+          </Link>
         </div>
 
         <Link 

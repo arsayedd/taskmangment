@@ -624,6 +624,215 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Analytics endpoints for Insights Dashboard
+  app.get('/api/analytics/productivity', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const timeRange = req.query.timeRange || 'week';
+      
+      // Calculate date range based on timeRange parameter
+      const now = new Date();
+      let startDate: Date, endDate: Date = now;
+      
+      switch (timeRange) {
+        case 'today':
+          startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          break;
+        case 'week':
+          startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+          break;
+        case 'month':
+          startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+          break;
+        case 'quarter':
+          startDate = new Date(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3, 1);
+          break;
+        default:
+          startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      }
+
+      // Get all tasks and related data for the time period
+      const tasks = await storage.getTasks(userId);
+      const meetings = await storage.getMeetings(userId);
+      const notes = await storage.getNotes(userId);
+      const pomodoroSessions = await storage.getPomodoroSessions(userId);
+
+      // Filter data by date range
+      const filteredTasks = tasks.filter(task => 
+        (!task.dueDate || new Date(task.dueDate) >= startDate) && 
+        (!task.dueDate || new Date(task.dueDate) <= endDate)
+      );
+      const filteredMeetings = meetings.filter(meeting => 
+        meeting.startTime && new Date(meeting.startTime) >= startDate && 
+        new Date(meeting.startTime) <= endDate
+      );
+      const filteredNotes = notes.filter(note => 
+        note.createdAt && new Date(note.createdAt) >= startDate && 
+        new Date(note.createdAt) <= endDate
+      );
+      const filteredPomodoro = pomodoroSessions.filter(session => 
+        session.startTime && new Date(session.startTime) >= startDate && 
+        new Date(session.startTime) <= endDate
+      );
+
+      // Calculate metrics
+      const completedTasks = filteredTasks.filter(task => task.status === 'completed');
+      const totalTasks = filteredTasks.length;
+      const completionRate = totalTasks > 0 ? (completedTasks.length / totalTasks) * 100 : 0;
+      
+      // Calculate average completion time (mock calculation)
+      const averageCompletionTime = completedTasks.length > 0 ? 2.5 : 0;
+      
+      // Calculate focus time from pomodoro sessions
+      const focusTime = filteredPomodoro.reduce((total, session) => {
+        return total + (session.duration || 25);
+      }, 0) / 60; // Convert to hours
+      
+      // Calculate productivity score based on various factors
+      const productivityScore = Math.min(10, Math.max(1, 
+        (completionRate * 0.4) / 10 + 
+        (Math.min(focusTime, 8) * 0.3) + 
+        (Math.min(filteredMeetings.length, 5) * 0.2) + 
+        (Math.min(filteredNotes.length, 10) * 0.1)
+      ));
+
+      const metrics = {
+        tasksCompleted: completedTasks.length,
+        tasksCreated: totalTasks,
+        completionRate: Math.round(completionRate * 10) / 10,
+        averageCompletionTime,
+        productivityScore: Math.round(productivityScore * 10) / 10,
+        focusTime: Math.round(focusTime * 10) / 10,
+        meetings: filteredMeetings.length,
+        notes: filteredNotes.length,
+        pomodoroSessions: filteredPomodoro.length,
+      };
+
+      res.json(metrics);
+    } catch (error) {
+      console.error("Error fetching productivity analytics:", error);
+      res.status(500).json({ message: "Failed to fetch productivity analytics" });
+    }
+  });
+
+  app.get('/api/analytics/time', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const timeRange = req.query.timeRange || 'week';
+
+      // Mock time analytics data - in a real app, this would be calculated from actual data
+      const timeAnalytics = {
+        hourlyDistribution: [
+          { hour: 9, tasks: 8, meetings: 2, notes: 3 },
+          { hour: 10, tasks: 12, meetings: 1, notes: 5 },
+          { hour: 11, tasks: 15, meetings: 3, notes: 2 },
+          { hour: 14, tasks: 10, meetings: 2, notes: 4 },
+          { hour: 15, tasks: 18, meetings: 1, notes: 6 },
+          { hour: 16, tasks: 14, meetings: 2, notes: 3 },
+        ],
+        dailyTrends: [
+          { date: '2024-01-01', productivity: 85, burnoutRisk: 20 },
+          { date: '2024-01-02', productivity: 92, burnoutRisk: 15 },
+          { date: '2024-01-03', productivity: 78, burnoutRisk: 35 },
+          { date: '2024-01-04', productivity: 95, burnoutRisk: 10 },
+          { date: '2024-01-05', productivity: 88, burnoutRisk: 25 },
+        ],
+        weeklyComparison: [
+          { week: 'This Week', completed: 47, created: 52 },
+          { week: 'Last Week', completed: 38, created: 45 },
+          { week: '2 Weeks Ago', completed: 42, created: 48 },
+        ],
+        categoryBreakdown: [
+          { category: 'Development', time: 240, percentage: 45 },
+          { category: 'Meetings', time: 120, percentage: 22 },
+          { category: 'Planning', time: 90, percentage: 17 },
+          { category: 'Learning', time: 85, percentage: 16 },
+        ],
+      };
+
+      res.json(timeAnalytics);
+    } catch (error) {
+      console.error("Error fetching time analytics:", error);
+      res.status(500).json({ message: "Failed to fetch time analytics" });
+    }
+  });
+
+  app.get('/api/analytics/ai-insights', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Mock AI insights - in a real app, this would be generated by AI analysis
+      const aiInsights = {
+        recommendations: [
+          {
+            id: '1',
+            type: 'optimization',
+            title: 'Peak Productivity Window Detected',
+            description: 'Your highest productivity occurs between 10-11 AM. Schedule complex tasks during this time.',
+            impact: 'high',
+            action: 'Block 10-11 AM for deep work',
+          },
+          {
+            id: '2',
+            type: 'warning',
+            title: 'Increasing Meeting Load',
+            description: 'Your meeting time has increased 40% this week, potentially affecting deep work.',
+            impact: 'medium',
+            action: 'Review and consolidate meetings',
+          },
+          {
+            id: '3',
+            type: 'suggestion',
+            title: 'Note-Taking Opportunity',
+            description: 'Meetings without notes have 60% less follow-up completion. Consider taking notes.',
+            impact: 'medium',
+            action: 'Enable meeting note templates',
+          },
+        ],
+        burnoutRisk: 25,
+        peakHours: [
+          { hour: 10, productivity: 95 },
+          { hour: 15, productivity: 88 },
+          { hour: 11, productivity: 85 },
+        ],
+        nextBestActions: [
+          { action: 'Complete high-priority development tasks', priority: 1, reason: 'Peak productivity time approaching' },
+          { action: 'Schedule team standup meeting', priority: 2, reason: 'Best collaboration window' },
+          { action: 'Review and plan tomorrow\'s priorities', priority: 3, reason: 'End-of-day optimization' },
+        ],
+        optimizedSchedule: [
+          { time: '09:00', activity: 'Email review and quick responses', reason: 'Low cognitive load start' },
+          { time: '10:00', activity: 'Deep work on complex tasks', reason: 'Peak productivity window' },
+          { time: '14:00', activity: 'Meetings and collaboration', reason: 'Post-lunch social energy' },
+          { time: '16:00', activity: 'Administrative tasks and planning', reason: 'Declining focus period' },
+        ],
+      };
+
+      res.json(aiInsights);
+    } catch (error) {
+      console.error("Error fetching AI insights:", error);
+      res.status(500).json({ message: "Failed to fetch AI insights" });
+    }
+  });
+
+  app.get('/api/analytics/streaks', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Mock streak data - in a real app, this would be calculated from user activity
+      const streaks = [
+        { current: 12, longest: 18, type: 'Daily Tasks', lastActive: '2024-01-05' },
+        { current: 5, longest: 8, type: 'Meeting Notes', lastActive: '2024-01-05' },
+        { current: 23, longest: 23, type: 'Pomodoro Sessions', lastActive: '2024-01-05' },
+      ];
+
+      res.json(streaks);
+    } catch (error) {
+      console.error("Error fetching streak data:", error);
+      res.status(500).json({ message: "Failed to fetch streak data" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
