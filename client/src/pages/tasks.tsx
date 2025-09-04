@@ -152,10 +152,20 @@ export default function Tasks() {
   // Create task mutation
   const createTaskMutation = useMutation({
     mutationFn: async (data: Partial<Task>) => {
-      return await apiRequest('/api/tasks', {
+      const response = await fetch('/api/tasks', {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify(data),
+        credentials: 'include',
       });
+      
+      if (!response.ok) {
+        throw new Error(`${response.status}: ${response.statusText}`);
+      }
+      
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
@@ -178,10 +188,20 @@ export default function Tasks() {
   // Update task mutation
   const updateTaskMutation = useMutation({
     mutationFn: async ({ id, ...data }: Partial<Task> & { id: string }) => {
-      return await apiRequest(`/api/tasks/${id}`, {
+      const response = await fetch(`/api/tasks/${id}`, {
         method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify(data),
+        credentials: 'include',
       });
+      
+      if (!response.ok) {
+        throw new Error(`${response.status}: ${response.statusText}`);
+      }
+      
+      return await response.json();
     },
     onSuccess: (result, variables) => {
       // Invalidate all relevant queries to ensure sync across dashboard and tasks
@@ -218,9 +238,16 @@ export default function Tasks() {
   // Delete task mutation
   const deleteTaskMutation = useMutation({
     mutationFn: async (taskId: string) => {
-      return await apiRequest(`/api/tasks/${taskId}`, {
+      const response = await fetch(`/api/tasks/${taskId}`, {
         method: 'DELETE',
+        credentials: 'include',
       });
+      
+      if (!response.ok) {
+        throw new Error(`${response.status}: ${response.statusText}`);
+      }
+      
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
@@ -429,15 +456,25 @@ export default function Tasks() {
     mutationFn: async () => {
       const pendingTasks = tasks.filter(t => t.status === 'pending');
       await Promise.all(
-        pendingTasks.map(task => 
-          apiRequest(`/api/tasks/${task.id}`, {
+        pendingTasks.map(async (task) => {
+          const response = await fetch(`/api/tasks/${task.id}`, {
             method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+            },
             body: JSON.stringify({ 
               priority: 'high',
-              status: 'pending' // Ensure status stays pending during sync
-            })
-          })
-        )
+              status: 'pending'
+            }),
+            credentials: 'include',
+          });
+          
+          if (!response.ok) {
+            throw new Error(`${response.status}: ${response.statusText}`);
+          }
+          
+          return await response.json();
+        })
       );
       return pendingTasks.length;
     },
