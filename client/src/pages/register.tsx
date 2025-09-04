@@ -45,12 +45,26 @@ export default function Register() {
 
   const registerMutation = useMutation({
     mutationFn: async (data: RegisterForm) => {
-      return await apiRequest('POST', '/api/auth/register', data);
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+        credentials: 'include',
+      });
+      
+      if (!response.ok) {
+        const error = await response.text();
+        throw new Error(error);
+      }
+      
+      return await response.json();
     },
     onSuccess: () => {
       toast({
         title: "Account created successfully!",
-        description: "Welcome to OneFlow! You can now sign in.",
+        description: "Welcome to ProductivityHub! You can now sign in.",
       });
       setLocation('/signin');
     },
@@ -94,7 +108,7 @@ export default function Register() {
             <i className="fas fa-user-plus text-white text-xl"></i>
           </div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-            Join OneFlow
+            Join ProductivityHub
           </h1>
           <p className="text-gray-600 dark:text-gray-300 mt-2">
             Create your account to get started

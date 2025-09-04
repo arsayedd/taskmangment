@@ -33,14 +33,28 @@ export default function SignIn() {
 
   const signInMutation = useMutation({
     mutationFn: async (data: SignInForm) => {
-      return await apiRequest('POST', '/api/auth/signin', data);
+      const response = await fetch('/api/auth/signin', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+        credentials: 'include',
+      });
+      
+      if (!response.ok) {
+        const error = await response.text();
+        throw new Error(error);
+      }
+      
+      return await response.json();
     },
     onSuccess: () => {
       toast({
         title: "Welcome back!",
         description: "You have successfully signed in.",
       });
-      setLocation('/dashboard');
+      setLocation('/');
     },
     onError: (error: any) => {
       toast({
@@ -67,7 +81,7 @@ export default function SignIn() {
             Welcome Back
           </h1>
           <p className="text-gray-600 dark:text-gray-300 mt-2">
-            Sign in to your OneFlow account
+            Sign in to your ProductivityHub account
           </p>
         </div>
 
