@@ -1,6 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { db } from "./db";
+import { exerciseCategories } from "@shared/schema";
 import { 
   createUser, 
   authenticateUser, 
@@ -37,6 +39,394 @@ import {
 } from "@shared/schema";
 import { format } from 'date-fns';
 // Removed Replit Auth dependency - using custom authentication only
+
+// Comprehensive exercise database seeder
+async function seedExerciseDatabase() {
+  try {
+    // First create exercise categories
+    const categories = [
+      { name: 'Strength Training', description: 'Resistance and weight training exercises', color: '#3b82f6', icon: 'dumbbell' },
+      { name: 'Cardio', description: 'Cardiovascular and endurance exercises', color: '#ef4444', icon: 'heart' },
+      { name: 'Flexibility', description: 'Stretching and mobility exercises', color: '#10b981', icon: 'activity' },
+      { name: 'Functional', description: 'Functional movement and bodyweight exercises', color: '#f59e0b', icon: 'zap' },
+      { name: 'Olympic Lifting', description: 'Olympic weightlifting movements', color: '#8b5cf6', icon: 'trophy' },
+      { name: 'Powerlifting', description: 'Powerlifting movements', color: '#dc2626', icon: 'flame' }
+    ];
+
+    for (const category of categories) {
+      try {
+        await db.insert(exerciseCategories).values(category).onConflictDoNothing();
+      } catch (error) {
+        console.log('Category already exists:', category.name);
+      }
+    }
+
+    // Get category IDs
+    const categoryRecords = await storage.getExerciseCategories();
+    const strengthCat = categoryRecords.find(c => c.name === 'Strength Training')?.id;
+    const cardioCat = categoryRecords.find(c => c.name === 'Cardio')?.id;
+    const flexCat = categoryRecords.find(c => c.name === 'Flexibility')?.id;
+    const functionalCat = categoryRecords.find(c => c.name === 'Functional')?.id;
+    const olympicCat = categoryRecords.find(c => c.name === 'Olympic Lifting')?.id;
+    const powerliftingCat = categoryRecords.find(c => c.name === 'Powerlifting')?.id;
+
+    // Comprehensive exercise database
+    const exercises = [
+      // CHEST EXERCISES
+      {
+        name: 'Bench Press',
+        description: 'The king of chest exercises. Lie on bench, lower bar to chest, press up.',
+        categoryId: strengthCat,
+        muscleGroups: ['chest', 'shoulders', 'triceps'],
+        equipment: ['barbell', 'bench'],
+        difficulty: 'intermediate',
+        instructions: '1. Lie on bench with eyes under bar\n2. Grip bar slightly wider than shoulders\n3. Unrack and lower to chest with control\n4. Press bar up powerfully\n5. Rerack safely',
+        videoUrl: 'https://www.youtube.com/watch?v=gRVjAtPip0Y',
+        imageUrl: 'https://i.imgur.com/bench-press.gif',
+        caloriesPerMinute: 8,
+        isCardio: false,
+        tags: ['compound', 'strength', 'mass-builder']
+      },
+      {
+        name: 'Push-ups',
+        description: 'Classic bodyweight chest exercise that can be done anywhere.',
+        categoryId: functionalCat,
+        muscleGroups: ['chest', 'shoulders', 'triceps', 'core'],
+        equipment: ['bodyweight'],
+        difficulty: 'beginner',
+        instructions: '1. Start in plank position\n2. Lower body until chest nearly touches ground\n3. Push back up to starting position\n4. Keep core tight throughout',
+        videoUrl: 'https://www.youtube.com/watch?v=IODxDxX7oi4',
+        imageUrl: 'https://i.imgur.com/pushups.gif',
+        caloriesPerMinute: 6,
+        isCardio: false,
+        tags: ['bodyweight', 'compound', 'beginner-friendly']
+      },
+      {
+        name: 'Incline Dumbbell Press',
+        description: 'Targets upper chest with dumbbells on inclined bench.',
+        categoryId: strengthCat,
+        muscleGroups: ['chest', 'shoulders', 'triceps'],
+        equipment: ['dumbbells', 'incline-bench'],
+        difficulty: 'intermediate',
+        instructions: '1. Set bench to 30-45 degree incline\n2. Hold dumbbells at chest level\n3. Press up and slightly inward\n4. Lower with control',
+        videoUrl: 'https://www.youtube.com/watch?v=8iPEnn-ltC8',
+        imageUrl: 'https://i.imgur.com/incline-db-press.gif',
+        caloriesPerMinute: 7,
+        isCardio: false,
+        tags: ['isolation', 'upper-chest', 'dumbbells']
+      },
+      {
+        name: 'Dips',
+        description: 'Bodyweight exercise targeting lower chest and triceps.',
+        categoryId: functionalCat,
+        muscleGroups: ['chest', 'triceps', 'shoulders'],
+        equipment: ['dip-bars', 'bodyweight'],
+        difficulty: 'intermediate',
+        instructions: '1. Grip dip bars with arms straight\n2. Lower body by bending elbows\n3. Go down until shoulders below elbows\n4. Push back up to start',
+        videoUrl: 'https://www.youtube.com/watch?v=2z8JmcrW-As',
+        imageUrl: 'https://i.imgur.com/dips.gif',
+        caloriesPerMinute: 8,
+        isCardio: false,
+        tags: ['bodyweight', 'compound', 'lower-chest']
+      },
+
+      // BACK EXERCISES
+      {
+        name: 'Deadlift',
+        description: 'The ultimate posterior chain exercise. King of all lifts.',
+        categoryId: powerliftingCat,
+        muscleGroups: ['back', 'glutes', 'hamstrings', 'traps', 'core'],
+        equipment: ['barbell', 'plates'],
+        difficulty: 'advanced',
+        instructions: '1. Stand with bar over mid-foot\n2. Grip bar just outside legs\n3. Keep chest up, shoulders back\n4. Drive through heels to stand\n5. Lower bar with control',
+        videoUrl: 'https://www.youtube.com/watch?v=ytGaGIn3SjE',
+        imageUrl: 'https://i.imgur.com/deadlift.gif',
+        caloriesPerMinute: 12,
+        isCardio: false,
+        tags: ['compound', 'full-body', 'strength', 'powerlifting']
+      },
+      {
+        name: 'Pull-ups',
+        description: 'Ultimate upper body pulling exercise using body weight.',
+        categoryId: functionalCat,
+        muscleGroups: ['lats', 'rhomboids', 'biceps', 'core'],
+        equipment: ['pull-up-bar', 'bodyweight'],
+        difficulty: 'intermediate',
+        instructions: '1. Hang from bar with overhand grip\n2. Pull body up until chin over bar\n3. Lower with control\n4. Full range of motion',
+        videoUrl: 'https://www.youtube.com/watch?v=eGo4IYlbE5g',
+        imageUrl: 'https://i.imgur.com/pullups.gif',
+        caloriesPerMinute: 10,
+        isCardio: false,
+        tags: ['bodyweight', 'compound', 'lat-focused']
+      },
+      {
+        name: 'Bent-Over Barbell Row',
+        description: 'Horizontal pulling movement for back thickness.',
+        categoryId: strengthCat,
+        muscleGroups: ['lats', 'rhomboids', 'middle-traps', 'rear-delts'],
+        equipment: ['barbell', 'plates'],
+        difficulty: 'intermediate',
+        instructions: '1. Hinge at hips, slight knee bend\n2. Grip bar with overhand grip\n3. Row bar to lower chest\n4. Squeeze shoulder blades together',
+        videoUrl: 'https://www.youtube.com/watch?v=FWJR5Ve8bnQ',
+        imageUrl: 'https://i.imgur.com/barbell-row.gif',
+        caloriesPerMinute: 8,
+        isCardio: false,
+        tags: ['compound', 'horizontal-pull', 'back-thickness']
+      },
+
+      // LEG EXERCISES
+      {
+        name: 'Squat',
+        description: 'The king of leg exercises. Builds overall leg strength and mass.',
+        categoryId: powerliftingCat,
+        muscleGroups: ['quadriceps', 'glutes', 'hamstrings', 'calves', 'core'],
+        equipment: ['barbell', 'squat-rack'],
+        difficulty: 'intermediate',
+        instructions: '1. Position bar on upper back\n2. Feet shoulder-width apart\n3. Lower by sitting back and down\n4. Go to parallel or below\n5. Drive through heels to stand',
+        videoUrl: 'https://www.youtube.com/watch?v=zvGr7VmHw1A',
+        imageUrl: 'https://i.imgur.com/squat.gif',
+        caloriesPerMinute: 10,
+        isCardio: false,
+        tags: ['compound', 'leg-mass', 'powerlifting', 'full-body']
+      },
+      {
+        name: 'Bulgarian Split Squat',
+        description: 'Single-leg squat variation for unilateral leg strength.',
+        categoryId: functionalCat,
+        muscleGroups: ['quadriceps', 'glutes', 'hamstrings', 'calves'],
+        equipment: ['dumbbells', 'bench'],
+        difficulty: 'intermediate',
+        instructions: '1. Place rear foot on bench behind you\n2. Lower front leg until thigh parallel\n3. Drive through front heel to return\n4. Complete all reps before switching',
+        videoUrl: 'https://www.youtube.com/watch?v=2C-uNgKwPLE',
+        imageUrl: 'https://i.imgur.com/bulgarian-split.gif',
+        caloriesPerMinute: 9,
+        isCardio: false,
+        tags: ['unilateral', 'functional', 'glute-focused']
+      },
+      {
+        name: 'Romanian Deadlift',
+        description: 'Hip-hinge movement targeting hamstrings and glutes.',
+        categoryId: strengthCat,
+        muscleGroups: ['hamstrings', 'glutes', 'lower-back'],
+        equipment: ['barbell', 'dumbbells'],
+        difficulty: 'intermediate',
+        instructions: '1. Start standing with bar at hip level\n2. Hinge at hips, push butt back\n3. Lower bar along legs\n4. Feel stretch in hamstrings\n5. Return to standing',
+        videoUrl: 'https://www.youtube.com/watch?v=jEy_czb3RKA',
+        imageUrl: 'https://i.imgur.com/romanian-dl.gif',
+        caloriesPerMinute: 8,
+        isCardio: false,
+        tags: ['posterior-chain', 'hip-hinge', 'hamstring-focused']
+      },
+
+      // SHOULDER EXERCISES
+      {
+        name: 'Overhead Press',
+        description: 'Standing shoulder press for overall shoulder development.',
+        categoryId: strengthCat,
+        muscleGroups: ['shoulders', 'triceps', 'core'],
+        equipment: ['barbell', 'plates'],
+        difficulty: 'intermediate',
+        instructions: '1. Start with bar at shoulder level\n2. Press straight up overhead\n3. Keep core tight throughout\n4. Lower with control to shoulders',
+        videoUrl: 'https://www.youtube.com/watch?v=wol7Hko8RhY',
+        imageUrl: 'https://i.imgur.com/overhead-press.gif',
+        caloriesPerMinute: 7,
+        isCardio: false,
+        tags: ['compound', 'shoulder-mass', 'functional']
+      },
+      {
+        name: 'Lateral Raise',
+        description: 'Isolation exercise for side deltoids.',
+        categoryId: strengthCat,
+        muscleGroups: ['shoulders'],
+        equipment: ['dumbbells'],
+        difficulty: 'beginner',
+        instructions: '1. Hold dumbbells at sides\n2. Raise arms out to sides\n3. Stop at shoulder height\n4. Lower with control',
+        videoUrl: 'https://www.youtube.com/watch?v=3VcKaXpzqRo',
+        imageUrl: 'https://i.imgur.com/lateral-raise.gif',
+        caloriesPerMinute: 4,
+        isCardio: false,
+        tags: ['isolation', 'side-delts', 'shoulder-width']
+      },
+
+      // ARM EXERCISES
+      {
+        name: 'Bicep Curls',
+        description: 'Classic bicep isolation exercise.',
+        categoryId: strengthCat,
+        muscleGroups: ['biceps'],
+        equipment: ['dumbbells', 'barbell'],
+        difficulty: 'beginner',
+        instructions: '1. Hold weights with underhand grip\n2. Curl weights toward shoulders\n3. Squeeze biceps at top\n4. Lower with control',
+        videoUrl: 'https://www.youtube.com/watch?v=ykJmrZ5v0Oo',
+        imageUrl: 'https://i.imgur.com/bicep-curls.gif',
+        caloriesPerMinute: 3,
+        isCardio: false,
+        tags: ['isolation', 'biceps', 'arm-mass']
+      },
+      {
+        name: 'Tricep Dips',
+        description: 'Bodyweight tricep exercise using bench or chair.',
+        categoryId: functionalCat,
+        muscleGroups: ['triceps', 'shoulders'],
+        equipment: ['bench', 'bodyweight'],
+        difficulty: 'beginner',
+        instructions: '1. Sit on edge of bench, hands beside hips\n2. Slide forward off bench\n3. Lower body by bending elbows\n4. Push back up to start',
+        videoUrl: 'https://www.youtube.com/watch?v=0326dy_-CzM',
+        imageUrl: 'https://i.imgur.com/tricep-dips.gif',
+        caloriesPerMinute: 6,
+        isCardio: false,
+        tags: ['bodyweight', 'triceps', 'beginner-friendly']
+      },
+
+      // CARDIO EXERCISES
+      {
+        name: 'Running',
+        description: 'Classic cardiovascular exercise for endurance and fat burning.',
+        categoryId: cardioCat,
+        muscleGroups: ['legs', 'glutes', 'core'],
+        equipment: ['none'],
+        difficulty: 'beginner',
+        instructions: '1. Start with light jog\n2. Maintain steady pace\n3. Land on midfoot\n4. Keep shoulders relaxed\n5. Breathe rhythmically',
+        videoUrl: 'https://www.youtube.com/watch?v=kVnyY17VS9Y',
+        imageUrl: 'https://i.imgur.com/running.gif',
+        caloriesPerMinute: 12,
+        isCardio: true,
+        tags: ['cardio', 'endurance', 'fat-burning']
+      },
+      {
+        name: 'Burpees',
+        description: 'Full-body high-intensity exercise combining squat, plank, and jump.',
+        categoryId: functionalCat,
+        muscleGroups: ['full-body'],
+        equipment: ['bodyweight'],
+        difficulty: 'intermediate',
+        instructions: '1. Start standing\n2. Drop to squat, hands on floor\n3. Jump feet back to plank\n4. Do push-up (optional)\n5. Jump feet forward\n6. Jump up with arms overhead',
+        videoUrl: 'https://www.youtube.com/watch?v=auBLPXO8Fww',
+        imageUrl: 'https://i.imgur.com/burpees.gif',
+        caloriesPerMinute: 15,
+        isCardio: true,
+        tags: ['hiit', 'full-body', 'metabolic']
+      },
+      {
+        name: 'Mountain Climbers',
+        description: 'High-intensity cardio exercise in plank position.',
+        categoryId: cardioCat,
+        muscleGroups: ['core', 'shoulders', 'legs'],
+        equipment: ['bodyweight'],
+        difficulty: 'beginner',
+        instructions: '1. Start in plank position\n2. Bring one knee to chest\n3. Quickly switch legs\n4. Keep hips level\n5. Maintain fast pace',
+        videoUrl: 'https://www.youtube.com/watch?v=nmwgirgXLYM',
+        imageUrl: 'https://i.imgur.com/mountain-climbers.gif',
+        caloriesPerMinute: 10,
+        isCardio: true,
+        tags: ['cardio', 'core', 'hiit']
+      },
+
+      // CORE EXERCISES
+      {
+        name: 'Plank',
+        description: 'Isometric core exercise for core stability and strength.',
+        categoryId: functionalCat,
+        muscleGroups: ['core', 'shoulders', 'glutes'],
+        equipment: ['bodyweight'],
+        difficulty: 'beginner',
+        instructions: '1. Start in push-up position\n2. Lower to forearms\n3. Keep body in straight line\n4. Hold position\n5. Breathe normally',
+        videoUrl: 'https://www.youtube.com/watch?v=yeKv5oX_6GY',
+        imageUrl: 'https://i.imgur.com/plank.gif',
+        caloriesPerMinute: 5,
+        isCardio: false,
+        tags: ['core', 'isometric', 'stability']
+      },
+      {
+        name: 'Russian Twists',
+        description: 'Rotational core exercise targeting obliques.',
+        categoryId: functionalCat,
+        muscleGroups: ['core', 'obliques'],
+        equipment: ['bodyweight', 'medicine-ball'],
+        difficulty: 'beginner',
+        instructions: '1. Sit with knees bent, feet off ground\n2. Lean back slightly\n3. Rotate torso side to side\n4. Touch ground beside hips\n5. Keep core engaged',
+        videoUrl: 'https://www.youtube.com/watch?v=wkD8rjkodUI',
+        imageUrl: 'https://i.imgur.com/russian-twists.gif',
+        caloriesPerMinute: 6,
+        isCardio: false,
+        tags: ['core', 'rotational', 'obliques']
+      },
+
+      // OLYMPIC LIFTS
+      {
+        name: 'Clean and Jerk',
+        description: 'Olympic lift combining clean and overhead jerk.',
+        categoryId: olympicCat,
+        muscleGroups: ['full-body'],
+        equipment: ['barbell', 'bumper-plates'],
+        difficulty: 'advanced',
+        instructions: '1. Clean bar to shoulders in one motion\n2. Front squat to stand\n3. Dip and drive bar overhead\n4. Split or squat under bar\n5. Stand to complete lift',
+        videoUrl: 'https://www.youtube.com/watch?v=PjY1rH4_MOA',
+        imageUrl: 'https://i.imgur.com/clean-jerk.gif',
+        caloriesPerMinute: 15,
+        isCardio: false,
+        tags: ['olympic', 'power', 'explosive', 'full-body']
+      },
+      {
+        name: 'Snatch',
+        description: 'Olympic lift from floor to overhead in one motion.',
+        categoryId: olympicCat,
+        muscleGroups: ['full-body'],
+        equipment: ['barbell', 'bumper-plates'],
+        difficulty: 'advanced',
+        instructions: '1. Wide grip on bar\n2. Pull bar explosively\n3. Drop under bar in squat\n4. Catch bar overhead\n5. Stand to complete',
+        videoUrl: 'https://www.youtube.com/watch?v=9xQp2sldyts',
+        imageUrl: 'https://i.imgur.com/snatch.gif',
+        caloriesPerMinute: 16,
+        isCardio: false,
+        tags: ['olympic', 'power', 'explosive', 'technical']
+      },
+
+      // FLEXIBILITY EXERCISES
+      {
+        name: 'Downward Dog',
+        description: 'Yoga pose stretching hamstrings, calves, and shoulders.',
+        categoryId: flexCat,
+        muscleGroups: ['hamstrings', 'calves', 'shoulders'],
+        equipment: ['yoga-mat'],
+        difficulty: 'beginner',
+        instructions: '1. Start on hands and knees\n2. Tuck toes under\n3. Lift hips up and back\n4. Straighten legs\n5. Hold and breathe',
+        videoUrl: 'https://www.youtube.com/watch?v=G7jVjhcYP7k',
+        imageUrl: 'https://i.imgur.com/downward-dog.gif',
+        caloriesPerMinute: 3,
+        isCardio: false,
+        tags: ['yoga', 'flexibility', 'full-body-stretch']
+      },
+      {
+        name: 'Pigeon Pose',
+        description: 'Deep hip opener and glute stretch.',
+        categoryId: flexCat,
+        muscleGroups: ['hips', 'glutes', 'hip-flexors'],
+        equipment: ['yoga-mat'],
+        difficulty: 'intermediate',
+        instructions: '1. Start in downward dog\n2. Bring right knee forward\n3. Extend left leg back\n4. Lower hips to ground\n5. Hold and switch sides',
+        videoUrl: 'https://www.youtube.com/watch?v=0_zPqA65Nok',
+        imageUrl: 'https://i.imgur.com/pigeon-pose.gif',
+        caloriesPerMinute: 2,
+        isCardio: false,
+        tags: ['yoga', 'hip-opener', 'deep-stretch']
+      }
+    ];
+
+    // Insert exercises
+    for (const exercise of exercises) {
+      try {
+        await storage.createExercise(exercise);
+      } catch (error) {
+        console.log('Exercise already exists:', exercise.name);
+      }
+    }
+
+    console.log('Exercise database seeded successfully!');
+  } catch (error) {
+    console.error('Error seeding exercise database:', error);
+  }
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Session configuration
@@ -1830,7 +2220,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/fitness/exercises', attachUser, async (req: any, res) => {
     try {
-      const exercises = await storage.getExercises();
+      let exercises = await storage.getExercises();
+      
+      // If database is empty, seed with comprehensive exercise data
+      if (exercises.length === 0) {
+        await seedExerciseDatabase();
+        exercises = await storage.getExercises();
+      }
+      
+      // Add search functionality
+      const { search, category, muscleGroup, equipment } = req.query;
+      
+      if (search) {
+        exercises = exercises.filter(exercise => 
+          exercise.name.toLowerCase().includes(search.toLowerCase()) ||
+          exercise.description?.toLowerCase().includes(search.toLowerCase()) ||
+          exercise.muscleGroups.some(mg => mg.toLowerCase().includes(search.toLowerCase())) ||
+          exercise.tags.some(tag => tag.toLowerCase().includes(search.toLowerCase()))
+        );
+      }
+      
+      if (category) {
+        exercises = exercises.filter(exercise => exercise.categoryId === category);
+      }
+      
+      if (muscleGroup) {
+        exercises = exercises.filter(exercise => 
+          exercise.muscleGroups.includes(muscleGroup)
+        );
+      }
+      
+      if (equipment) {
+        exercises = exercises.filter(exercise => 
+          exercise.equipment.includes(equipment)
+        );
+      }
+      
       res.json(exercises);
     } catch (error) {
       console.error('Error fetching exercises:', error);
@@ -1886,6 +2311,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.id;
       const sessionData = { ...req.body, userId };
+      
+      // Calculate total volume (weight × reps × sets) for the session
+      let totalVolume = 0;
+      if (sessionData.exercises && Array.isArray(sessionData.exercises)) {
+        totalVolume = sessionData.exercises.reduce((sum: number, exercise: any) => {
+          const exerciseVolume = (exercise.weight || 0) * (exercise.reps || 0) * (exercise.sets || 0);
+          return sum + exerciseVolume;
+        }, 0);
+      }
+      
+      sessionData.totalVolume = totalVolume;
+      
       const session = await storage.createWorkoutSession(sessionData);
       res.status(201).json(session);
     } catch (error) {
@@ -1897,7 +2334,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch('/api/fitness/workout-sessions/:id', attachUser, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const session = await storage.updateWorkoutSession(id, req.body);
+      const updateData = req.body;
+      
+      // Recalculate volume if exercises are updated
+      if (updateData.exercises && Array.isArray(updateData.exercises)) {
+        const totalVolume = updateData.exercises.reduce((sum: number, exercise: any) => {
+          const exerciseVolume = (exercise.weight || 0) * (exercise.reps || 0) * (exercise.sets || 0);
+          return sum + exerciseVolume;
+        }, 0);
+        updateData.totalVolume = totalVolume;
+      }
+      
+      const session = await storage.updateWorkoutSession(id, updateData);
       res.json(session);
     } catch (error) {
       console.error('Error updating workout session:', error);
