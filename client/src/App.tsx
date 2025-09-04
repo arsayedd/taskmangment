@@ -70,8 +70,12 @@ function Router() {
           <Route path="/settings" component={Settings} />
         </>
       ) : (
-        /* Landing page for unauthenticated users */
-        <Route path="/" component={Landing} />
+        <>
+          {/* Landing page for unauthenticated users */}
+          <Route path="/" component={Landing} />
+          {/* Redirect any other paths to landing for unauthenticated users */}
+          <Route path="/dashboard" component={Landing} />
+        </>
       )}
       
       <Route component={NotFound} />
