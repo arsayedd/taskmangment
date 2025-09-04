@@ -36,7 +36,8 @@ import {
   BarChart3,
   GripVertical,
   Play,
-  Sun
+  Sun,
+  RefreshCw
 } from "lucide-react";
 import { format, parseISO, addDays } from "date-fns";
 
