@@ -57,6 +57,10 @@ export default function UnifiedNotifications() {
 
   const { data: counts } = useQuery<NotificationCounts>({
     queryKey: ['/api/notifications/counts'],
+    queryFn: async () => {
+      const response = await apiRequest('/api/notifications/counts', 'GET');
+      return response as unknown as NotificationCounts;
+    },
   });
 
   // Mark notification as read
