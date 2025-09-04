@@ -15,9 +15,11 @@ import Meetings from "@/pages/meetings";
 import Notes from "@/pages/notes";
 import Integrations from "@/pages/integrations";
 import PomodoroHistory from "@/pages/pomodoro-history";
+import Pomodoro from "@/pages/pomodoro";
 import Courses from "@/pages/courses";
 import Kanban from "@/pages/kanban";
 import Habits from "@/pages/habits";
+import AICoach from "@/pages/ai-coach";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -35,10 +37,12 @@ function Router() {
           <Route path="/meetings" component={Meetings} />
           <Route path="/notes" component={Notes} />
           <Route path="/integrations" component={Integrations} />
+          <Route path="/pomodoro" component={Pomodoro} />
           <Route path="/pomodoro-history" component={PomodoroHistory} />
           <Route path="/courses" component={Courses} />
           <Route path="/kanban" component={Kanban} />
           <Route path="/habits" component={Habits} />
+          <Route path="/ai-coach" component={AICoach} />
           <Route path="/settings" component={Settings} />
         </>
       )}
