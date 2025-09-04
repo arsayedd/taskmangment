@@ -47,7 +47,16 @@ export default function Header() {
 
   const signOutMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('POST', '/api/auth/signout');
+      const response = await fetch('/api/auth/signout', {
+        method: 'POST',
+        credentials: 'include',
+      });
+      
+      if (!response.ok) {
+        throw new Error('Logout failed');
+      }
+      
+      return await response.json();
     },
     onSuccess: () => {
       // Invalidate all queries and redirect to landing
@@ -226,7 +235,20 @@ function QuickTaskForm({ onClose }: { onClose: () => void }) {
 
   const createTaskMutation = useMutation({
     mutationFn: async (taskData: any) => {
-      return await apiRequest('POST', '/api/tasks', taskData);
+      const response = await fetch('/api/tasks', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(taskData),
+        credentials: 'include',
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to create task');
+      }
+      
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/tasks'] });
