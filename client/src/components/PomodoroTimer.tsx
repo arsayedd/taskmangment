@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 
 interface PomodoroTimerProps {
@@ -188,7 +189,7 @@ export default function PomodoroTimer({ taskId, taskTitle, onComplete }: Pomodor
         {/* Custom Work Duration */}
         {mode === 'work' && (
           <div className="flex items-center justify-center space-x-2 mb-4">
-            <label className="text-sm text-muted-foreground">Work Duration:</label>
+            <Label className="text-sm text-muted-foreground">Work Duration:</Label>
             <Select value={customMinutes} onValueChange={setCustomMinutes}>
               <SelectTrigger className="w-20 h-8 text-xs" data-testid="select-pomodoro-duration">
                 <SelectValue />
