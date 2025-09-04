@@ -256,6 +256,113 @@ export default function Fitness() {
                   Create Workout
                 </Button>
               </DialogTrigger>
+              <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>Create Workout Template</DialogTitle>
+                </DialogHeader>
+                <div className="grid grid-cols-2 gap-4 py-4">
+                  <div>
+                    <Label htmlFor="workoutName">Workout Name</Label>
+                    <Input 
+                      value={workoutForm.name}
+                      onChange={(e) => setWorkoutForm(prev => ({...prev, name: e.target.value}))}
+                      placeholder="e.g., Push Day, Full Body"
+                      data-testid="input-workout-name"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="category">Category</Label>
+                    <Select value={workoutForm.category} onValueChange={(value) => setWorkoutForm(prev => ({...prev, category: value}))}>
+                      <SelectTrigger data-testid="select-workout-category">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="strength">Strength Training</SelectItem>
+                        <SelectItem value="cardio">Cardio</SelectItem>
+                        <SelectItem value="mixed">Mixed</SelectItem>
+                        <SelectItem value="stretching">Stretching</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="duration">Estimated Duration (minutes)</Label>
+                    <Input 
+                      type="number"
+                      value={workoutForm.estimatedDuration}
+                      onChange={(e) => setWorkoutForm(prev => ({...prev, estimatedDuration: parseInt(e.target.value) || 60}))}
+                      data-testid="input-workout-duration"
+                    />
+                  </div>
+                  <div className="col-span-2">
+                    <Label htmlFor="description">Description</Label>
+                    <Textarea 
+                      value={workoutForm.description}
+                      onChange={(e) => setWorkoutForm(prev => ({...prev, description: e.target.value}))}
+                      placeholder="Workout description and notes..."
+                      data-testid="textarea-workout-description"
+                    />
+                  </div>
+                </div>
+                
+                {/* Exercise Selection */}
+                <div className="border-t pt-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-medium">Exercises</h3>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => setIsExerciseDialogOpen(true)}
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add Exercise
+                    </Button>
+                  </div>
+                  
+                  {workoutForm.exercises.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <Dumbbell className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                      <p>No exercises added yet</p>
+                      <p className="text-sm">Click "Add Exercise" to get started</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {workoutForm.exercises.map((exercise, index) => (
+                        <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
+                          <div className="flex-1">
+                            <h4 className="font-medium">{exercise.exerciseName}</h4>
+                            <p className="text-sm text-muted-foreground">
+                              {exercise.sets} sets • {exercise.reps} reps • {exercise.weight}kg • {exercise.restTime}s rest
+                            </p>
+                          </div>
+                          <div className="flex gap-2">
+                            <Button variant="ghost" size="sm">
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button variant="ghost" size="sm">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                
+                <div className="flex justify-end gap-2 pt-4 border-t">
+                  <Button variant="outline" onClick={() => setIsWorkoutDialogOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button 
+                    onClick={() => {
+                      createWorkoutTemplateMutation.mutate(workoutForm);
+                      setIsWorkoutDialogOpen(false);
+                      resetWorkoutForm();
+                    }}
+                  >
+                    Save Workout Template
+                  </Button>
+                </div>
+              </DialogContent>
             </Dialog>
 
             <Dialog open={isExerciseDialogOpen} onOpenChange={setIsExerciseDialogOpen}>
@@ -265,6 +372,38 @@ export default function Fitness() {
                   Add Exercise
                 </Button>
               </DialogTrigger>
+              <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle>Add Exercise</DialogTitle>
+                </DialogHeader>
+                <div className="grid grid-cols-1 gap-4 max-h-96 overflow-y-auto">
+                  {exercises.map((exercise) => (
+                    <div key={exercise.id} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div className="flex-1">
+                        <h4 className="font-medium">{exercise.name}</h4>
+                        <div className="flex gap-1 mt-1">
+                          {exercise.muscleGroups?.map((muscle) => (
+                            <Badge key={muscle} variant="outline" className="text-xs">
+                              {muscle}
+                            </Badge>
+                          ))}
+                        </div>
+                        <p className="text-sm text-muted-foreground mt-1">{exercise.description}</p>
+                      </div>
+                      <Button 
+                        size="sm"
+                        onClick={() => {
+                          addExerciseToWorkout(exercise);
+                          setIsExerciseDialogOpen(false);
+                        }}
+                      >
+                        <Plus className="h-4 w-4 mr-1" />
+                        Add
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </DialogContent>
             </Dialog>
             
             <Button variant="outline" data-testid="button-fitness-analytics">
@@ -332,158 +471,6 @@ export default function Fitness() {
               Export Progress
             </Button>
           </div>
-        </div>
-      </div>
-
-      {/* Workout Dialog */}
-      <Dialog open={isWorkoutDialogOpen} onOpenChange={setIsWorkoutDialogOpen}>
-            <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Create Workout Template</DialogTitle>
-              </DialogHeader>
-              <div className="grid grid-cols-2 gap-4 py-4">
-                <div>
-                  <Label htmlFor="workoutName">Workout Name</Label>
-                  <Input 
-                    value={workoutForm.name}
-                    onChange={(e) => setWorkoutForm(prev => ({...prev, name: e.target.value}))}
-                    placeholder="e.g., Push Day, Full Body"
-                    data-testid="input-workout-name"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="category">Category</Label>
-                  <Select value={workoutForm.category} onValueChange={(value) => setWorkoutForm(prev => ({...prev, category: value}))}>
-                    <SelectTrigger data-testid="select-workout-category">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="strength">Strength Training</SelectItem>
-                      <SelectItem value="cardio">Cardio</SelectItem>
-                      <SelectItem value="mixed">Mixed</SelectItem>
-                      <SelectItem value="stretching">Stretching</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label htmlFor="duration">Estimated Duration (minutes)</Label>
-                  <Input 
-                    type="number"
-                    value={workoutForm.estimatedDuration}
-                    onChange={(e) => setWorkoutForm(prev => ({...prev, estimatedDuration: parseInt(e.target.value) || 60}))}
-                    data-testid="input-workout-duration"
-                  />
-                </div>
-                <div className="col-span-2">
-                  <Label htmlFor="description">Description</Label>
-                  <Textarea 
-                    value={workoutForm.description}
-                    onChange={(e) => setWorkoutForm(prev => ({...prev, description: e.target.value}))}
-                    placeholder="Workout description and notes..."
-                    data-testid="textarea-workout-description"
-                  />
-                </div>
-              </div>
-              
-              {/* Exercise Selection */}
-              <div className="border-t pt-4">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-medium">Exercises</h3>
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => setIsExerciseDialogOpen(true)}
-                  >
-                    <Plus className="h-4 w-4 mr-2" />
-                    Add Exercise
-                  </Button>
-                </div>
-                
-                {workoutForm.exercises.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground">
-                    <Dumbbell className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                    <p>No exercises added yet</p>
-                    <p className="text-sm">Add exercises to build your workout</p>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {workoutForm.exercises.map((exercise, index) => (
-                      <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                        <div className="flex-1">
-                          <h4 className="font-medium">{exercise.exerciseName}</h4>
-                          <div className="text-sm text-muted-foreground">
-                            {exercise.sets} sets × {exercise.reps} reps
-                            {exercise.weight && exercise.weight > 0 && ` @ ${exercise.weight}kg`}
-                            • Rest: {exercise.restTime}s
-                          </div>
-                        </div>
-                        <Button 
-                          variant="ghost" 
-                          size="sm"
-                          onClick={() => {
-                            setWorkoutForm(prev => ({
-                              ...prev,
-                              exercises: prev.exercises.filter((_, i) => i !== index)
-                            }));
-                          }}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-              
-              <div className="flex justify-end gap-2 pt-4">
-                <Button variant="outline" onClick={() => setIsWorkoutDialogOpen(false)}>
-                  Cancel
-                </Button>
-                <Button 
-                  onClick={() => createWorkoutTemplateMutation.mutate(workoutForm)}
-                  data-testid="button-save-workout"
-                >
-                  Save Workout Template
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          {/* Exercise Selection Dialog */}
-          <Dialog open={isExerciseDialogOpen} onOpenChange={setIsExerciseDialogOpen}>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Add Exercise</DialogTitle>
-              </DialogHeader>
-              <div className="grid grid-cols-1 gap-4 max-h-96 overflow-y-auto">
-                {exercises.map((exercise) => (
-                  <div key={exercise.id} className="flex items-center justify-between p-3 border rounded-lg">
-                    <div className="flex-1">
-                      <h4 className="font-medium">{exercise.name}</h4>
-                      <div className="flex gap-1 mt-1">
-                        {exercise.muscleGroups?.map((muscle) => (
-                          <Badge key={muscle} variant="outline" className="text-xs">
-                            {muscle}
-                          </Badge>
-                        ))}
-                      </div>
-                      <p className="text-sm text-muted-foreground mt-1">{exercise.description}</p>
-                    </div>
-                    <Button 
-                      size="sm"
-                      onClick={() => {
-                        addExerciseToWorkout(exercise);
-                        setIsExerciseDialogOpen(false);
-                      }}
-                    >
-                      <Plus className="h-4 w-4 mr-1" />
-                      Add
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            </DialogContent>
-          </Dialog>
         </div>
       </div>
 
