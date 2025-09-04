@@ -25,6 +25,7 @@ import Insights from "@/pages/insights";
 import AIAssistant from "@/pages/ai-assistant";
 import Nutrition from "@/pages/nutrition";
 import Fitness from "@/pages/fitness";
+import Finance from "@/pages/finance";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -67,6 +68,7 @@ function Router() {
           <Route path="/ai-assistant" component={AIAssistant} />
           <Route path="/nutrition" component={Nutrition} />
           <Route path="/fitness" component={Fitness} />
+          <Route path="/finance" component={Finance} />
           <Route path="/settings" component={Settings} />
         </>
       ) : (

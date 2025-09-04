@@ -460,6 +460,119 @@ export const fitnessGoals = pgTable("fitness_goals", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Financial Management Tables
+export const financialAccounts = pgTable("financial_accounts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  name: text("name").notNull(),
+  type: varchar("type", { enum: ["checking", "savings", "credit_card", "investment", "cash", "other"] }).notNull(),
+  balance: real("balance").notNull().default(0),
+  currency: varchar("currency", { length: 3 }).notNull().default("USD"),
+  institution: text("institution"),
+  accountNumber: varchar("account_number"),
+  isActive: boolean("is_active").default(true),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const expenseCategories = pgTable("expense_categories", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  name: text("name").notNull(),
+  color: varchar("color").default("#3b82f6"),
+  icon: varchar("icon").default("💰"),
+  isDefault: boolean("is_default").default(false),
+  parentCategoryId: varchar("parent_category_id").references(() => expenseCategories.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const budgets = pgTable("budgets", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  name: text("name").notNull(),
+  categoryId: varchar("category_id").references(() => expenseCategories.id),
+  amount: real("amount").notNull(),
+  period: varchar("period", { enum: ["weekly", "monthly", "quarterly", "yearly"] }).notNull().default("monthly"),
+  startDate: timestamp("start_date").notNull(),
+  endDate: timestamp("end_date"),
+  alertThreshold: real("alert_threshold").default(0.8),
+  isActive: boolean("is_active").default(true),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const transactions = pgTable("transactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  accountId: varchar("account_id").notNull().references(() => financialAccounts.id, { onDelete: 'cascade' }),
+  categoryId: varchar("category_id").references(() => expenseCategories.id),
+  type: varchar("type", { enum: ["income", "expense", "transfer"] }).notNull(),
+  amount: real("amount").notNull(),
+  currency: varchar("currency", { length: 3 }).notNull().default("USD"),
+  description: text("description").notNull(),
+  notes: text("notes"),
+  transactionDate: timestamp("transaction_date").notNull(),
+  tags: text("tags").array().default([]),
+  receiptUrl: text("receipt_url"),
+  location: text("location"),
+  isRecurring: boolean("is_recurring").default(false),
+  recurringFrequency: varchar("recurring_frequency", { enum: ["daily", "weekly", "monthly", "yearly"] }),
+  transferToAccountId: varchar("transfer_to_account_id").references(() => financialAccounts.id),
+  externalId: varchar("external_id"),
+  source: varchar("source").default("manual"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const financialGoals = pgTable("financial_goals", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  name: text("name").notNull(),
+  type: varchar("type", { enum: ["savings", "debt_payoff", "investment", "emergency_fund", "purchase", "other"] }).notNull(),
+  targetAmount: real("target_amount").notNull(),
+  currentAmount: real("current_amount").default(0),
+  targetDate: timestamp("target_date"),
+  priority: varchar("priority", { enum: ["high", "medium", "low"] }).default("medium"),
+  description: text("description"),
+  accountId: varchar("account_id").references(() => financialAccounts.id),
+  isActive: boolean("is_active").default(true),
+  monthlyContribution: real("monthly_contribution"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const investmentPortfolios = pgTable("investment_portfolios", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  name: text("name").notNull(),
+  description: text("description"),
+  totalValue: real("total_value").default(0),
+  totalCost: real("total_cost").default(0),
+  currency: varchar("currency", { length: 3 }).default("USD"),
+  riskLevel: varchar("risk_level", { enum: ["conservative", "moderate", "aggressive"] }).default("moderate"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const investments = pgTable("investments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  portfolioId: varchar("portfolio_id").notNull().references(() => investmentPortfolios.id, { onDelete: 'cascade' }),
+  symbol: varchar("symbol").notNull(),
+  name: text("name").notNull(),
+  type: varchar("type", { enum: ["stock", "bond", "etf", "mutual_fund", "crypto", "commodity", "other"] }).notNull(),
+  quantity: real("quantity").notNull(),
+  purchasePrice: real("purchase_price").notNull(),
+  currentPrice: real("current_price"),
+  purchaseDate: timestamp("purchase_date").notNull(),
+  currency: varchar("currency", { length: 3 }).default("USD"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ one, many }) => ({
   tasks: many(tasks),
@@ -475,6 +588,12 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   journalEntries: many(journalEntries),
   notifications: many(notifications),
   notificationPreferences: one(notificationPreferences),
+  financialAccounts: many(financialAccounts),
+  expenseCategories: many(expenseCategories),
+  budgets: many(budgets),
+  transactions: many(transactions),
+  financialGoals: many(financialGoals),
+  investmentPortfolios: many(investmentPortfolios),
 }));
 
 export const tasksRelations = relations(tasks, ({ one, many }) => ({
@@ -539,6 +658,46 @@ export const notificationsRelations = relations(notifications, ({ one }) => ({
 
 export const notificationPreferencesRelations = relations(notificationPreferences, ({ one }) => ({
   user: one(users, { fields: [notificationPreferences.userId], references: [users.id] }),
+}));
+
+// Financial Relations
+export const financialAccountsRelations = relations(financialAccounts, ({ one, many }) => ({
+  user: one(users, { fields: [financialAccounts.userId], references: [users.id] }),
+  transactions: many(transactions),
+  financialGoals: many(financialGoals),
+}));
+
+export const expenseCategoriesRelations = relations(expenseCategories, ({ one, many }) => ({
+  user: one(users, { fields: [expenseCategories.userId], references: [users.id] }),
+  parentCategory: one(expenseCategories, { fields: [expenseCategories.parentCategoryId], references: [expenseCategories.id] }),
+  transactions: many(transactions),
+  budgets: many(budgets),
+}));
+
+export const budgetsRelations = relations(budgets, ({ one }) => ({
+  user: one(users, { fields: [budgets.userId], references: [users.id] }),
+  category: one(expenseCategories, { fields: [budgets.categoryId], references: [expenseCategories.id] }),
+}));
+
+export const transactionsRelations = relations(transactions, ({ one }) => ({
+  user: one(users, { fields: [transactions.userId], references: [users.id] }),
+  account: one(financialAccounts, { fields: [transactions.accountId], references: [financialAccounts.id] }),
+  category: one(expenseCategories, { fields: [transactions.categoryId], references: [expenseCategories.id] }),
+  transferToAccount: one(financialAccounts, { fields: [transactions.transferToAccountId], references: [financialAccounts.id] }),
+}));
+
+export const financialGoalsRelations = relations(financialGoals, ({ one }) => ({
+  user: one(users, { fields: [financialGoals.userId], references: [users.id] }),
+  account: one(financialAccounts, { fields: [financialGoals.accountId], references: [financialAccounts.id] }),
+}));
+
+export const investmentPortfoliosRelations = relations(investmentPortfolios, ({ one, many }) => ({
+  user: one(users, { fields: [investmentPortfolios.userId], references: [users.id] }),
+  investments: many(investments),
+}));
+
+export const investmentsRelations = relations(investments, ({ one }) => ({
+  portfolio: one(investmentPortfolios, { fields: [investments.portfolioId], references: [investmentPortfolios.id] }),
 }));
 
 // Insert schemas
@@ -672,6 +831,48 @@ export const insertFitnessGoalSchema = createInsertSchema(fitnessGoals).omit({
   updatedAt: true,
 });
 
+// Financial Management Insert Schemas
+export const insertFinancialAccountSchema = createInsertSchema(financialAccounts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertExpenseCategorySchema = createInsertSchema(expenseCategories).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertBudgetSchema = createInsertSchema(budgets).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertTransactionSchema = createInsertSchema(transactions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertFinancialGoalSchema = createInsertSchema(financialGoals).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertInvestmentPortfolioSchema = createInsertSchema(investmentPortfolios).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertInvestmentSchema = createInsertSchema(investments).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -726,3 +927,19 @@ export type BodyMeasurement = typeof bodyMeasurements.$inferSelect;
 export type InsertBodyMeasurement = z.infer<typeof insertBodyMeasurementSchema>;
 export type FitnessGoal = typeof fitnessGoals.$inferSelect;
 export type InsertFitnessGoal = z.infer<typeof insertFitnessGoalSchema>;
+
+// Financial Management Types
+export type FinancialAccount = typeof financialAccounts.$inferSelect;
+export type InsertFinancialAccount = z.infer<typeof insertFinancialAccountSchema>;
+export type ExpenseCategory = typeof expenseCategories.$inferSelect;
+export type InsertExpenseCategory = z.infer<typeof insertExpenseCategorySchema>;
+export type Budget = typeof budgets.$inferSelect;
+export type InsertBudget = z.infer<typeof insertBudgetSchema>;
+export type Transaction = typeof transactions.$inferSelect;
+export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
+export type FinancialGoal = typeof financialGoals.$inferSelect;
+export type InsertFinancialGoal = z.infer<typeof insertFinancialGoalSchema>;
+export type InvestmentPortfolio = typeof investmentPortfolios.$inferSelect;
+export type InsertInvestmentPortfolio = z.infer<typeof insertInvestmentPortfolioSchema>;
+export type Investment = typeof investments.$inferSelect;
+export type InsertInvestment = z.infer<typeof insertInvestmentSchema>;
