@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { format, isToday, startOfWeek, endOfWeek } from "date-fns";
 import {
@@ -330,23 +330,82 @@ export default function Fitness() {
     },
   });
 
+  // Debounced search for better performance
+  const [searchInput, setSearchInput] = useState('');
+  
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      setSearchQuery(searchInput);
+    }, 300); // 300ms debounce
+    
+    return () => clearTimeout(timeoutId);
+  }, [searchInput]);
+
+  // Optimized event handlers with useCallback
+  const handleSearchInputChange = useCallback((value: string) => {
+    setSearchInput(value);
+  }, []);
+
+  const handleCategoryChange = useCallback((value: string) => {
+    setFilterCategory(value);
+  }, []);
+
+  const handleMuscleGroupChange = useCallback((value: string) => {
+    setFilterMuscleGroup(value);
+  }, []);
+
+  const handleEquipmentChange = useCallback((value: string) => {
+    setFilterEquipment(value);
+  }, []);
+
   // Filter exercises and workouts with advanced filtering
-  const filteredExercises = exercises.filter(exercise => {
-    const matchesSearch = searchQuery === '' || 
-      exercise.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      exercise.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      exercise.muscleGroups?.some(mg => mg.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      exercise.equipment?.some(eq => eq.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      exercise.tags?.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
+  // Optimized filtering with useMemo for better performance
+  const filteredExercises = useMemo(() => {
+    if (!exercises || exercises.length === 0) return [];
     
-    const matchesCategory = filterCategory === 'all' || exercise.categoryId === filterCategory;
-    const matchesMuscleGroup = filterMuscleGroup === 'all' || exercise.muscleGroups?.includes(filterMuscleGroup);
-    const matchesEquipment = filterEquipment === 'all' || 
-      (filterEquipment === 'bodyweight' && exercise.equipment?.includes('bodyweight')) ||
-      (filterEquipment === 'gym' && !exercise.equipment?.includes('bodyweight'));
-    
-    return matchesSearch && matchesCategory && matchesMuscleGroup && matchesEquipment;
-  });
+    return exercises.filter(exercise => {
+      // Fast early returns for better performance
+      if (filterCategory !== 'all' && exercise.categoryId !== filterCategory) return false;
+      if (filterMuscleGroup !== 'all' && !exercise.muscleGroups?.includes(filterMuscleGroup)) return false;
+      
+      // Equipment filter
+      if (filterEquipment !== 'all') {
+        if (filterEquipment === 'bodyweight' && !exercise.equipment?.includes('bodyweight')) return false;
+        if (filterEquipment === 'gym' && exercise.equipment?.includes('bodyweight')) return false;
+      }
+      
+      // Search filter (most expensive, do last)
+      if (searchQuery !== '') {
+        const searchLower = searchQuery.toLowerCase();
+        const matchesSearch = 
+          exercise.name.toLowerCase().includes(searchLower) ||
+          exercise.description?.toLowerCase().includes(searchLower) ||
+          exercise.muscleGroups?.some(mg => mg.toLowerCase().includes(searchLower)) ||
+          exercise.equipment?.some(eq => eq.toLowerCase().includes(searchLower)) ||
+          exercise.tags?.some(tag => tag.toLowerCase().includes(searchLower));
+        if (!matchesSearch) return false;
+      }
+      
+      return true;
+    });
+  }, [exercises, searchQuery, filterCategory, filterMuscleGroup, filterEquipment]);
+
+  // Virtualization settings for better performance
+  const [displayLimit, setDisplayLimit] = useState(24);
+  const hasMoreExercises = useMemo(() => filteredExercises.length > displayLimit, [filteredExercises.length, displayLimit]);
+  
+  const displayedExercises = useMemo(() => {
+    return filteredExercises.slice(0, displayLimit);
+  }, [filteredExercises, displayLimit]);
+
+  const loadMoreExercises = useCallback(() => {
+    setDisplayLimit(prev => prev + 24);
+  }, []);
+
+  // Reset display limit when filters change
+  useEffect(() => {
+    setDisplayLimit(24);
+  }, [searchQuery, filterCategory, filterMuscleGroup, filterEquipment]);
 
   const filteredWorkouts = workoutTemplates.filter(workout => {
     const matchesSearch = searchQuery === '' || workout.name.toLowerCase().includes(searchQuery.toLowerCase());
@@ -554,8 +613,8 @@ export default function Fitness() {
                       <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         placeholder="Search exercises by name, muscle, equipment..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
+                        value={searchInput}
+                        onChange={(e) => handleSearchInputChange(e.target.value)}
                         className="pl-10"
                         data-testid="input-exercise-search"
                       />
@@ -738,8 +797,8 @@ export default function Fitness() {
               <Input 
                 placeholder="Search exercises by name, muscle, equipment..." 
                 className="w-80"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                value={searchInput}
+                onChange={(e) => handleSearchInputChange(e.target.value)}
                 data-testid="input-fitness-search"
               />
             </div>
@@ -1354,7 +1413,7 @@ export default function Fitness() {
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredExercises.map((exercise) => (
+            {displayedExercises.map((exercise) => (
               <Card key={exercise.id} className="hover:shadow-lg transition-shadow cursor-pointer" 
                     onClick={() => setSelectedExerciseForDemo(exercise)}>
                 <CardHeader className="pb-3">
@@ -1464,6 +1523,28 @@ export default function Fitness() {
               </Card>
             ))}
           </div>
+          
+          {/* Load More Button */}
+          {hasMoreExercises && (
+            <div className="text-center mt-6">
+              <Button 
+                onClick={loadMoreExercises}
+                variant="outline"
+                className="mb-4"
+              >
+                Load More Exercises ({filteredExercises.length - displayLimit} remaining)
+              </Button>
+            </div>
+          )}
+          
+          {/* Results Summary */}
+          {filteredExercises.length > 0 && (
+            <div className="text-center mt-4">
+              <p className="text-sm text-gray-500">
+                Showing {Math.min(displayLimit, filteredExercises.length)} of {filteredExercises.length} exercises
+              </p>
+            </div>
+          )}
           
           {filteredExercises.length === 0 && (
             <div className="text-center py-12">
