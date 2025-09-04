@@ -90,7 +90,9 @@ export const prayerTimes = pgTable("prayer_times", {
   isha: varchar("isha").notNull(),
   location: text("location"),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => [
+  index("prayer_times_user_date_idx").on(table.userId, table.date),
+]);
 
 export const notes = pgTable("notes", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

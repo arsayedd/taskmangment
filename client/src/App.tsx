@@ -7,6 +7,10 @@ import { useAuth } from "@/hooks/useAuth";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
+import Calendar from "@/pages/calendar";
+import Tasks from "@/pages/tasks";
+import Reminders from "@/pages/reminders";
+import Settings from "@/pages/settings";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -18,6 +22,10 @@ function Router() {
       ) : (
         <>
           <Route path="/" component={Dashboard} />
+          <Route path="/calendar" component={Calendar} />
+          <Route path="/tasks" component={Tasks} />
+          <Route path="/reminders" component={Reminders} />
+          <Route path="/settings" component={Settings} />
         </>
       )}
       <Route component={NotFound} />

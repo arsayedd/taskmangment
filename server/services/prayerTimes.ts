@@ -11,13 +11,13 @@ export interface PrayerTimesData {
 export class PrayerTimesService {
   async getPrayerTimes(date: string, latitude?: number, longitude?: number): Promise<PrayerTimesData> {
     try {
-      // Use Aladhan API for prayer times calculation
-      const lat = latitude || 40.7128; // Default to NYC coordinates
-      const lng = longitude || -74.0060;
+      // Use Cairo, Egypt coordinates as default
+      const lat = latitude || 30.0444; // Cairo latitude
+      const lng = longitude || 31.2357; // Cairo longitude
       const dateFormatted = format(new Date(date), 'dd-MM-yyyy');
       
       const response = await fetch(
-        `http://api.aladhan.com/v1/timings/${dateFormatted}?latitude=${lat}&longitude=${lng}&method=2`
+        `http://api.aladhan.com/v1/timings/${dateFormatted}?latitude=${lat}&longitude=${lng}&method=5&timezone=Africa/Cairo`
       );
       
       if (!response.ok) {
@@ -37,13 +37,13 @@ export class PrayerTimesService {
     } catch (error) {
       console.error('Error fetching prayer times:', error);
       
-      // Fallback to fixed times if API fails
+      // Fallback to Cairo, Egypt typical times if API fails
       return {
-        fajr: '5:45 AM',
-        dhuhr: '12:15 PM',
-        asr: '3:30 PM',
-        maghrib: '6:42 PM',
-        isha: '8:15 PM',
+        fajr: '4:30 AM',
+        dhuhr: '12:05 PM',
+        asr: '3:15 PM',
+        maghrib: '6:30 PM',
+        isha: '7:45 PM',
       };
     }
   }

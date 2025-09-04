@@ -230,15 +230,28 @@ export class DatabaseStorage implements IStorage {
   }
 
   async upsertPrayerTimes(prayerTime: Omit<PrayerTime, 'id' | 'createdAt'>): Promise<PrayerTime> {
-    const [result] = await db
-      .insert(prayerTimes)
-      .values(prayerTime)
-      .onConflictDoUpdate({
-        target: [prayerTimes.userId, prayerTimes.date],
-        set: prayerTime,
-      })
-      .returning();
-    return result;
+    // First check if prayer time exists for this user and date
+    const existing = await this.getPrayerTimesForDate(prayerTime.userId, prayerTime.date);
+    
+    if (existing) {
+      // Update existing record
+      const [result] = await db
+        .update(prayerTimes)
+        .set(prayerTime)
+        .where(and(
+          eq(prayerTimes.userId, prayerTime.userId),
+          eq(prayerTimes.date, prayerTime.date)
+        ))
+        .returning();
+      return result;
+    } else {
+      // Insert new record
+      const [result] = await db
+        .insert(prayerTimes)
+        .values(prayerTime)
+        .returning();
+      return result;
+    }
   }
 
   // Note operations

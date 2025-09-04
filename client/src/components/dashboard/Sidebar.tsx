@@ -27,7 +27,7 @@ export default function Sidebar() {
 
       <nav className="flex-1 px-4 py-6 space-y-2">
         <a 
-          href="#" 
+          href="/" 
           className="flex items-center space-x-3 px-3 py-2 rounded-lg bg-primary text-primary-foreground"
           data-testid="nav-dashboard"
         >
@@ -35,7 +35,7 @@ export default function Sidebar() {
           <span>Dashboard</span>
         </a>
         <a 
-          href="#" 
+          href="/calendar" 
           className="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
           data-testid="nav-calendar"
         >
@@ -43,7 +43,7 @@ export default function Sidebar() {
           <span>Calendar</span>
         </a>
         <a 
-          href="#" 
+          href="/tasks" 
           className="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
           data-testid="nav-tasks"
         >
@@ -51,7 +51,7 @@ export default function Sidebar() {
           <span>Tasks</span>
         </a>
         <a 
-          href="#" 
+          href="/reminders" 
           className="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
           data-testid="nav-reminders"
         >
@@ -59,7 +59,7 @@ export default function Sidebar() {
           <span>Reminders</span>
         </a>
         <a 
-          href="#" 
+          href="/settings" 
           className="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
           data-testid="nav-settings"
         >
