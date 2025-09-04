@@ -1,6 +1,7 @@
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Sidebar from "@/components/dashboard/Sidebar";
 import Header from "@/components/dashboard/Header";
 import { Card } from "@/components/ui/card";
@@ -8,10 +9,57 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
+import { apiRequest } from "@/lib/queryClient";
+
+interface NotificationPreferences {
+  id: string;
+  userId: string;
+  emailNotifications: boolean;
+  pushNotifications: boolean;
+  meetingReminders: boolean;
+  taskDeadlines: boolean;
+  habitReminders: boolean;
+  weeklyDigest: boolean;
+  quietHoursStart: string;
+  quietHoursEnd: string;
+  timezone: string;
+}
 
 export default function Settings() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading, user } = useAuth();
+  const queryClient = useQueryClient();
+
+  // Fetch notification preferences
+  const { data: notificationPrefs, isLoading: prefsLoading } = useQuery<NotificationPreferences>({
+    queryKey: ['/api/notifications/preferences'],
+    enabled: isAuthenticated,
+  });
+
+  // Update notification preferences mutation
+  const updatePrefsMutation = useMutation({
+    mutationFn: async (updates: Partial<NotificationPreferences>) => {
+      return await apiRequest('PATCH', '/api/notifications/preferences', updates);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/notifications/preferences'] });
+      toast({
+        title: "Settings Updated",
+        description: "Your notification preferences have been saved.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Update Failed", 
+        description: error.message || "Failed to update notification preferences",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSwitchChange = (setting: keyof NotificationPreferences, value: boolean) => {
+    updatePrefsMutation.mutate({ [setting]: value });
+  };
 
   // Redirect to home if not authenticated
   useEffect(() => {
@@ -171,46 +219,139 @@ export default function Settings() {
 
               {/* Notification Settings */}
               <Card className="p-6">
-                <h2 className="text-lg font-semibold mb-4">Notification Preferences</h2>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="font-medium">Meeting Reminders</p>
-                      <p className="text-sm text-muted-foreground">Get notified before meetings start</p>
-                    </div>
-                    <Switch defaultChecked data-testid="switch-meeting-reminders" />
+                <h2 className="text-lg font-semibold mb-4">Notification Settings</h2>
+                <p className="text-sm text-muted-foreground mb-6">Configure how and when you receive notifications from OneFlow.</p>
+                
+                {prefsLoading ? (
+                  <div className="flex items-center justify-center py-8">
+                    <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
                   </div>
-
-                  <Separator />
-
-                  <div className="flex items-center justify-between">
+                ) : notificationPrefs ? (
+                  <div className="space-y-6">
+                    {/* Delivery Methods */}
                     <div>
-                      <p className="font-medium">Task Due Dates</p>
-                      <p className="text-sm text-muted-foreground">Reminders for approaching deadlines</p>
+                      <h3 className="text-lg font-medium mb-4">Delivery Methods</h3>
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-medium">Push Notifications</p>
+                            <p className="text-sm text-muted-foreground">Receive notifications in your browser</p>
+                          </div>
+                          <Switch
+                            checked={notificationPrefs.pushNotifications}
+                            onCheckedChange={(checked) => handleSwitchChange('pushNotifications', checked)}
+                            data-testid="switch-push-notifications"
+                            disabled={updatePrefsMutation.isPending}
+                          />
+                        </div>
+
+                        <Separator />
+
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-medium">Email Notifications</p>
+                            <p className="text-sm text-muted-foreground">Receive important notifications via email</p>
+                          </div>
+                          <Switch
+                            checked={notificationPrefs.emailNotifications}
+                            onCheckedChange={(checked) => handleSwitchChange('emailNotifications', checked)}
+                            data-testid="switch-email-notifications"
+                            disabled={updatePrefsMutation.isPending}
+                          />
+                        </div>
+                      </div>
                     </div>
-                    <Switch defaultChecked data-testid="switch-task-reminders" />
-                  </div>
 
-                  <Separator />
+                    <Separator />
 
-                  <div className="flex items-center justify-between">
+                    {/* Notification Types */}
                     <div>
-                      <p className="font-medium">Prayer Time Notifications</p>
-                      <p className="text-sm text-muted-foreground">Prayer time reminders (Egypt timezone)</p>
+                      <h3 className="text-lg font-medium mb-4">Notification Types</h3>
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-medium">Meeting Reminders</p>
+                            <p className="text-sm text-muted-foreground">Get notified before meetings start</p>
+                          </div>
+                          <Switch
+                            checked={notificationPrefs.meetingReminders}
+                            onCheckedChange={(checked) => handleSwitchChange('meetingReminders', checked)}
+                            data-testid="switch-meeting-reminders"
+                            disabled={updatePrefsMutation.isPending}
+                          />
+                        </div>
+
+                        <Separator />
+
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-medium">Task Deadlines</p>
+                            <p className="text-sm text-muted-foreground">Reminders for approaching task deadlines</p>
+                          </div>
+                          <Switch
+                            checked={notificationPrefs.taskDeadlines}
+                            onCheckedChange={(checked) => handleSwitchChange('taskDeadlines', checked)}
+                            data-testid="switch-task-deadlines"
+                            disabled={updatePrefsMutation.isPending}
+                          />
+                        </div>
+
+                        <Separator />
+
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-medium">Habit Reminders</p>
+                            <p className="text-sm text-muted-foreground">Daily reminders for your habits</p>
+                          </div>
+                          <Switch
+                            checked={notificationPrefs.habitReminders}
+                            onCheckedChange={(checked) => handleSwitchChange('habitReminders', checked)}
+                            data-testid="switch-habit-reminders"
+                            disabled={updatePrefsMutation.isPending}
+                          />
+                        </div>
+
+                        <Separator />
+
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-medium">Weekly Digest</p>
+                            <p className="text-sm text-muted-foreground">Weekly summary of your productivity</p>
+                          </div>
+                          <Switch
+                            checked={notificationPrefs.weeklyDigest}
+                            onCheckedChange={(checked) => handleSwitchChange('weeklyDigest', checked)}
+                            data-testid="switch-weekly-digest"
+                            disabled={updatePrefsMutation.isPending}
+                          />
+                        </div>
+                      </div>
                     </div>
-                    <Switch defaultChecked data-testid="switch-prayer-notifications" />
-                  </div>
 
-                  <Separator />
-
-                  <div className="flex items-center justify-between">
+                    {/* Quiet Hours */}
+                    <Separator />
                     <div>
-                      <p className="font-medium">Daily AI Summary</p>
-                      <p className="text-sm text-muted-foreground">Morning summary of your day</p>
+                      <h3 className="text-lg font-medium mb-4">Quiet Hours</h3>
+                      <p className="text-sm text-muted-foreground mb-4">
+                        Current quiet hours: {notificationPrefs.quietHoursStart} - {notificationPrefs.quietHoursEnd}
+                      </p>
+                      <Button variant="outline" size="sm" data-testid="button-configure-quiet-hours">
+                        Configure Quiet Hours
+                      </Button>
                     </div>
-                    <Switch defaultChecked data-testid="switch-ai-summary" />
                   </div>
-                </div>
+                ) : (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <p>Failed to load notification preferences</p>
+                    <Button 
+                      variant="outline" 
+                      className="mt-2"
+                      onClick={() => queryClient.invalidateQueries({ queryKey: ['/api/notifications/preferences'] })}
+                    >
+                      Retry
+                    </Button>
+                  </div>
+                )}
               </Card>
 
               {/* AI Settings */}
