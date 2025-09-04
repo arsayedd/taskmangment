@@ -16,6 +16,8 @@ import Notes from "@/pages/notes";
 import Integrations from "@/pages/integrations";
 import PomodoroHistory from "@/pages/pomodoro-history";
 import Courses from "@/pages/courses";
+import Kanban from "@/pages/kanban";
+import Habits from "@/pages/habits";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -35,6 +37,8 @@ function Router() {
           <Route path="/integrations" component={Integrations} />
           <Route path="/pomodoro-history" component={PomodoroHistory} />
           <Route path="/courses" component={Courses} />
+          <Route path="/kanban" component={Kanban} />
+          <Route path="/habits" component={Habits} />
           <Route path="/settings" component={Settings} />
         </>
       )}
