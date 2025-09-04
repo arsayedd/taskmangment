@@ -94,7 +94,15 @@ export default function Fitness() {
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [isWorkoutDialogOpen, setIsWorkoutDialogOpen] = useState(false);
   const [isExerciseDialogOpen, setIsExerciseDialogOpen] = useState(false);
+  const [isGoalDialogOpen, setIsGoalDialogOpen] = useState(false);
   const [activeWorkout, setActiveWorkout] = useState<ActiveWorkout | null>(null);
+  const [editingExercise, setEditingExercise] = useState<Exercise | null>(null);
+  const [editingWorkout, setEditingWorkout] = useState<WorkoutTemplate | null>(null);
+  const [editingGoal, setEditingGoal] = useState<FitnessGoal | null>(null);
+  const [selectedExercises, setSelectedExercises] = useState<string[]>([]);
+  const [selectedWorkouts, setSelectedWorkouts] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterCategory, setFilterCategory] = useState('all');
   const [workoutForm, setWorkoutForm] = useState<WorkoutForm>({
     name: '',
     description: '',
@@ -170,6 +178,57 @@ export default function Fitness() {
     },
   });
 
+  // Data management functions
+  const handleEditExercise = (exercise: Exercise) => {
+    setEditingExercise(exercise);
+    setIsExerciseDialogOpen(true);
+  };
+
+  const handleEditWorkout = (workout: WorkoutTemplate) => {
+    setEditingWorkout(workout);
+    setWorkoutForm({
+      name: workout.name,
+      description: workout.description || '',
+      category: workout.category,
+      estimatedDuration: workout.estimatedDuration,
+      exercises: workout.exercises || [],
+    });
+    setIsWorkoutDialogOpen(true);
+  };
+
+  const handleSelectExercise = (exerciseId: string) => {
+    setSelectedExercises(prev => 
+      prev.includes(exerciseId) 
+        ? prev.filter(id => id !== exerciseId)
+        : [...prev, exerciseId]
+    );
+  };
+
+  const handleSelectAllExercises = () => {
+    const filteredExerciseIds = exercises
+      .filter(ex => searchQuery === '' || ex.name.toLowerCase().includes(searchQuery.toLowerCase()))
+      .map(ex => ex.id);
+    setSelectedExercises(filteredExerciseIds);
+  };
+
+  const handleBulkDeleteExercises = () => {
+    if (confirm(`Delete ${selectedExercises.length} selected exercises?`)) {
+      selectedExercises.forEach(id => deleteExerciseMutation.mutate(id));
+      setSelectedExercises([]);
+    }
+  };
+
+  const handleDuplicateWorkout = (workout: WorkoutTemplate) => {
+    setWorkoutForm({
+      name: `${workout.name} (Copy)`,
+      description: workout.description || '',
+      category: workout.category,
+      estimatedDuration: workout.estimatedDuration,
+      exercises: workout.exercises || [],
+    });
+    setIsWorkoutDialogOpen(true);
+  };
+
   // Helper functions
   const resetWorkoutForm = () => {
     setWorkoutForm({
@@ -179,6 +238,11 @@ export default function Fitness() {
       estimatedDuration: 60,
       exercises: [],
     });
+    setEditingWorkout(null);
+  };
+
+  const resetExerciseForm = () => {
+    setEditingExercise(null);
   };
 
   const addExerciseToWorkout = (exercise: Exercise) => {
@@ -195,6 +259,41 @@ export default function Fitness() {
       }],
     }));
   };
+
+  // Delete mutations
+  const deleteExerciseMutation = useMutation({
+    mutationFn: async (exerciseId: string) => {
+      return await apiRequest('DELETE', `/api/fitness/exercises/${exerciseId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/fitness/exercises'] });
+      toast({ title: "Exercise Deleted", description: "Exercise removed successfully" });
+    },
+  });
+
+  const deleteWorkoutMutation = useMutation({
+    mutationFn: async (workoutId: string) => {
+      return await apiRequest('DELETE', `/api/fitness/workout-templates/${workoutId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/fitness/workout-templates'] });
+      toast({ title: "Workout Deleted", description: "Workout template removed successfully" });
+    },
+  });
+
+  // Filter exercises and workouts
+  const filteredExercises = exercises.filter(exercise => {
+    const matchesSearch = searchQuery === '' || exercise.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         exercise.muscleGroups?.some(mg => mg.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesCategory = filterCategory === 'all' || exercise.category === filterCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  const filteredWorkouts = workoutTemplates.filter(workout => {
+    const matchesSearch = searchQuery === '' || workout.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = filterCategory === 'all' || workout.category === filterCategory;
+    return matchesSearch && matchesCategory;
+  });
 
   const formatDuration = (minutes: number) => {
     const hours = Math.floor(minutes / 60);
@@ -523,6 +622,96 @@ export default function Fitness() {
           </CardContent>
         </Card>
       )}
+
+      {/* Fitness Data Control Center */}
+      <div className="mb-6 p-4 bg-muted/50 rounded-lg border">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <h3 className="font-medium text-lg">Fitness Data Control Center</h3>
+            <Badge variant="outline" data-testid="badge-total-exercises">
+              {filteredExercises.length} exercises
+            </Badge>
+            <Badge variant="outline" data-testid="badge-total-workouts">
+              {filteredWorkouts.length} workouts
+            </Badge>
+            <Badge variant="outline" data-testid="badge-total-goals">
+              {fitnessGoals.length} goals
+            </Badge>
+            {selectedExercises.length > 0 && (
+              <Badge variant="default" className="bg-blue-600" data-testid="badge-selected-exercises">
+                {selectedExercises.length} selected
+              </Badge>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleSelectAllExercises}
+              disabled={filteredExercises.length === 0}
+              data-testid="button-select-all-exercises"
+            >
+              <CheckCircle className="h-4 w-4 mr-1" />
+              Select All
+            </Button>
+            
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setSelectedExercises([])}
+              disabled={selectedExercises.length === 0}
+              data-testid="button-deselect-all"
+            >
+              Clear
+            </Button>
+          </div>
+        </div>
+
+        {/* Bulk Actions Row */}
+        {selectedExercises.length > 0 && (
+          <div className="mt-4 pt-4 border-t flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              onClick={handleBulkDeleteExercises}
+              className="text-red-600 hover:text-red-700 hover:bg-red-50"
+              variant="outline"
+              data-testid="button-bulk-delete-exercises"
+            >
+              <Trash2 className="h-4 w-4 mr-1" />
+              Delete Selected ({selectedExercises.length})
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {/* Search and Filter Controls */}
+      <div className="flex flex-col sm:flex-row gap-4 mb-6">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search exercises, workouts, muscle groups..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10"
+            data-testid="input-search-fitness"
+          />
+        </div>
+
+        <Select value={filterCategory} onValueChange={setFilterCategory}>
+          <SelectTrigger className="w-full sm:w-[180px]" data-testid="select-category-filter">
+            <Filter className="h-4 w-4 mr-2" />
+            <SelectValue placeholder="Filter by category" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Categories</SelectItem>
+            <SelectItem value="strength">Strength</SelectItem>
+            <SelectItem value="cardio">Cardio</SelectItem>
+            <SelectItem value="flexibility">Flexibility</SelectItem>
+            <SelectItem value="sports">Sports</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
 
       <Tabs defaultValue="workouts" className="w-full">
         <TabsList className="grid w-full grid-cols-6">
