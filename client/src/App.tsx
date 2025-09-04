@@ -11,6 +11,8 @@ import Calendar from "@/pages/calendar";
 import Tasks from "@/pages/tasks";
 import Reminders from "@/pages/reminders";
 import Settings from "@/pages/settings";
+import Meetings from "@/pages/meetings";
+import Notes from "@/pages/notes";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -25,6 +27,8 @@ function Router() {
           <Route path="/calendar" component={Calendar} />
           <Route path="/tasks" component={Tasks} />
           <Route path="/reminders" component={Reminders} />
+          <Route path="/meetings" component={Meetings} />
+          <Route path="/notes" component={Notes} />
           <Route path="/settings" component={Settings} />
         </>
       )}

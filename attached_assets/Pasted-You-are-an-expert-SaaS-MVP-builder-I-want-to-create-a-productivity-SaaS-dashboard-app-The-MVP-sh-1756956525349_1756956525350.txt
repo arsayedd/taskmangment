@@ -1,0 +1,83 @@
+You are an expert SaaS MVP builder. I want to create a productivity SaaS dashboard app.  
+The MVP should integrate multiple tools, centralize meetings, tasks, and notes, and allow the user to fully control their workflow.  
+
+### Core Features (Updated):
+
+1. **Authentication & Accounts**
+   - Google Login or Email/Password.
+   - Profile page with basic settings.
+
+2. **Meetings Page**
+   - View all meetings in a list + calendar view.
+   - Ability to create new meetings (title, date, time, participants, notes).
+   - Edit meeting details (reschedule, change participants).
+   - Delete meetings.
+   - Auto-sync with Google Calendar, Zoom, and Teams.
+   - Join meeting button → opens respective app.
+
+3. **Tasks Page**
+   - View tasks (list + Kanban board view).
+   - Create new task button (with title, description, due date, priority, tags).
+   - Edit / Delete tasks.
+   - Sync with Asana, Notion, Trello.
+   - Mark as completed.
+
+4. **Notes Page**
+   - Add simple notes (title + text).
+   - Organize with tags or folders.
+   - Edit / Delete notes.
+   - Sync with Google Keep (Google Notes) and Notion.
+
+5. **Dashboard (Home Page)**
+   - Daily schedule timeline view (meetings + tasks + notes reminders).
+   - Today’s meetings block.
+   - Recent tasks block.
+   - Connected tools overview (status: connected/disconnected).
+   - Quick actions: Create Task / Schedule Meeting / Create Note / Send Quick Message.
+   - Prayer Times widget (5 fixed times daily).
+
+6. **Integrations**
+   - Google Calendar: 2-way sync for meetings.
+   - Asana: sync tasks.
+   - Notion: sync tasks + notes.
+   - Trello: sync tasks.
+   - Google Keep (Notes): sync notes.
+
+7. **Notifications**
+   - Reminders before meetings & tasks.
+   - Push/email/WhatsApp integration option.
+   - Priorities: High / Medium / Low.
+   - Daily summary via AI (natural language).
+
+8. **AI Features**
+   - Natural input for adding tasks/meetings/notes (e.g., "Meeting with Ahmed tomorrow 3PM").
+   - Daily schedule summarizer.
+   - Smart suggestions (e.g., “You have 3 high-priority tasks unfinished, reschedule?”).
+
+---
+
+### Database Schema (High-Level)
+- Users
+- Integrations (Google, Asana, Notion, Trello)
+- Meetings (id, title, date, participants, source, status)
+- Tasks (id, title, description, priority, due_date, status, source)
+- Notes (id, title, body, tags, source)
+- Notifications (id, type, time, user_id)
+
+---
+
+### Tech Stack (Suggested)
+- **Frontend**: Next.js + TailwindCSS (modern dashboard UI).
+- **Backend**: Supabase (Postgres + Auth).
+- **Integrations**: n8n or Make.com to sync Google/Asana/Notion/Trello.
+- **Notifications**: OneSignal (push), EmailJS or SendGrid (emails).
+- **AI**: OpenAI API for natural input parsing + summarization.
+
+---
+
+### Extra Ideas 💡
+- **Kanban Board for Tasks** (like Trello view inside app).
+- **Recurring Meetings/Tasks** option.
+- **Dark/Light mode toggle**.
+- **Export/Import** (download tasks/meetings as CSV/Excel).
+- **Collaboration**: invite team members (basic shared dashboard).

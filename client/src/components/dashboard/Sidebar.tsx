@@ -77,6 +77,30 @@ export default function Sidebar() {
           <span>Reminders</span>
         </Link>
         <Link 
+          to="/meetings"
+          className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
+            location === '/meetings' 
+              ? 'bg-primary text-primary-foreground' 
+              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+          }`}
+          data-testid="nav-meetings"
+        >
+          <i className="fas fa-video w-5"></i>
+          <span>Meetings</span>
+        </Link>
+        <Link 
+          to="/notes"
+          className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
+            location === '/notes' 
+              ? 'bg-primary text-primary-foreground' 
+              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+          }`}
+          data-testid="nav-notes"
+        >
+          <i className="fas fa-sticky-note w-5"></i>
+          <span>Notes</span>
+        </Link>
+        <Link 
           to="/settings"
           className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
             location === '/settings' 

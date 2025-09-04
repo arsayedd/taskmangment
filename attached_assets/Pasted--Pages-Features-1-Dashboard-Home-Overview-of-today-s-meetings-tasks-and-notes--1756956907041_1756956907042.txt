@@ -1,0 +1,82 @@
+### Pages & Features
+
+1. **Dashboard (Home)**
+   - Overview of today’s meetings, tasks, and notes.
+   - Quick Actions: Create Task, Schedule Meeting, Send Message, Create Note.
+   - Connected Tools Status (Google Calendar, Asana, Notion, Trello, Google Notes, Slack, Zoom).
+   - Recent Tasks widget.
+   - Today’s Meetings widget (with Join button).
+   - Reminders / Priority section.
+   - Analytics widget: tasks completed, pending, missed meetings.
+   - Optional: Productivity score (AI calculated).
+
+2. **Meetings Page**
+   - List view + Calendar view of all meetings.
+   - Create, Edit, Delete meetings.
+   - Auto-sync with Google Calendar, Zoom, and Microsoft Teams.
+   - Join meeting button.
+   - Priority flag (High / Normal / Low).
+   - Add participants manually or sync from Google Contacts.
+   - AI assistant to suggest best times based on free slots.
+
+3. **Tasks Page**
+   - Task list + Kanban board view.
+   - Create, Edit, Delete tasks.
+   - Fields: Title, Description, Priority, Due Date, Tags, Assignee.
+   - Sync with Asana, Trello, Notion.
+   - Mark tasks completed.
+   - Bulk actions (complete, move, delete).
+   - AI assistant to auto-categorize tasks (Work, Personal, Urgent).
+
+4. **Notes Page**
+   - Simple notes (title + text).
+   - Organize by tags or folders.
+   - Sync with Google Keep and Notion.
+   - CRUD: create, edit, delete.
+   - Rich text editor (bold, lists, links).
+   - Pin important notes to dashboard.
+
+5. **Integrations Page**
+   - Connect/Disconnect external tools: Google Workspace, Asana, Notion, Trello, Google Notes, Slack, Zoom.
+   - Show sync status + last sync time.
+   - Toggle auto-sync on/off.
+
+6. **Notifications & Reminders**
+   - Push, Email, or WhatsApp reminders.
+   - Smart AI reminders: "You have 2 meetings in the next 2 hours."
+   - Daily summary email: tasks, meetings, notes.
+   - Recurring reminders (e.g. car maintenance, doctor visits).
+
+7. **AI Features**
+   - Daily summary in natural language.
+   - Smart input: “Meeting with Ahmed tomorrow at 3 PM” → creates a meeting.
+   - Task prioritization suggestions.
+   - Productivity insights (time spent in meetings vs tasks).
+
+---
+
+### Database Schema (Updated)
+- **Users**: id, name, email, auth_provider
+- **Integrations**: user_id, service_name, status, last_sync
+- **Meetings**: id, title, description, date, participants, priority, source, status
+- **Tasks**: id, title, description, priority, due_date, status, source, tags
+- **Notes**: id, title, body, tags, source, pinned
+- **Notifications**: id, type, message, time, status
+
+---
+
+### Tech Stack
+- Frontend: Next.js + TailwindCSS (responsive dashboard).
+- Backend: Supabase or Firebase.
+- Integrations: n8n / Make.com for Google, Asana, Trello, Notion.
+- Notifications: OneSignal + SendGrid.
+- AI: OpenAI API for summarization, natural input, productivity insights.
+
+---
+
+### Extra Ideas Inspired by Dashboard UI
+- **Search bar (global search)**: instantly find tasks, notes, or meetings.
+- **Tags & filters**: filter tasks/meetings/notes by priority, date, or tool source.
+- **Performance Analytics**: charts for completed tasks, meeting hours, focus score.
+- **Theme support**: Light & Dark mode toggle.
+- **Collaboration (future)**: invite team members to shared dashboard.

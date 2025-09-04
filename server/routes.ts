@@ -149,6 +149,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch('/api/meetings/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const meeting = await storage.updateMeeting(id, updates);
+      res.json(meeting);
+    } catch (error) {
+      console.error("Error updating meeting:", error);
+      res.status(400).json({ message: "Failed to update meeting" });
+    }
+  });
+
+  app.delete('/api/meetings/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteMeeting(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting meeting:", error);
+      res.status(400).json({ message: "Failed to delete meeting" });
+    }
+  });
+
   // Reminder routes
   app.get('/api/reminders', isAuthenticated, async (req: any, res) => {
     try {
@@ -217,6 +240,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error creating note:", error);
       res.status(400).json({ message: "Failed to create note" });
+    }
+  });
+
+  app.patch('/api/notes/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const note = await storage.updateNote(id, updates);
+      res.json(note);
+    } catch (error) {
+      console.error("Error updating note:", error);
+      res.status(400).json({ message: "Failed to update note" });
+    }
+  });
+
+  app.delete('/api/notes/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteNote(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting note:", error);
+      res.status(400).json({ message: "Failed to delete note" });
+    }
+  });
+
+  // Integration routes
+  app.get('/api/integrations/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const { integrationsManager } = await import('./integrations');
+      const statuses = await integrationsManager.getIntegrationStatuses();
+      res.json(statuses);
+    } catch (error) {
+      console.error("Error fetching integration statuses:", error);
+      res.status(500).json({ message: "Failed to fetch integration statuses" });
+    }
+  });
+
+  app.post('/api/integrations/sync', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { integrationsManager } = await import('./integrations');
+      
+      const [tasks, notes, meetings] = await Promise.all([
+        integrationsManager.syncTasks(userId),
+        integrationsManager.syncNotes(userId),
+        integrationsManager.syncCalendar(userId),
+      ]);
+
+      res.json({
+        synced: {
+          tasks: tasks.length,
+          notes: notes.length,
+          meetings: meetings.length,
+        },
+        message: "Sync completed successfully"
+      });
+    } catch (error) {
+      console.error("Error syncing integrations:", error);
+      res.status(500).json({ message: "Failed to sync integrations" });
     }
   });
 
