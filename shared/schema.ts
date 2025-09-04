@@ -222,8 +222,51 @@ export const journalEntries = pgTable("journal_entries", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Notifications table
+export const notifications = pgTable("notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  type: varchar("type", { 
+    enum: ["meeting", "task", "reminder", "deadline", "habit", "system", "integration"] 
+  }).notNull(),
+  source: varchar("source").notNull().default("system"), // system, google_calendar, asana, etc.
+  priority: varchar("priority", { enum: ["high", "medium", "low"] }).notNull().default("medium"),
+  isRead: boolean("is_read").notNull().default(false),
+  actionUrl: text("action_url"), // deep link to relevant page
+  actionText: text("action_text"), // button text
+  relatedEntityId: varchar("related_entity_id"), // ID of related task/meeting/etc
+  relatedEntityType: varchar("related_entity_type"), // task, meeting, reminder, etc
+  metadata: jsonb("metadata").default({}), // flexible data storage
+  scheduledFor: timestamp("scheduled_for"), // for future notifications
+  expiresAt: timestamp("expires_at"), // auto-cleanup old notifications
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("notifications_user_read_idx").on(table.userId, table.isRead),
+  index("notifications_scheduled_idx").on(table.scheduledFor),
+]);
+
+// Notification preferences table
+export const notificationPreferences = pgTable("notification_preferences", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }).unique(),
+  emailNotifications: boolean("email_notifications").notNull().default(true),
+  pushNotifications: boolean("push_notifications").notNull().default(true),
+  meetingReminders: boolean("meeting_reminders").notNull().default(true),
+  taskDeadlines: boolean("task_deadlines").notNull().default(true),
+  habitReminders: boolean("habit_reminders").notNull().default(true),
+  weeklyDigest: boolean("weekly_digest").notNull().default(true),
+  quietHoursStart: varchar("quiet_hours_start").default("22:00"), // 24h format
+  quietHoursEnd: varchar("quiet_hours_end").default("08:00"),
+  timezone: varchar("timezone").default("UTC"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Relations
-export const usersRelations = relations(users, ({ many }) => ({
+export const usersRelations = relations(users, ({ one, many }) => ({
   tasks: many(tasks),
   meetings: many(meetings),
   reminders: many(reminders),
@@ -235,6 +278,8 @@ export const usersRelations = relations(users, ({ many }) => ({
   habits: many(habits),
   habitLogs: many(habitLogs),
   journalEntries: many(journalEntries),
+  notifications: many(notifications),
+  notificationPreferences: one(notificationPreferences),
 }));
 
 export const tasksRelations = relations(tasks, ({ one, many }) => ({
@@ -291,6 +336,14 @@ export const habitLogsRelations = relations(habitLogs, ({ one }) => ({
 
 export const journalEntriesRelations = relations(journalEntries, ({ one }) => ({
   user: one(users, { fields: [journalEntries.userId], references: [users.id] }),
+}));
+
+export const notificationsRelations = relations(notifications, ({ one }) => ({
+  user: one(users, { fields: [notifications.userId], references: [users.id] }),
+}));
+
+export const notificationPreferencesRelations = relations(notificationPreferences, ({ one }) => ({
+  user: one(users, { fields: [notificationPreferences.userId], references: [users.id] }),
 }));
 
 // Insert schemas
@@ -355,6 +408,18 @@ export const insertJournalEntrySchema = createInsertSchema(journalEntries).omit(
   updatedAt: true,
 });
 
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertNotificationPreferencesSchema = createInsertSchema(notificationPreferences).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -383,3 +448,7 @@ export type HabitLog = typeof habitLogs.$inferSelect;
 export type InsertHabitLog = z.infer<typeof insertHabitLogSchema>;
 export type JournalEntry = typeof journalEntries.$inferSelect;
 export type InsertJournalEntry = z.infer<typeof insertJournalEntrySchema>;
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type NotificationPreferences = typeof notificationPreferences.$inferSelect;
+export type InsertNotificationPreferences = z.infer<typeof insertNotificationPreferencesSchema>;

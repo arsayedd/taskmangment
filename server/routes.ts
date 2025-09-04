@@ -15,6 +15,7 @@ import connectPg from "connect-pg-simple";
 import { googleCalendarService } from "./services/googleCalendar";
 import { openAIService } from "./services/openai";
 import { prayerTimesService } from "./services/prayerTimes";
+import { notificationService } from "./services/notification";
 import { 
   insertTaskSchema, 
   insertMeetingSchema, 
@@ -965,6 +966,170 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching AI insights:", error);
       res.status(500).json({ message: "Failed to fetch AI insights" });
+    }
+  });
+
+  // Notification Routes
+  app.get('/api/notifications', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.id;
+      const { type, priority, isRead, limit } = req.query;
+      
+      const filters: any = {};
+      if (type) filters.type = type;
+      if (priority) filters.priority = priority;
+      if (isRead !== undefined) filters.isRead = isRead === 'true';
+      if (limit) filters.limit = parseInt(limit);
+
+      const notifications = await notificationService.getNotifications(userId, filters);
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ message: "Failed to fetch notifications" });
+    }
+  });
+
+  app.get('/api/notifications/counts', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.id;
+      const counts = await notificationService.getNotificationCounts(userId);
+      res.json(counts);
+    } catch (error) {
+      console.error("Error fetching notification counts:", error);
+      res.status(500).json({ message: "Failed to fetch notification counts" });
+    }
+  });
+
+  app.patch('/api/notifications/:id/read', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.id;
+      const { id } = req.params;
+      
+      await notificationService.markAsRead(id, userId);
+      res.json({ message: "Notification marked as read" });
+    } catch (error) {
+      console.error("Error marking notification as read:", error);
+      res.status(500).json({ message: "Failed to mark notification as read" });
+    }
+  });
+
+  app.patch('/api/notifications/read-all', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.id;
+      
+      await notificationService.markAllAsRead(userId);
+      res.json({ message: "All notifications marked as read" });
+    } catch (error) {
+      console.error("Error marking all notifications as read:", error);
+      res.status(500).json({ message: "Failed to mark all notifications as read" });
+    }
+  });
+
+  app.delete('/api/notifications/:id', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.id;
+      const { id } = req.params;
+      
+      await notificationService.deleteNotification(id, userId);
+      res.json({ message: "Notification deleted" });
+    } catch (error) {
+      console.error("Error deleting notification:", error);
+      res.status(500).json({ message: "Failed to delete notification" });
+    }
+  });
+
+  app.get('/api/notifications/preferences', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.id;
+      const preferences = await notificationService.getUserPreferences(userId);
+      res.json(preferences);
+    } catch (error) {
+      console.error("Error fetching notification preferences:", error);
+      res.status(500).json({ message: "Failed to fetch notification preferences" });
+    }
+  });
+
+  app.patch('/api/notifications/preferences', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.id;
+      const updates = req.body;
+      
+      const preferences = await notificationService.updatePreferences(userId, updates);
+      res.json(preferences);
+    } catch (error) {
+      console.error("Error updating notification preferences:", error);
+      res.status(500).json({ message: "Failed to update notification preferences" });
+    }
+  });
+
+  // Create sample notifications for testing
+  app.post('/api/notifications/seed', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.id;
+      
+      const sampleNotifications = [
+        {
+          type: 'system' as const,
+          title: 'Welcome to OneFlow!',
+          description: 'Your productivity platform is ready. Explore all the features to maximize your workflow.',
+          userId,
+          priority: 'medium' as const,
+          actionText: 'Get Started',
+          actionUrl: '/dashboard',
+          source: 'system'
+        },
+        {
+          type: 'task' as const,
+          title: 'Task Reminder',
+          description: 'You have 3 pending tasks that need attention.',
+          userId,
+          priority: 'high' as const,
+          actionText: 'View Tasks',
+          actionUrl: '/tasks',
+          source: 'system'
+        },
+        {
+          type: 'meeting' as const,
+          title: 'Upcoming Meeting',
+          description: 'Your meeting with the development team starts in 30 minutes.',
+          userId,
+          priority: 'high' as const,
+          actionText: 'Join Meeting',
+          actionUrl: '/meetings',
+          source: 'calendar'
+        },
+        {
+          type: 'habit' as const,
+          title: 'Daily Habit Check',
+          description: 'Don\'t forget to complete your daily reading habit!',
+          userId,
+          priority: 'medium' as const,
+          actionText: 'Mark Complete',
+          actionUrl: '/habits',
+          source: 'habit_tracker'
+        },
+        {
+          type: 'reminder' as const,
+          title: 'Weekly Review',
+          description: 'Time for your weekly productivity review and planning session.',
+          userId,
+          priority: 'low' as const,
+          actionText: 'Start Review',
+          actionUrl: '/insights',
+          source: 'system'
+        }
+      ];
+
+      const createdNotifications = [];
+      for (const notification of sampleNotifications) {
+        const created = await notificationService.createNotification(notification);
+        createdNotifications.push(created);
+      }
+
+      res.json({ message: "Sample notifications created", count: createdNotifications.length });
+    } catch (error) {
+      console.error("Error creating sample notifications:", error);
+      res.status(500).json({ message: "Failed to create sample notifications" });
     }
   });
 

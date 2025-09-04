@@ -3,97 +3,108 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { formatDistanceToNow } from 'date-fns';
+import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import NotificationSettings from "./NotificationSettings";
 
 interface Notification {
   id: string;
   title: string;
   description: string;
-  type: 'meeting' | 'task' | 'reminder' | 'slack' | 'email' | 'asana' | 'trello';
+  type: 'meeting' | 'task' | 'reminder' | 'deadline' | 'habit' | 'system' | 'integration';
   source: string;
-  timestamp: string;
-  isRead: boolean;
   priority: 'high' | 'medium' | 'low';
+  isRead: boolean;
   actionUrl?: string;
   actionText?: string;
+  relatedEntityId?: string;
+  relatedEntityType?: string;
+  createdAt: string;
+}
+
+interface NotificationCounts {
+  total: number;
+  unread: number;
+  urgent: number;
+  byType: Record<string, number>;
 }
 
 export default function UnifiedNotifications() {
   const [selectedTab, setSelectedTab] = useState('all');
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
 
-  // Mock notifications data - in real app this would come from various APIs
-  const mockNotifications: Notification[] = [
-    {
-      id: '1',
-      title: 'Meeting in 15 minutes',
-      description: 'Daily standup with the team',
-      type: 'meeting',
-      source: 'Google Calendar',
-      timestamp: '2025-01-04T15:45:00Z',
-      isRead: false,
-      priority: 'high',
-      actionText: 'Join Meeting',
-      actionUrl: '#',
+  // Fetch notifications based on selected filter
+  const getFilterParams = (): Record<string, string> => {
+    if (selectedTab === 'unread') return { isRead: 'false' };
+    if (selectedTab === 'urgent') return { priority: 'high', isRead: 'false' };
+    if (selectedTab !== 'all') return { type: selectedTab };
+    return {};
+  };
+
+  const { data: notifications = [], isLoading } = useQuery({
+    queryKey: ['/api/notifications', selectedTab],
+    queryFn: async () => {
+      const params = new URLSearchParams(getFilterParams());
+      const url = `/api/notifications${params.toString() ? '?' + params.toString() : ''}`;
+      const response = await apiRequest(url, 'GET');
+      return Array.isArray(response) ? response : [];
     },
-    {
-      id: '2',
-      title: 'Task deadline approaching',
-      description: 'Complete quarterly report by end of day',
-      type: 'task',
-      source: 'Asana',
-      timestamp: '2025-01-04T14:30:00Z',
-      isRead: false,
-      priority: 'high',
-      actionText: 'View Task',
-      actionUrl: '#',
+  });
+
+  const { data: counts } = useQuery<NotificationCounts>({
+    queryKey: ['/api/notifications/counts'],
+  });
+
+  // Mark notification as read
+  const markAsReadMutation = useMutation({
+    mutationFn: async (notificationId: string) => {
+      return await apiRequest(`/api/notifications/${notificationId}/read`, 'PATCH');
     },
-    {
-      id: '3',
-      title: 'New message from Sarah',
-      description: 'Can you review the design mockups?',
-      type: 'slack',
-      source: 'Slack',
-      timestamp: '2025-01-04T14:15:00Z',
-      isRead: true,
-      priority: 'medium',
-      actionText: 'Reply',
-      actionUrl: '#',
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/notifications/counts'] });
     },
-    {
-      id: '4',
-      title: 'Card moved to "In Progress"',
-      description: 'Website redesign project updated',
-      type: 'trello',
-      source: 'Trello',
-      timestamp: '2025-01-04T13:20:00Z',
-      isRead: true,
-      priority: 'low',
-      actionText: 'View Board',
-      actionUrl: '#',
+  });
+
+  // Mark all as read
+  const markAllAsReadMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('/api/notifications/read-all', 'PATCH');
     },
-    {
-      id: '5',
-      title: 'Reminder: Take a break',
-      description: "You've been working for 2 hours straight",
-      type: 'reminder',
-      source: 'ProductivityHub',
-      timestamp: '2025-01-04T16:00:00Z',
-      isRead: false,
-      priority: 'medium',
-      actionText: 'Snooze',
-      actionUrl: '#',
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/notifications/counts'] });
+      toast({
+        title: "Success",
+        description: "All notifications marked as read",
+      });
     },
-  ];
+  });
+
+  // Delete notification
+  const deleteNotificationMutation = useMutation({
+    mutationFn: async (notificationId: string) => {
+      return await apiRequest(`/api/notifications/${notificationId}`, 'DELETE');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/notifications/counts'] });
+    },
+  });
 
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case 'meeting': return 'fas fa-video';
       case 'task': return 'fas fa-tasks';
       case 'reminder': return 'fas fa-bell';
-      case 'slack': return 'fab fa-slack';
-      case 'email': return 'fas fa-envelope';
-      case 'asana': return 'fas fa-project-diagram';
-      case 'trello': return 'fab fa-trello';
+      case 'deadline': return 'fas fa-clock';
+      case 'habit': return 'fas fa-check-circle';
+      case 'system': return 'fas fa-info-circle';
+      case 'integration': return 'fas fa-plug';
       default: return 'fas fa-info-circle';
     }
   };
@@ -103,10 +114,10 @@ export default function UnifiedNotifications() {
       case 'meeting': return 'text-blue-600';
       case 'task': return 'text-green-600';
       case 'reminder': return 'text-yellow-600';
-      case 'slack': return 'text-purple-600';
-      case 'email': return 'text-red-600';
-      case 'asana': return 'text-orange-600';
-      case 'trello': return 'text-indigo-600';
+      case 'deadline': return 'text-red-600';
+      case 'habit': return 'text-purple-600';
+      case 'system': return 'text-gray-600';
+      case 'integration': return 'text-indigo-600';
       default: return 'text-gray-600';
     }
   };
@@ -121,30 +132,31 @@ export default function UnifiedNotifications() {
   };
 
   const formatTimestamp = (timestamp: string) => {
-    const date = new Date(timestamp);
-    const now = new Date();
-    const diff = now.getTime() - date.getTime();
-    const minutes = Math.floor(diff / (1000 * 60));
-    const hours = Math.floor(diff / (1000 * 60 * 60));
+    return formatDistanceToNow(new Date(timestamp), { addSuffix: true });
+  };
 
-    if (minutes < 60) {
-      return `${minutes}m ago`;
-    } else if (hours < 24) {
-      return `${hours}h ago`;
-    } else {
-      return date.toLocaleDateString();
+  const handleActionClick = (notification: Notification) => {
+    if (notification.actionUrl) {
+      // Navigate to the action URL
+      if (notification.actionUrl.startsWith('http')) {
+        window.open(notification.actionUrl, '_blank');
+      } else {
+        window.location.href = notification.actionUrl;
+      }
+    }
+    
+    // Mark as read when action is taken
+    if (!notification.isRead) {
+      markAsReadMutation.mutate(notification.id);
     }
   };
 
-  const filteredNotifications = mockNotifications.filter(notification => {
-    if (selectedTab === 'all') return true;
-    if (selectedTab === 'unread') return !notification.isRead;
-    if (selectedTab === 'urgent') return notification.priority === 'high';
-    return notification.type === selectedTab;
-  });
+  const handleDismiss = (notificationId: string) => {
+    deleteNotificationMutation.mutate(notificationId);
+  };
 
-  const unreadCount = mockNotifications.filter(n => !n.isRead).length;
-  const urgentCount = mockNotifications.filter(n => n.priority === 'high' && !n.isRead).length;
+  const unreadCount = counts?.unread || 0;
+  const urgentCount = counts?.urgent || 0;
 
   return (
     <Card className="p-6">
@@ -159,19 +171,33 @@ export default function UnifiedNotifications() {
           )}
         </h3>
         <div className="flex space-x-2">
-          <Button size="sm" variant="outline" className="text-xs" data-testid="button-mark-all-read">
+          <Button 
+            size="sm" 
+            variant="outline" 
+            className="text-xs" 
+            data-testid="button-mark-all-read"
+            onClick={() => markAllAsReadMutation.mutate()}
+            disabled={markAllAsReadMutation.isPending}
+          >
             <i className="fas fa-check-double mr-1"></i>
             Mark All Read
           </Button>
-          <Button size="sm" variant="outline" className="text-xs" data-testid="button-notification-settings">
-            <i className="fas fa-cog mr-1"></i>
-            Settings
-          </Button>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button size="sm" variant="outline" className="text-xs" data-testid="button-notification-settings">
+                <i className="fas fa-cog mr-1"></i>
+                Settings
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-3xl">
+              <NotificationSettings />
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
       <Tabs value={selectedTab} onValueChange={setSelectedTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="all" className="text-xs">All</TabsTrigger>
           <TabsTrigger value="unread" className="text-xs">
             Unread {unreadCount > 0 && `(${unreadCount})`}
@@ -181,18 +207,24 @@ export default function UnifiedNotifications() {
           </TabsTrigger>
           <TabsTrigger value="meeting" className="text-xs">Meetings</TabsTrigger>
           <TabsTrigger value="task" className="text-xs">Tasks</TabsTrigger>
+          <TabsTrigger value="system" className="text-xs">System</TabsTrigger>
         </TabsList>
 
         <TabsContent value={selectedTab} className="mt-4">
           <div className="space-y-3 max-h-96 overflow-y-auto">
-            {filteredNotifications.length === 0 ? (
+            {isLoading ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <i className="fas fa-spinner fa-spin text-2xl mb-4"></i>
+                <p>Loading notifications...</p>
+              </div>
+            ) : notifications.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
                 <i className="fas fa-inbox text-4xl mb-4 opacity-50"></i>
                 <p>No notifications in this category</p>
                 <p className="text-sm mt-2">You're all caught up! 🎉</p>
               </div>
             ) : (
-              filteredNotifications.map((notification) => (
+              notifications.map((notification: Notification) => (
                 <div 
                   key={notification.id}
                   className={`p-4 border-l-4 rounded-r-lg ${getPriorityColor(notification.priority)} ${
@@ -230,7 +262,7 @@ export default function UnifiedNotifications() {
                           </span>
                           <span className="flex items-center">
                             <i className="fas fa-clock mr-1"></i>
-                            {formatTimestamp(notification.timestamp)}
+                            {formatTimestamp(notification.createdAt)}
                           </span>
                         </div>
                         
@@ -241,6 +273,7 @@ export default function UnifiedNotifications() {
                               variant="outline" 
                               className="text-xs h-7"
                               data-testid={`button-action-${notification.id}`}
+                              onClick={() => handleActionClick(notification)}
                             >
                               {notification.actionText}
                             </Button>
@@ -250,6 +283,8 @@ export default function UnifiedNotifications() {
                             variant="ghost" 
                             className="text-xs h-7 w-7 p-0"
                             data-testid={`button-dismiss-${notification.id}`}
+                            onClick={() => handleDismiss(notification.id)}
+                            disabled={deleteNotificationMutation.isPending}
                           >
                             <i className="fas fa-times"></i>
                           </Button>
@@ -264,15 +299,15 @@ export default function UnifiedNotifications() {
         </TabsContent>
       </Tabs>
 
-      {/* Quick Integration Status */}
+      {/* Integration Status */}
       <div className="mt-6 pt-4 border-t">
-        <h4 className="font-medium text-sm text-muted-foreground mb-3">Connected Services</h4>
+        <h4 className="font-medium text-sm text-muted-foreground mb-3">Notification Sources</h4>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {[
-            { name: 'Slack', icon: 'fab fa-slack', status: 'connected' },
-            { name: 'Asana', icon: 'fas fa-project-diagram', status: 'connected' },
-            { name: 'Trello', icon: 'fab fa-trello', status: 'disconnected' },
-            { name: 'Notion', icon: 'fas fa-sticky-note', status: 'connected' },
+            { name: 'System', icon: 'fas fa-cog', status: 'connected' },
+            { name: 'Tasks', icon: 'fas fa-tasks', status: 'connected' },
+            { name: 'Meetings', icon: 'fas fa-video', status: 'connected' },
+            { name: 'Habits', icon: 'fas fa-check-circle', status: 'connected' },
           ].map((service) => (
             <div 
               key={service.name}
