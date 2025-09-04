@@ -1938,6 +1938,9 @@ async function seedExerciseDatabase() {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Seed exercise database on startup
+  await seedExerciseDatabase();
+  
   // Session configuration
   const pgStore = connectPg(session);
   const sessionStore = new pgStore({
