@@ -37,7 +37,8 @@ import {
   GripVertical,
   Play,
   Sun,
-  RefreshCw
+  RefreshCw,
+  CheckSquare
 } from "lucide-react";
 import { format, parseISO, addDays } from "date-fns";
 
