@@ -246,6 +246,13 @@ export default function Fitness() {
   };
 
   // Helper functions
+  const getYouTubeEmbedUrl = (videoUrl: string) => {
+    if (!videoUrl) return '';
+    // Convert YouTube watch URL to embed URL
+    const videoId = videoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/);
+    return videoId ? `https://www.youtube.com/embed/${videoId[1]}` : videoUrl;
+  };
+
   const resetWorkoutForm = () => {
     setWorkoutForm({
       name: '',
@@ -1389,12 +1396,17 @@ export default function Fitness() {
                 </CardHeader>
                 
                 <CardContent className="pt-0">
-                  {/* GIF Preview */}
-                  {exercise.imageUrl && (
+                  {/* YouTube Video Preview */}
+                  {exercise.videoUrl && (
                     <div className="mb-3 bg-gray-100 dark:bg-gray-800 rounded-lg p-2">
-                      <div className="aspect-video bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-center">
-                        <Image className="h-8 w-8 text-gray-400" />
-                        <span className="ml-2 text-sm text-gray-500">GIF Demo</span>
+                      <div className="aspect-video bg-gray-200 dark:bg-gray-700 rounded overflow-hidden">
+                        <iframe 
+                          src={getYouTubeEmbedUrl(exercise.videoUrl)}
+                          title={exercise.name}
+                          className="w-full h-full"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
                       </div>
                     </div>
                   )}
@@ -1489,15 +1501,20 @@ export default function Fitness() {
             
             <div className="space-y-4">
               {/* GIF Display */}
-              {selectedExerciseForDemo.imageUrl && (
+              {selectedExerciseForDemo.videoUrl && (
                 <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-4">
-                  <div className="aspect-video bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-center">
-                    <div className="text-center">
-                      <Image className="h-12 w-12 mx-auto mb-2 text-gray-400" />
-                      <p className="text-sm text-gray-500">Exercise GIF would play here</p>
-                      <p className="text-xs text-gray-400 mt-1">{selectedExerciseForDemo.imageUrl}</p>
-                    </div>
+                  <div className="aspect-video bg-gray-200 dark:bg-gray-700 rounded overflow-hidden">
+                    <iframe 
+                      src={getYouTubeEmbedUrl(selectedExerciseForDemo.videoUrl)}
+                      title={selectedExerciseForDemo.name}
+                      className="w-full h-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
                   </div>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 text-center">
+                    Watch the proper form and technique demonstration
+                  </p>
                 </div>
               )}
               
