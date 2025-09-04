@@ -125,7 +125,7 @@ export default function Fitness() {
   });
 
   // Fetch weekly stats
-  const { data: weeklyStats } = useQuery({
+  const { data: weeklyStats } = useQuery<{ workoutsCompleted: number; totalVolume: number; caloriesBurned?: number; avgDuration?: number }>({
     queryKey: ['/api/fitness/weekly-stats'],
   });
 
@@ -145,7 +145,7 @@ export default function Fitness() {
     mutationFn: async (sessionData: Partial<InsertWorkoutSession>) => {
       return await apiRequest('POST', '/api/fitness/workout-sessions', sessionData);
     },
-    onSuccess: (session) => {
+    onSuccess: (session: any) => {
       queryClient.invalidateQueries({ queryKey: ['/api/fitness/workout-sessions'] });
       setActiveWorkout({
         sessionId: session.id,
@@ -214,7 +214,6 @@ export default function Fitness() {
 
   return (
     <div className="container mx-auto p-6 space-y-8">
-      <div>
       {/* Enhanced Header */}
       <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-lg p-6 border border-blue-200 dark:border-blue-800">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -233,11 +232,11 @@ export default function Fitness() {
                 </Badge>
                 <Badge variant="outline" className="text-xs">
                   <Activity className="h-3 w-3 mr-1" />
-                  {weeklyStats?.workoutsCompleted || 0} workouts this week
+                  {weeklyStats?.workoutsCompleted ?? 0} workouts this week
                 </Badge>
                 <Badge variant="outline" className="text-xs">
                   <Trophy className="h-3 w-3 mr-1" />
-                  {weeklyStats?.totalVolume || 0} kg total volume
+                  {weeklyStats?.totalVolume ?? 0} kg total volume
                 </Badge>
               </div>
             </div>
@@ -513,15 +512,15 @@ export default function Fitness() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">
-                  Exercise {activeWorkout.currentExerciseIndex + 1} • Set {activeWorkout.currentSet}
+                  Exercise {(activeWorkout?.currentExerciseIndex ?? 0) + 1} • Set {activeWorkout?.currentSet ?? 0}
                 </p>
                 <p className="font-medium">Current Exercise Name</p>
               </div>
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">Duration</p>
                 <p className="text-lg font-bold">
-                  {Math.floor((Date.now() - activeWorkout.startTime.getTime()) / 60000)}:
-                  {String(Math.floor(((Date.now() - activeWorkout.startTime.getTime()) % 60000) / 1000)).padStart(2, '0')}
+                  {Math.floor((Date.now() - (activeWorkout?.startTime?.getTime() ?? Date.now())) / 60000)}:
+                  {String(Math.floor(((Date.now() - (activeWorkout?.startTime?.getTime() ?? Date.now())) % 60000) / 1000)).padStart(2, '0')}
                 </p>
               </div>
             </div>
@@ -565,7 +564,7 @@ export default function Fitness() {
                   <CardTitle className="text-sm font-medium">This Week</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{weeklyStats.workoutsCompleted}</div>
+                  <div className="text-2xl font-bold">{weeklyStats?.workoutsCompleted ?? 0}</div>
                   <p className="text-xs text-muted-foreground">workouts completed</p>
                 </CardContent>
               </Card>
@@ -575,7 +574,7 @@ export default function Fitness() {
                   <CardTitle className="text-sm font-medium">Total Volume</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{weeklyStats.totalVolume}kg</div>
+                  <div className="text-2xl font-bold">{weeklyStats?.totalVolume ?? 0}kg</div>
                   <p className="text-xs text-muted-foreground">weight lifted</p>
                 </CardContent>
               </Card>
@@ -585,7 +584,7 @@ export default function Fitness() {
                   <CardTitle className="text-sm font-medium">Calories Burned</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{weeklyStats.caloriesBurned}</div>
+                  <div className="text-2xl font-bold">{weeklyStats?.caloriesBurned ?? 0}</div>
                   <p className="text-xs text-muted-foreground">total calories</p>
                 </CardContent>
               </Card>
@@ -595,7 +594,7 @@ export default function Fitness() {
                   <CardTitle className="text-sm font-medium">Avg Duration</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{weeklyStats.avgDuration}m</div>
+                  <div className="text-2xl font-bold">{weeklyStats?.avgDuration ?? 0}m</div>
                   <p className="text-xs text-muted-foreground">per workout</p>
                 </CardContent>
               </Card>
@@ -708,7 +707,7 @@ export default function Fitness() {
                             templateId: template.id,
                             name: template.name,
                             sessionDate: selectedDate,
-                            exercises: template.exercises,
+                            exercises: template.exercises as any,
                           });
                         }}
                         data-testid={`button-start-workout-${template.id}`}
@@ -855,9 +854,9 @@ export default function Fitness() {
                       <div className="space-y-2">
                         <div className="flex justify-between text-sm">
                           <span>Progress:</span>
-                          <span>{goal.currentValue} / {goal.targetValue} {goal.unit}</span>
+                          <span>{goal.currentValue ?? 0} / {goal.targetValue} {goal.unit}</span>
                         </div>
-                        <Progress value={(goal.currentValue / goal.targetValue!) * 100} />
+                        <Progress value={((goal.currentValue ?? 0) / (goal.targetValue ?? 1)) * 100} />
                       </div>
                       
                       {goal.targetDate && (
@@ -908,7 +907,6 @@ export default function Fitness() {
           </div>
         </TabsContent>
       </Tabs>
-      </div>
     </div>
   );
 }
