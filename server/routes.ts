@@ -42,6 +42,7 @@ import { format } from 'date-fns';
 
 // Import expanded exercise database
 import { createExpandedExerciseDatabase } from "./expanded_exercises";
+import { addComprehensiveCardioExercises } from "./cardio_expansion";
 
 // Comprehensive exercise database seeder
 async function seedExerciseDatabase() {
@@ -2619,6 +2620,9 @@ async function seedExerciseDatabase() {
 export async function registerRoutes(app: Express): Promise<Server> {
   // Seed massive expanded exercise database on startup
   await createExpandedExerciseDatabase();
+  
+  // Add comprehensive cardio expansion  
+  await addComprehensiveCardioExercises();
   
   // Session configuration
   const pgStore = connectPg(session);
