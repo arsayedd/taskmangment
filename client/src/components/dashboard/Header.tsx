@@ -15,6 +15,7 @@ import { format } from "date-fns";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import UniversalSearch from "@/components/UniversalSearch";
+import UnifiedNotifications from "@/components/UnifiedNotifications";
 
 export default function Header() {
   const { user } = useAuth();
@@ -43,6 +44,33 @@ export default function Header() {
   const today = new Date();
   const dayName = format(today, 'EEEE');
   const formattedDate = format(today, 'MMMM d, yyyy');
+
+  const signOutMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('/api/auth/signout', {
+        method: 'POST',
+      });
+    },
+    onSuccess: () => {
+      // Invalidate all queries and redirect to landing
+      queryClient.clear();
+      toast({
+        title: "Signed out successfully",
+        description: "You have been logged out of your account.",
+      });
+      setLocation('/');
+    },
+    onError: (error: Error) => {
+      console.error('Sign out error:', error);
+      // Even if sign out fails on server, clear local state
+      queryClient.clear();
+      setLocation('/');
+    },
+  });
+
+  const handleSignOut = () => {
+    signOutMutation.mutate();
+  };
 
   return (
     <header className="bg-card border-b border-border px-6 py-4">
@@ -117,7 +145,7 @@ export default function Header() {
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-80" align="end">
-              <NotificationPanel />
+              <UnifiedNotifications />
             </PopoverContent>
           </Popover>
 
@@ -150,7 +178,7 @@ export default function Header() {
                 Integrations
               </DropdownMenuItem>
               <DropdownMenuItem 
-                onClick={() => window.location.href = '/api/logout'} 
+                onClick={handleSignOut} 
                 className="cursor-pointer text-red-600"
               >
                 <i className="fas fa-sign-out-alt mr-2"></i>

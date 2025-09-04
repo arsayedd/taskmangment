@@ -1,7 +1,17 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { 
+  createUser, 
+  authenticateUser, 
+  getUserById, 
+  emailExists, 
+  requireAuth, 
+  attachUser,
+  type AuthUser 
+} from "./auth";
+import session from "express-session";
+import connectPg from "connect-pg-simple";
 import { googleCalendarService } from "./services/googleCalendar";
 import { openAIService } from "./services/openai";
 import { prayerTimesService } from "./services/prayerTimes";
@@ -21,25 +31,163 @@ import {
 import { format } from 'date-fns';
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Auth middleware
-  await setupAuth(app);
+  // Session configuration
+  const pgStore = connectPg(session);
+  const sessionStore = new pgStore({
+    conString: process.env.DATABASE_URL,
+    createTableIfMissing: false,
+    ttl: 7 * 24 * 60 * 60 * 1000, // 1 week
+    tableName: "sessions",
+  });
 
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+  app.use(session({
+    secret: process.env.SESSION_SECRET || 'your-secret-key-change-this-in-production',
+    store: sessionStore,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      secure: false, // Set to true in production with HTTPS
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 1 week
+    },
+  }));
+
+  // Attach user to request
+  app.use(attachUser);
+
+  // Custom Authentication Routes
+  
+  // Register new user
+  app.post('/api/auth/register', async (req, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
+      const { email, password, firstName, lastName } = req.body;
+
+      // Validation
+      if (!email || !password || !firstName || !lastName) {
+        return res.status(400).json({ 
+          error: 'Missing required fields',
+          message: 'Email, password, first name, and last name are required' 
+        });
+      }
+
+      // Check if email already exists
+      if (await emailExists(email)) {
+        return res.status(409).json({ 
+          error: 'Email already exists',
+          message: 'An account with this email already exists' 
+        });
+      }
+
+      // Create user
+      const user = await createUser(email, password, firstName, lastName);
+      
+      res.status(201).json({ 
+        message: 'Account created successfully',
+        user: {
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+        }
+      });
+    } catch (error) {
+      console.error('Registration error:', error);
+      res.status(500).json({ 
+        error: 'Registration failed',
+        message: 'An error occurred while creating your account' 
+      });
+    }
+  });
+
+  // Sign in user
+  app.post('/api/auth/signin', async (req, res) => {
+    try {
+      const { email, password } = req.body;
+
+      if (!email || !password) {
+        return res.status(400).json({ 
+          error: 'Missing credentials',
+          message: 'Email and password are required' 
+        });
+      }
+
+      // Authenticate user
+      const user = await authenticateUser(email, password);
+      if (!user) {
+        return res.status(401).json({ 
+          error: 'Invalid credentials',
+          message: 'Invalid email or password' 
+        });
+      }
+
+      // Create session
+      req.session.userId = user.id;
+
+      res.json({ 
+        message: 'Sign in successful',
+        user: {
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          profileImageUrl: user.profileImageUrl,
+        }
+      });
+    } catch (error) {
+      console.error('Sign in error:', error);
+      res.status(500).json({ 
+        error: 'Sign in failed',
+        message: 'An error occurred while signing you in' 
+      });
+    }
+  });
+
+  // Sign out user
+  app.post('/api/auth/signout', (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        console.error('Sign out error:', err);
+        return res.status(500).json({ 
+          error: 'Sign out failed',
+          message: 'An error occurred while signing you out' 
+        });
+      }
+
+      res.clearCookie('connect.sid');
+      res.json({ message: 'Signed out successfully' });
+    });
+  });
+
+  // Get current user
+  app.get('/api/auth/user', requireAuth, async (req, res) => {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ 
+          error: 'Not authenticated',
+          message: 'Please sign in to access this resource' 
+        });
+      }
+
+      res.json({
+        id: req.user.id,
+        email: req.user.email,
+        firstName: req.user.firstName,
+        lastName: req.user.lastName,
+        profileImageUrl: req.user.profileImageUrl,
+      });
     } catch (error) {
       console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
+      res.status(500).json({ 
+        error: 'Failed to fetch user',
+        message: "Unable to retrieve user information" 
+      });
     }
   });
 
   // Dashboard data route
-  app.get('/api/dashboard', isAuthenticated, async (req: any, res) => {
+  app.get('/api/dashboard', requireAuth, async (req, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const today = format(new Date(), 'yyyy-MM-dd');
       
       // Fetch all dashboard data
@@ -68,7 +216,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         meetings,
         tasks,
         reminders,
-        userName: user?.firstName || 'there',
+        userName: user?.firstName || req.user!.firstName || 'there',
       });
 
       res.json({
@@ -86,9 +234,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Task routes
-  app.get('/api/tasks', isAuthenticated, async (req: any, res) => {
+  app.get('/api/tasks', requireAuth, async (req, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const tasks = await storage.getTasks(userId);
       res.json(tasks);
     } catch (error) {
@@ -97,9 +245,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/tasks', isAuthenticated, async (req: any, res) => {
+  app.post('/api/tasks', requireAuth, async (req, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const taskData = insertTaskSchema.parse({ ...req.body, userId });
       const task = await storage.createTask(taskData);
       res.json(task);
@@ -109,7 +257,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch('/api/tasks/:id', isAuthenticated, async (req: any, res) => {
+  app.patch('/api/tasks/:id', requireAuth, async (req, res) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -121,7 +269,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/tasks/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/tasks/:id', requireAuth, async (req, res) => {
     try {
       const { id } = req.params;
       await storage.deleteTask(id);
@@ -133,9 +281,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Meeting routes
-  app.get('/api/meetings', isAuthenticated, async (req: any, res) => {
+  app.get('/api/meetings', requireAuth, async (req, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const meetings = await storage.getMeetings(userId);
       res.json(meetings);
     } catch (error) {
@@ -144,9 +292,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/meetings', isAuthenticated, async (req: any, res) => {
+  app.post('/api/meetings', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const meetingData = insertMeetingSchema.parse({ ...req.body, userId });
       const meeting = await storage.createMeeting(meetingData);
       res.json(meeting);
@@ -156,7 +304,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch('/api/meetings/:id', isAuthenticated, async (req: any, res) => {
+  app.patch('/api/meetings/:id', requireAuth, async (req: any, res) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -168,7 +316,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/meetings/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/meetings/:id', requireAuth, async (req: any, res) => {
     try {
       const { id } = req.params;
       await storage.deleteMeeting(id);
@@ -180,9 +328,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Reminder routes
-  app.get('/api/reminders', isAuthenticated, async (req: any, res) => {
+  app.get('/api/reminders', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const reminders = await storage.getReminders(userId);
       res.json(reminders);
     } catch (error) {
@@ -191,9 +339,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/reminders', isAuthenticated, async (req: any, res) => {
+  app.post('/api/reminders', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const reminderData = insertReminderSchema.parse({ ...req.body, userId });
       const reminder = await storage.createReminder(reminderData);
       res.json(reminder);
@@ -203,7 +351,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch('/api/reminders/:id', isAuthenticated, async (req: any, res) => {
+  app.patch('/api/reminders/:id', requireAuth, async (req: any, res) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -215,7 +363,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/reminders/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/reminders/:id', requireAuth, async (req: any, res) => {
     try {
       const { id } = req.params;
       await storage.deleteReminder(id);
@@ -227,9 +375,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Note routes
-  app.get('/api/notes', isAuthenticated, async (req: any, res) => {
+  app.get('/api/notes', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const notes = await storage.getNotes(userId);
       res.json(notes);
     } catch (error) {
@@ -238,9 +386,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/notes', isAuthenticated, async (req: any, res) => {
+  app.post('/api/notes', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const noteData = insertNoteSchema.parse({ ...req.body, userId });
       const note = await storage.createNote(noteData);
       res.json(note);
@@ -250,7 +398,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch('/api/notes/:id', isAuthenticated, async (req: any, res) => {
+  app.patch('/api/notes/:id', requireAuth, async (req: any, res) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -262,7 +410,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/notes/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/notes/:id', requireAuth, async (req: any, res) => {
     try {
       const { id } = req.params;
       await storage.deleteNote(id);
@@ -274,9 +422,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Integration routes
-  app.get('/api/integrations/status', isAuthenticated, async (req: any, res) => {
+  app.get('/api/integrations/status', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const { integrationsManager } = await import('./integrations');
       const statuses = await integrationsManager.getIntegrationStatuses(userId);
       res.json(statuses);
@@ -286,9 +434,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/integrations/connect', isAuthenticated, async (req: any, res) => {
+  app.post('/api/integrations/connect', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const { integration, credentials } = req.body;
       
       // Store integration credentials securely (in production, encrypt these)
@@ -301,9 +449,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/integrations/:integration', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/integrations/:integration', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const { integration } = req.params;
       
       await storage.removeIntegrationCredentials(userId, integration);
@@ -315,9 +463,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/integrations/sync', isAuthenticated, async (req: any, res) => {
+  app.post('/api/integrations/sync', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const { integrationsManager } = await import('./integrations');
       
       const [tasks, notes, meetings] = await Promise.all([
@@ -341,7 +489,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // AI natural language processing route
-  app.post('/api/ai/parse-command', isAuthenticated, async (req: any, res) => {
+  app.post('/api/ai/parse-command', requireAuth, async (req: any, res) => {
     try {
       const { input } = req.body;
       const parsedCommand = await openAIService.parseNaturalLanguageCommand(input);
@@ -352,9 +500,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/ai/execute-command', isAuthenticated, async (req: any, res) => {
+  app.post('/api/ai/execute-command', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const { command } = req.body;
 
       let result;
@@ -413,7 +561,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Google Calendar integration routes
-  app.get('/api/calendar/auth-url', isAuthenticated, (req, res) => {
+  app.get('/api/calendar/auth-url', requireAuth, (req, res) => {
     try {
       const authUrl = googleCalendarService.getAuthUrl();
       res.json({ authUrl });
@@ -423,7 +571,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/calendar/callback', isAuthenticated, async (req, res) => {
+  app.post('/api/calendar/callback', requireAuth, async (req, res) => {
     try {
       const { code } = req.body;
       const tokens = await googleCalendarService.getTokenFromCode(code);
@@ -436,9 +584,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Productivity stats endpoint
-  app.get('/api/productivity-stats', isAuthenticated, async (req: any, res) => {
+  app.get('/api/productivity-stats', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const tasks = await storage.getTasks(userId);
       const meetings = await storage.getMeetings(userId);
       
@@ -501,9 +649,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Smart recommendations endpoint
-  app.get('/api/smart-recommendations', isAuthenticated, async (req: any, res) => {
+  app.get('/api/smart-recommendations', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const tasks = await storage.getTasks(userId);
       const meetings = await storage.getMeetings(userId);
       
@@ -543,9 +691,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Pomodoro Sessions API
-  app.get('/api/pomodoro-sessions', isAuthenticated, async (req: any, res) => {
+  app.get('/api/pomodoro-sessions', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const sessions = await storage.getPomodoroSessions(userId);
       res.json(sessions);
     } catch (error) {
@@ -554,9 +702,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/pomodoro-sessions', isAuthenticated, async (req: any, res) => {
+  app.post('/api/pomodoro-sessions', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const validatedData = insertPomodoroSessionSchema.parse({ ...req.body, userId });
       const session = await storage.createPomodoroSession(validatedData);
       res.status(201).json(session);
@@ -566,9 +714,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/pomodoro-stats', isAuthenticated, async (req: any, res) => {
+  app.get('/api/pomodoro-stats', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const stats = await storage.getPomodoroStats(userId);
       res.json(stats);
     } catch (error) {
@@ -578,9 +726,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Courses API
-  app.get('/api/courses', isAuthenticated, async (req: any, res) => {
+  app.get('/api/courses', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const courses = await storage.getCourses(userId);
       res.json(courses);
     } catch (error) {
@@ -589,9 +737,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/courses', isAuthenticated, async (req: any, res) => {
+  app.post('/api/courses', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const validatedData = insertCourseSchema.parse({ ...req.body, userId });
       const course = await storage.createCourse(validatedData);
       res.status(201).json(course);
@@ -601,9 +749,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/study-stats', isAuthenticated, async (req: any, res) => {
+  app.get('/api/study-stats', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const stats = await storage.getStudyStats(userId);
       res.json(stats);
     } catch (error) {
@@ -613,7 +761,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Course Topics API
-  app.post('/api/course-topics', isAuthenticated, async (req: any, res) => {
+  app.post('/api/course-topics', requireAuth, async (req: any, res) => {
     try {
       const validatedData = insertCourseTopicSchema.parse(req.body);
       const topic = await storage.createCourseTopic(validatedData);
@@ -625,9 +773,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Analytics endpoints for Insights Dashboard
-  app.get('/api/analytics/productivity', isAuthenticated, async (req: any, res) => {
+  app.get('/api/analytics/productivity', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const timeRange = req.query.timeRange || 'week';
       
       // Calculate date range based on timeRange parameter
@@ -715,9 +863,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/analytics/time', isAuthenticated, async (req: any, res) => {
+  app.get('/api/analytics/time', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       const timeRange = req.query.timeRange || 'week';
 
       // Mock time analytics data - in a real app, this would be calculated from actual data
@@ -757,9 +905,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/analytics/ai-insights', isAuthenticated, async (req: any, res) => {
+  app.get('/api/analytics/ai-insights', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       
       // Mock AI insights - in a real app, this would be generated by AI analysis
       const aiInsights = {
@@ -815,9 +963,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/analytics/streaks', isAuthenticated, async (req: any, res) => {
+  app.get('/api/analytics/streaks', requireAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user!.id;
       
       // Mock streak data - in a real app, this would be calculated from user activity
       const streaks = [
