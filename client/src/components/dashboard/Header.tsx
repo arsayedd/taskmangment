@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
@@ -11,8 +12,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { format } from "date-fns";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import UniversalSearch from "@/components/UniversalSearch";
 
 export default function Header() {
   const { user } = useAuth();
@@ -22,6 +24,20 @@ export default function Header() {
   const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false);
   const [isMeetingDialogOpen, setIsMeetingDialogOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  // Keyboard shortcut for search (Cmd+K or Ctrl+K)
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
+        event.preventDefault();
+        setIsSearchOpen(true);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
   
   const safeUser = user || {};
   const today = new Date();
@@ -144,6 +160,31 @@ export default function Header() {
           </DropdownMenu>
         </div>
       </div>
+
+      {/* Search Bar - Main Dashboard */}
+      <div className="mt-4 max-w-xl mx-auto">
+        <div className="relative cursor-pointer" onClick={() => setIsSearchOpen(true)}>
+          <i className="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground"></i>
+          <Input
+            placeholder="Search across all your tools... (Ctrl+K)"
+            className="pl-10 bg-muted/50 border-0 focus:bg-background cursor-pointer"
+            data-testid="input-global-search"
+            readOnly
+            onClick={() => setIsSearchOpen(true)}
+          />
+          <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+            <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded border">
+              ⌘K
+            </span>
+          </div>
+        </div>
+      </div>
+      
+      {/* Universal Search Modal */}
+      <UniversalSearch 
+        isOpen={isSearchOpen} 
+        onClose={() => setIsSearchOpen(false)} 
+      />
     </header>
   );
 }

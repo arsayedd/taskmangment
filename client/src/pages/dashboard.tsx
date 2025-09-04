@@ -15,6 +15,7 @@ import AISummary from "@/components/dashboard/AISummary";
 import PomodoroTimer from "@/components/PomodoroTimer";
 import ProductivityStreaks from "@/components/ProductivityStreaks";
 import SmartRecommendations from "@/components/SmartRecommendations";
+import UnifiedNotifications from "@/components/UnifiedNotifications";
 
 export default function Dashboard() {
   const { toast } = useToast();
@@ -112,6 +113,7 @@ export default function Dashboard() {
           {/* Full Width - Productivity Stats */}
           <div className="mt-6">
             <ProductivityStreaks />
+            <UnifiedNotifications />
           </div>
         </main>
       </div>
