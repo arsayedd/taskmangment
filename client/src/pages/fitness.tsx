@@ -28,6 +28,8 @@ import {
   Repeat,
   CheckCircle,
   Sparkles,
+  Search,
+  Filter,
 } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -212,25 +214,130 @@ export default function Fitness() {
 
   return (
     <div className="container mx-auto p-6 space-y-8">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
-            <Dumbbell className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+      <div>
+      {/* Enhanced Header */}
+      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-lg p-6 border border-blue-200 dark:border-blue-800">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          {/* Main Header Info */}
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-blue-100 dark:bg-blue-900/40 rounded-xl">
+              <Dumbbell className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold text-foreground">🏋️‍♂️ Exercise & Fitness Hub</h1>
+              <p className="text-muted-foreground mt-1">Complete fitness tracking, workout planning, and progress analytics</p>
+              <div className="flex items-center gap-4 mt-2">
+                <Badge variant="secondary" className="text-xs">
+                  <Calendar className="h-3 w-3 mr-1" />
+                  {format(new Date(), 'MMMM d, yyyy')}
+                </Badge>
+                <Badge variant="outline" className="text-xs">
+                  <Activity className="h-3 w-3 mr-1" />
+                  {weeklyStats?.workoutsCompleted || 0} workouts this week
+                </Badge>
+                <Badge variant="outline" className="text-xs">
+                  <Trophy className="h-3 w-3 mr-1" />
+                  {weeklyStats?.totalVolume || 0} kg total volume
+                </Badge>
+              </div>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">🏋️‍♂️ Exercise & Fitness</h1>
-            <p className="text-muted-foreground">Plan workouts, track progress, and achieve fitness goals</p>
+
+          {/* Quick Actions */}
+          <div className="flex flex-wrap gap-2">
+            <Button className="bg-blue-600 hover:bg-blue-700" data-testid="button-start-workout">
+              <Play className="h-4 w-4 mr-2" />
+              Start Workout
+            </Button>
+            
+            <Dialog open={isWorkoutDialogOpen} onOpenChange={setIsWorkoutDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" data-testid="button-create-workout">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create Workout
+                </Button>
+              </DialogTrigger>
+            </Dialog>
+
+            <Dialog open={isExerciseDialogOpen} onOpenChange={setIsExerciseDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" data-testid="button-add-exercise">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Exercise
+                </Button>
+              </DialogTrigger>
+            </Dialog>
+            
+            <Button variant="outline" data-testid="button-fitness-analytics">
+              <BarChart3 className="h-4 w-4 mr-2" />
+              Analytics
+            </Button>
+            
+            <Button variant="outline" data-testid="button-fitness-goals">
+              <Target className="h-4 w-4 mr-2" />
+              Goals
+            </Button>
+            
+            <Button variant="outline" data-testid="button-fitness-settings">
+              <Settings className="h-4 w-4 mr-2" />
+              Settings
+            </Button>
           </div>
         </div>
-        <div className="flex gap-2">
-          <Dialog open={isWorkoutDialogOpen} onOpenChange={setIsWorkoutDialogOpen}>
-            <DialogTrigger asChild>
-              <Button variant="outline" data-testid="button-create-workout">
-                <Plus className="h-4 w-4 mr-2" />
-                Create Workout
-              </Button>
-            </DialogTrigger>
+
+        {/* Advanced Controls Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 mt-6 pt-4 border-t border-blue-200 dark:border-blue-800">
+          <div className="flex items-center gap-2">
+            <Search className="h-4 w-4 text-muted-foreground" />
+            <Input 
+              placeholder="Search workouts, exercises..." 
+              className="w-64"
+              data-testid="input-fitness-search"
+            />
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <Filter className="h-4 w-4 text-muted-foreground" />
+            <Select defaultValue="all">
+              <SelectTrigger className="w-32">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Workouts</SelectItem>
+                <SelectItem value="strength">Strength</SelectItem>
+                <SelectItem value="cardio">Cardio</SelectItem>
+                <SelectItem value="mixed">Mixed</SelectItem>
+                <SelectItem value="stretching">Stretching</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Calendar className="h-4 w-4 text-muted-foreground" />
+            <Input 
+              type="date" 
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="w-40"
+              data-testid="input-fitness-date"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 ml-auto">
+            <Button variant="ghost" size="sm" data-testid="button-workout-templates">
+              <Copy className="h-4 w-4 mr-1" />
+              Templates
+            </Button>
+            <Button variant="ghost" size="sm" data-testid="button-progress-export">
+              <TrendingUp className="h-4 w-4 mr-1" />
+              Export Progress
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Workout Dialog */}
+      <Dialog open={isWorkoutDialogOpen} onOpenChange={setIsWorkoutDialogOpen}>
             <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Create Workout Template</DialogTitle>
@@ -801,6 +908,7 @@ export default function Fitness() {
           </div>
         </TabsContent>
       </Tabs>
+      </div>
     </div>
   );
 }

@@ -1,0 +1,910 @@
+import { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { format, isToday, startOfWeek, endOfWeek } from "date-fns";
+import {
+  Dumbbell,
+  Plus,
+  Target,
+  TrendingUp,
+  Clock,
+  Calendar,
+  Play,
+  Pause,
+  BarChart3,
+  Trophy,
+  Flame,
+  Activity,
+  Timer,
+  MapPin,
+  Video,
+  Book,
+  Star,
+  Settings,
+  Edit,
+  Trash2,
+  Copy,
+  Zap,
+  Heart,
+  Repeat,
+  CheckCircle,
+  Sparkles,
+} from "lucide-react";
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+
+// Types
+import type { 
+  Exercise, 
+  InsertExercise,
+  WorkoutTemplate, 
+  InsertWorkoutTemplate,
+  WorkoutSession,
+  InsertWorkoutSession,
+  ExerciseProgress,
+  FitnessGoal,
+  InsertFitnessGoal 
+} from "@shared/schema";
+
+// Interfaces
+interface WorkoutForm {
+  name: string;
+  description: string;
+  category: string;
+  estimatedDuration: number;
+  exercises: ExerciseInWorkout[];
+}
+
+interface ExerciseInWorkout {
+  exerciseId: string;
+  exerciseName: string;
+  sets: number;
+  reps: number;
+  weight?: number;
+  duration?: number;
+  restTime: number;
+  notes?: string;
+}
+
+interface ActiveWorkout {
+  sessionId: string;
+  currentExerciseIndex: number;
+  currentSet: number;
+  startTime: Date;
+  isResting: boolean;
+  restStartTime?: Date;
+}
+
+export default function Fitness() {
+  const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
+  const [isWorkoutDialogOpen, setIsWorkoutDialogOpen] = useState(false);
+  const [isExerciseDialogOpen, setIsExerciseDialogOpen] = useState(false);
+  const [activeWorkout, setActiveWorkout] = useState<ActiveWorkout | null>(null);
+  const [workoutForm, setWorkoutForm] = useState<WorkoutForm>({
+    name: '',
+    description: '',
+    category: 'strength',
+    estimatedDuration: 60,
+    exercises: [],
+  });
+  
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  // Fetch workout templates
+  const { data: workoutTemplates = [] } = useQuery<WorkoutTemplate[]>({
+    queryKey: ['/api/fitness/workout-templates'],
+  });
+
+  // Fetch exercises
+  const { data: exercises = [] } = useQuery<Exercise[]>({
+    queryKey: ['/api/fitness/exercises'],
+  });
+
+  // Fetch workout sessions for selected date
+  const { data: workoutSessions = [] } = useQuery<WorkoutSession[]>({
+    queryKey: ['/api/fitness/workout-sessions', selectedDate],
+  });
+
+  // Fetch fitness goals
+  const { data: fitnessGoals = [] } = useQuery<FitnessGoal[]>({
+    queryKey: ['/api/fitness/goals'],
+  });
+
+  // Fetch weekly stats
+  const { data: weeklyStats } = useQuery({
+    queryKey: ['/api/fitness/weekly-stats'],
+  });
+
+  // Mutations
+  const createWorkoutTemplateMutation = useMutation({
+    mutationFn: async (template: Partial<InsertWorkoutTemplate>) => {
+      return await apiRequest('POST', '/api/fitness/workout-templates', template);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/fitness/workout-templates'] });
+      toast({ title: "Success", description: "Workout template created successfully" });
+      setIsWorkoutDialogOpen(false);
+    },
+  });
+
+  const startWorkoutMutation = useMutation({
+    mutationFn: async (sessionData: Partial<InsertWorkoutSession>) => {
+      return await apiRequest('POST', '/api/fitness/workout-sessions', sessionData);
+    },
+    onSuccess: (session) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/fitness/workout-sessions'] });
+      setActiveWorkout({
+        sessionId: session.id,
+        currentExerciseIndex: 0,
+        currentSet: 1,
+        startTime: new Date(),
+        isResting: false,
+      });
+      toast({ title: "Workout Started", description: "Good luck with your workout!" });
+    },
+  });
+
+  const logExerciseSetMutation = useMutation({
+    mutationFn: async (progressData: Partial<ExerciseProgress>) => {
+      return await apiRequest('POST', '/api/fitness/exercise-progress', progressData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/fitness/exercise-progress'] });
+      toast({ title: "Set Logged", description: "Progress recorded successfully" });
+    },
+  });
+
+  // Helper functions
+  const resetWorkoutForm = () => {
+    setWorkoutForm({
+      name: '',
+      description: '',
+      category: 'strength',
+      estimatedDuration: 60,
+      exercises: [],
+    });
+  };
+
+  const addExerciseToWorkout = (exercise: Exercise) => {
+    setWorkoutForm(prev => ({
+      ...prev,
+      exercises: [...prev.exercises, {
+        exerciseId: exercise.id,
+        exerciseName: exercise.name,
+        sets: 3,
+        reps: 10,
+        weight: 0,
+        restTime: 60,
+        notes: '',
+      }],
+    }));
+  };
+
+  const formatDuration = (minutes: number) => {
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    return hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
+  };
+
+  const getMuscleGroupColor = (muscleGroup: string) => {
+    const colors: Record<string, string> = {
+      chest: 'bg-red-100 text-red-800',
+      back: 'bg-blue-100 text-blue-800',
+      legs: 'bg-green-100 text-green-800',
+      shoulders: 'bg-purple-100 text-purple-800',
+      arms: 'bg-orange-100 text-orange-800',
+      core: 'bg-yellow-100 text-yellow-800',
+    };
+    return colors[muscleGroup] || 'bg-gray-100 text-gray-800';
+  };
+
+  return (
+    <div className="container mx-auto p-6 space-y-8">
+      {/* Enhanced Header */}
+      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-lg p-6 border border-blue-200 dark:border-blue-800">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          {/* Main Header Info */}
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-blue-100 dark:bg-blue-900/40 rounded-xl">
+              <Dumbbell className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold text-foreground">🏋️‍♂️ Exercise & Fitness Hub</h1>
+              <p className="text-muted-foreground mt-1">Complete fitness tracking, workout planning, and progress analytics</p>
+              <div className="flex items-center gap-4 mt-2">
+                <Badge variant="secondary" className="text-xs">
+                  <Calendar className="h-3 w-3 mr-1" />
+                  {format(new Date(), 'MMMM d, yyyy')}
+                </Badge>
+                <Badge variant="outline" className="text-xs">
+                  <Activity className="h-3 w-3 mr-1" />
+                  {weeklyStats?.workoutsCompleted || 0} workouts this week
+                </Badge>
+                <Badge variant="outline" className="text-xs">
+                  <Trophy className="h-3 w-3 mr-1" />
+                  {weeklyStats?.totalVolume || 0} kg total volume
+                </Badge>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Actions */}
+          <div className="flex flex-wrap gap-2">
+            <Button className="bg-blue-600 hover:bg-blue-700" data-testid="button-start-workout">
+              <Play className="h-4 w-4 mr-2" />
+              Start Workout
+            </Button>
+            
+            <Dialog open={isWorkoutDialogOpen} onOpenChange={setIsWorkoutDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" data-testid="button-create-workout">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create Workout
+                </Button>
+              </DialogTrigger>
+            </Dialog>
+
+            <Dialog open={isExerciseDialogOpen} onOpenChange={setIsExerciseDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" data-testid="button-add-exercise">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Exercise
+                </Button>
+              </DialogTrigger>
+            </Dialog>
+            
+            <Button variant="outline" data-testid="button-fitness-analytics">
+              <BarChart3 className="h-4 w-4 mr-2" />
+              Analytics
+            </Button>
+            
+            <Button variant="outline" data-testid="button-fitness-goals">
+              <Target className="h-4 w-4 mr-2" />
+              Goals
+            </Button>
+            
+            <Button variant="outline" data-testid="button-fitness-settings">
+              <Settings className="h-4 w-4 mr-2" />
+              Settings
+            </Button>
+          </div>
+        </div>
+
+        {/* Advanced Controls Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 mt-6 pt-4 border-t border-blue-200 dark:border-blue-800">
+          <div className="flex items-center gap-2">
+            <Search className="h-4 w-4 text-muted-foreground" />
+            <Input 
+              placeholder="Search workouts, exercises..." 
+              className="w-64"
+              data-testid="input-fitness-search"
+            />
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <Filter className="h-4 w-4 text-muted-foreground" />
+            <Select defaultValue="all">
+              <SelectTrigger className="w-32">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Workouts</SelectItem>
+                <SelectItem value="strength">Strength</SelectItem>
+                <SelectItem value="cardio">Cardio</SelectItem>
+                <SelectItem value="mixed">Mixed</SelectItem>
+                <SelectItem value="stretching">Stretching</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Calendar className="h-4 w-4 text-muted-foreground" />
+            <Input 
+              type="date" 
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="w-40"
+              data-testid="input-fitness-date"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 ml-auto">
+            <Button variant="ghost" size="sm" data-testid="button-workout-templates">
+              <Copy className="h-4 w-4 mr-1" />
+              Templates
+            </Button>
+            <Button variant="ghost" size="sm" data-testid="button-progress-export">
+              <TrendingUp className="h-4 w-4 mr-1" />
+              Export Progress
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Workout Dialog */}
+      <Dialog open={isWorkoutDialogOpen} onOpenChange={setIsWorkoutDialogOpen}>
+            <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Create Workout Template</DialogTitle>
+              </DialogHeader>
+              <div className="grid grid-cols-2 gap-4 py-4">
+                <div>
+                  <Label htmlFor="workoutName">Workout Name</Label>
+                  <Input 
+                    value={workoutForm.name}
+                    onChange={(e) => setWorkoutForm(prev => ({...prev, name: e.target.value}))}
+                    placeholder="e.g., Push Day, Full Body"
+                    data-testid="input-workout-name"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="category">Category</Label>
+                  <Select value={workoutForm.category} onValueChange={(value) => setWorkoutForm(prev => ({...prev, category: value}))}>
+                    <SelectTrigger data-testid="select-workout-category">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="strength">Strength Training</SelectItem>
+                      <SelectItem value="cardio">Cardio</SelectItem>
+                      <SelectItem value="mixed">Mixed</SelectItem>
+                      <SelectItem value="stretching">Stretching</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="duration">Estimated Duration (minutes)</Label>
+                  <Input 
+                    type="number"
+                    value={workoutForm.estimatedDuration}
+                    onChange={(e) => setWorkoutForm(prev => ({...prev, estimatedDuration: parseInt(e.target.value) || 60}))}
+                    data-testid="input-workout-duration"
+                  />
+                </div>
+                <div className="col-span-2">
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea 
+                    value={workoutForm.description}
+                    onChange={(e) => setWorkoutForm(prev => ({...prev, description: e.target.value}))}
+                    placeholder="Workout description and notes..."
+                    data-testid="textarea-workout-description"
+                  />
+                </div>
+              </div>
+              
+              {/* Exercise Selection */}
+              <div className="border-t pt-4">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-medium">Exercises</h3>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setIsExerciseDialogOpen(true)}
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Exercise
+                  </Button>
+                </div>
+                
+                {workoutForm.exercises.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <Dumbbell className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                    <p>No exercises added yet</p>
+                    <p className="text-sm">Add exercises to build your workout</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {workoutForm.exercises.map((exercise, index) => (
+                      <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
+                        <div className="flex-1">
+                          <h4 className="font-medium">{exercise.exerciseName}</h4>
+                          <div className="text-sm text-muted-foreground">
+                            {exercise.sets} sets × {exercise.reps} reps
+                            {exercise.weight && exercise.weight > 0 && ` @ ${exercise.weight}kg`}
+                            • Rest: {exercise.restTime}s
+                          </div>
+                        </div>
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => {
+                            setWorkoutForm(prev => ({
+                              ...prev,
+                              exercises: prev.exercises.filter((_, i) => i !== index)
+                            }));
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+              
+              <div className="flex justify-end gap-2 pt-4">
+                <Button variant="outline" onClick={() => setIsWorkoutDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button 
+                  onClick={() => createWorkoutTemplateMutation.mutate(workoutForm)}
+                  data-testid="button-save-workout"
+                >
+                  Save Workout Template
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+
+          {/* Exercise Selection Dialog */}
+          <Dialog open={isExerciseDialogOpen} onOpenChange={setIsExerciseDialogOpen}>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Add Exercise</DialogTitle>
+              </DialogHeader>
+              <div className="grid grid-cols-1 gap-4 max-h-96 overflow-y-auto">
+                {exercises.map((exercise) => (
+                  <div key={exercise.id} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex-1">
+                      <h4 className="font-medium">{exercise.name}</h4>
+                      <div className="flex gap-1 mt-1">
+                        {exercise.muscleGroups?.map((muscle) => (
+                          <Badge key={muscle} variant="outline" className="text-xs">
+                            {muscle}
+                          </Badge>
+                        ))}
+                      </div>
+                      <p className="text-sm text-muted-foreground mt-1">{exercise.description}</p>
+                    </div>
+                    <Button 
+                      size="sm"
+                      onClick={() => {
+                        addExerciseToWorkout(exercise);
+                        setIsExerciseDialogOpen(false);
+                      }}
+                    >
+                      <Plus className="h-4 w-4 mr-1" />
+                      Add
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
+
+      {/* Active Workout Status */}
+      {activeWorkout && (
+        <Card className="border-blue-200 bg-blue-50 dark:bg-blue-900/20">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Play className="h-5 w-5 text-blue-600" />
+                <CardTitle className="text-blue-900 dark:text-blue-100">Workout in Progress</CardTitle>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm">
+                  <Pause className="h-4 w-4 mr-2" />
+                  Pause
+                </Button>
+                <Button variant="outline" size="sm">
+                  <CheckCircle className="h-4 w-4 mr-2" />
+                  Finish
+                </Button>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">
+                  Exercise {activeWorkout.currentExerciseIndex + 1} • Set {activeWorkout.currentSet}
+                </p>
+                <p className="font-medium">Current Exercise Name</p>
+              </div>
+              <div className="text-right">
+                <p className="text-sm text-muted-foreground">Duration</p>
+                <p className="text-lg font-bold">
+                  {Math.floor((Date.now() - activeWorkout.startTime.getTime()) / 60000)}:
+                  {String(Math.floor(((Date.now() - activeWorkout.startTime.getTime()) % 60000) / 1000)).padStart(2, '0')}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <Tabs defaultValue="workouts" className="w-full">
+        <TabsList className="grid w-full grid-cols-6">
+          <TabsTrigger value="workouts" data-testid="tab-workouts">Workouts</TabsTrigger>
+          <TabsTrigger value="templates" data-testid="tab-templates">Templates</TabsTrigger>
+          <TabsTrigger value="exercises" data-testid="tab-exercises">Exercises</TabsTrigger>
+          <TabsTrigger value="progress" data-testid="tab-progress">Progress</TabsTrigger>
+          <TabsTrigger value="goals" data-testid="tab-goals">Goals</TabsTrigger>
+          <TabsTrigger value="insights" data-testid="tab-insights">Insights</TabsTrigger>
+        </TabsList>
+
+        {/* Today's Workouts Tab */}
+        <TabsContent value="workouts" className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-semibold">Today's Workouts</h2>
+              <p className="text-sm text-muted-foreground">
+                {format(new Date(selectedDate), 'EEEE, MMMM d, yyyy')}
+              </p>
+            </div>
+            <Input 
+              type="date" 
+              value={selectedDate} 
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="w-auto"
+              data-testid="input-workout-date"
+            />
+          </div>
+
+          {/* Weekly Overview */}
+          {weeklyStats && (
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-medium">This Week</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{weeklyStats.workoutsCompleted}</div>
+                  <p className="text-xs text-muted-foreground">workouts completed</p>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-medium">Total Volume</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{weeklyStats.totalVolume}kg</div>
+                  <p className="text-xs text-muted-foreground">weight lifted</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-medium">Calories Burned</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{weeklyStats.caloriesBurned}</div>
+                  <p className="text-xs text-muted-foreground">total calories</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-medium">Avg Duration</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{weeklyStats.avgDuration}m</div>
+                  <p className="text-xs text-muted-foreground">per workout</p>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {/* Workout Sessions */}
+          {workoutSessions.length === 0 ? (
+            <Card>
+              <CardContent className="pt-6">
+                <div className="text-center py-8 text-muted-foreground">
+                  <Dumbbell className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <p>No workouts logged for this date</p>
+                  <p className="text-sm">Start a workout from your templates</p>
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {workoutSessions.map((session) => (
+                <Card key={session.id}>
+                  <CardHeader>
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <CardTitle className="text-base">{session.name}</CardTitle>
+                        <CardDescription>
+                          {session.duration ? formatDuration(session.duration) : 'In progress'}
+                        </CardDescription>
+                      </div>
+                      <Badge variant={session.isCompleted ? "default" : "secondary"}>
+                        {session.isCompleted ? 'Completed' : 'In Progress'}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2">
+                      {session.totalVolume && (
+                        <div className="flex justify-between text-sm">
+                          <span>Total Volume:</span>
+                          <span>{session.totalVolume}kg</span>
+                        </div>
+                      )}
+                      {session.caloriesBurned && (
+                        <div className="flex justify-between text-sm">
+                          <span>Calories Burned:</span>
+                          <span>{session.caloriesBurned}</span>
+                        </div>
+                      )}
+                      {session.rating && (
+                        <div className="flex justify-between text-sm">
+                          <span>Rating:</span>
+                          <div className="flex">
+                            {[...Array(5)].map((_, i) => (
+                              <Star key={i} className={`h-3 w-3 ${i < session.rating! ? 'fill-current text-yellow-400' : 'text-gray-300'}`} />
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
+        {/* Workout Templates Tab */}
+        <TabsContent value="templates" className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-semibold">Workout Templates</h2>
+              <p className="text-sm text-muted-foreground">Your saved workout routines</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {workoutTemplates.map((template) => (
+              <Card key={template.id} className="hover:shadow-md transition-shadow">
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <CardTitle className="text-base">{template.name}</CardTitle>
+                      <CardDescription>{template.category}</CardDescription>
+                    </div>
+                    <Badge variant="outline">
+                      {formatDuration(template.estimatedDuration)}
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <p className="text-sm text-muted-foreground">{template.description}</p>
+                    
+                    {template.muscleGroups && template.muscleGroups.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {template.muscleGroups.map((muscle) => (
+                          <Badge key={muscle} variant="outline" className={`text-xs ${getMuscleGroupColor(muscle)}`}>
+                            {muscle}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                    
+                    <div className="flex gap-2">
+                      <Button 
+                        size="sm" 
+                        className="flex-1"
+                        onClick={() => {
+                          startWorkoutMutation.mutate({
+                            templateId: template.id,
+                            name: template.name,
+                            sessionDate: selectedDate,
+                            exercises: template.exercises,
+                          });
+                        }}
+                        data-testid={`button-start-workout-${template.id}`}
+                      >
+                        <Play className="h-3 w-3 mr-1" />
+                        Start Workout
+                      </Button>
+                      <Button variant="outline" size="sm">
+                        <Edit className="h-3 w-3" />
+                      </Button>
+                      <Button variant="outline" size="sm">
+                        <Copy className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+
+        {/* Exercises Tab */}
+        <TabsContent value="exercises" className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-semibold">Exercise Library</h2>
+              <p className="text-sm text-muted-foreground">Browse and manage exercises</p>
+            </div>
+            <Button data-testid="button-add-exercise">
+              <Plus className="h-4 w-4 mr-2" />
+              Add Exercise
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {exercises.map((exercise) => (
+              <Card key={exercise.id} className="hover:shadow-md transition-shadow">
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <CardTitle className="text-base">{exercise.name}</CardTitle>
+                      <div className="flex gap-1 mt-1">
+                        {exercise.muscleGroups?.map((muscle) => (
+                          <Badge key={muscle} variant="outline" className={`text-xs ${getMuscleGroupColor(muscle)}`}>
+                            {muscle}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                    <Badge variant="outline">
+                      {exercise.difficulty}
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <p className="text-sm text-muted-foreground">{exercise.description}</p>
+                    
+                    {exercise.equipment && exercise.equipment.length > 0 && (
+                      <div className="text-sm">
+                        <span className="font-medium">Equipment:</span> {exercise.equipment.join(', ')}
+                      </div>
+                    )}
+                    
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" className="flex-1">
+                        <Book className="h-3 w-3 mr-1" />
+                        Instructions
+                      </Button>
+                      {exercise.videoUrl && (
+                        <Button size="sm" variant="outline">
+                          <Video className="h-3 w-3" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+
+        {/* Progress Tab */}
+        <TabsContent value="progress" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Exercise Progress</CardTitle>
+              <CardDescription>Track your strength and endurance improvements</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8 text-muted-foreground">
+                <BarChart3 className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <p>Progress charts and analytics coming soon</p>
+                <p className="text-sm">Complete workouts to see your progress</p>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Goals Tab */}
+        <TabsContent value="goals" className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-semibold">Fitness Goals</h2>
+              <p className="text-sm text-muted-foreground">Set and track your fitness objectives</p>
+            </div>
+            <Button data-testid="button-add-fitness-goal">
+              <Plus className="h-4 w-4 mr-2" />
+              Add Goal
+            </Button>
+          </div>
+
+          {fitnessGoals.length === 0 ? (
+            <Card>
+              <CardContent className="pt-6">
+                <div className="text-center py-8 text-muted-foreground">
+                  <Target className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <p>No fitness goals set</p>
+                  <p className="text-sm">Create goals to stay motivated and track progress</p>
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {fitnessGoals.map((goal) => (
+                <Card key={goal.id}>
+                  <CardHeader>
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <CardTitle className="text-base">{goal.title}</CardTitle>
+                        <CardDescription>{goal.category}</CardDescription>
+                      </div>
+                      <Badge variant={goal.isAchieved ? "default" : "secondary"}>
+                        {goal.isAchieved ? 'Achieved' : goal.priority}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      {goal.description && (
+                        <p className="text-sm text-muted-foreground">{goal.description}</p>
+                      )}
+                      
+                      <div className="space-y-2">
+                        <div className="flex justify-between text-sm">
+                          <span>Progress:</span>
+                          <span>{goal.currentValue} / {goal.targetValue} {goal.unit}</span>
+                        </div>
+                        <Progress value={(goal.currentValue / goal.targetValue!) * 100} />
+                      </div>
+                      
+                      {goal.targetDate && (
+                        <div className="text-sm text-muted-foreground">
+                          Target: {format(new Date(goal.targetDate), 'MMM d, yyyy')}
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
+        {/* Insights Tab */}
+        <TabsContent value="insights" className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Workout Insights</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-8 text-muted-foreground">
+                  <Activity className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <p>AI insights coming soon</p>
+                  <p className="text-sm">Get personalized workout recommendations</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Body Measurements</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <Button variant="outline" className="w-full">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Log Body Measurements
+                  </Button>
+                  <div className="text-center py-4 text-muted-foreground text-sm">
+                    <p>Track weight, body fat %, and measurements</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
