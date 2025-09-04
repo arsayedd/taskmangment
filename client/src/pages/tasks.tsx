@@ -183,14 +183,26 @@ export default function Tasks() {
         body: JSON.stringify(data),
       });
     },
-    onSuccess: () => {
+    onSuccess: (_, { status, title }) => {
+      // Invalidate all relevant queries to ensure sync across dashboard and tasks
       queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks/insights"] });
+      
       setEditingTask(null);
       resetForm();
-      toast({
-        title: "Success",
-        description: "Task updated successfully",
-      });
+      
+      if (status === 'completed') {
+        toast({
+          title: "Task Completed! ✅",
+          description: `"${title}" has been marked as done and synced across your dashboard!`,
+        });
+      } else {
+        toast({
+          title: "Success",
+          description: "Task updated successfully and synced",
+        });
+      }
     },
   });
 
@@ -914,14 +926,19 @@ export default function Tasks() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-4 mb-3">
                           <div className="flex-1">
-                            <h3 className={`text-lg font-semibold mb-2 ${
-                              task.status === 'completed' ? 'line-through text-muted-foreground' : ''
+                            <h3 className={`text-lg font-semibold mb-2 transition-all duration-300 ${
+                              task.status === 'completed' 
+                                ? 'line-through text-muted-foreground opacity-75 decoration-2 decoration-green-600' 
+                                : ''
                             }`}>
+                              {task.status === 'completed' && <span className="mr-2">✅</span>}
                               {task.title}
                             </h3>
                             
                             {task.description && (
-                              <p className="text-sm text-muted-foreground mb-3 leading-relaxed">
+                              <p className={`text-sm text-muted-foreground mb-3 leading-relaxed transition-all duration-300 ${
+                                task.status === 'completed' ? 'line-through opacity-60' : ''
+                              }`}>
                                 {task.description}
                               </p>
                             )}

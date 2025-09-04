@@ -26,11 +26,24 @@ export default function PendingTasks({ tasks }: PendingTasksProps) {
 
   const updateTaskMutation = useMutation({
     mutationFn: async ({ id, updates }: { id: string; updates: any }) => {
-      return await apiRequest('PATCH', `/api/tasks/${id}`, updates);
+      return await apiRequest(`/api/tasks/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(updates),
+      });
     },
-    onSuccess: () => {
+    onSuccess: (_, { updates }) => {
+      // Invalidate both dashboard and tasks queries to ensure sync
       queryClient.invalidateQueries({ queryKey: ['/api/dashboard'] });
-      toast({ title: "Success", description: "Task updated successfully" });
+      queryClient.invalidateQueries({ queryKey: ['/api/tasks'] });
+      
+      if (updates.status === 'completed') {
+        toast({ 
+          title: "Task Completed! ✅", 
+          description: "Great job! Task marked as done and synced across the dashboard." 
+        });
+      } else {
+        toast({ title: "Success", description: "Task updated successfully" });
+      }
     },
     onError: () => {
       toast({ title: "Error", description: "Failed to update task", variant: "destructive" });
