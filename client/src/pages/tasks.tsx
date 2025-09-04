@@ -842,151 +842,188 @@ export default function Tasks() {
             </Select>
           </div>
 
-          {/* Tasks by Project */}
-          <div className="space-y-6">
-            {Object.entries(tasksByProject).map(([project, projectTasks]) => (
-              <Card key={project}>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <FolderOpen className="h-5 w-5" />
-                    {project}
-                    <Badge variant="secondary">{projectTasks.length}</Badge>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {projectTasks.map((task) => (
-                      <div key={task.id} className={`flex items-center gap-3 p-3 rounded-lg border bg-card hover:shadow-sm transition-shadow ${
-                        selectedTasks.includes(task.id) ? 'ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-950' : ''
-                      }`}>
-                        <div className="flex items-center gap-3 flex-1">
-                          <Checkbox
-                            checked={selectedTasks.includes(task.id)}
-                            onCheckedChange={() => handleSelectTask(task.id)}
-                            className="mr-2"
-                            data-testid={`checkbox-select-task-${task.id}`}
-                          />
-
-                          <GripVertical className="h-4 w-4 text-muted-foreground cursor-move" />
-                          
-                          <Checkbox
-                            checked={task.status === 'completed'}
-                            onCheckedChange={() => handleStatusToggle(task)}
-                            data-testid={`checkbox-task-${task.id}`}
-                          />
-
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              <span className={`font-medium ${task.status === 'completed' ? 'line-through text-muted-foreground' : ''}`}>
-                                {task.title}
-                              </span>
-                              
-                              {task.category && task.category.trim() !== '' && (
-                                <Badge 
-                                  variant="outline" 
-                                  className={`text-xs ${TASK_CATEGORIES.find(c => c.value === task.category)?.color} text-white border-none`}
-                                >
-                                  {TASK_CATEGORIES.find(c => c.value === task.category)?.label}
-                                </Badge>
-                              )}
-
-                              <Badge 
-                                variant="outline" 
-                                className={`text-xs ${PRIORITY_CONFIG[task.priority].color}`}
-                              >
-                                {task.priority}
-                              </Badge>
-                            </div>
-                            
-                            {task.description && (
-                              <p className="text-sm text-muted-foreground mb-1">{task.description}</p>
-                            )}
-                            
-                            <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                              {task.dueDate && (
-                                <span className="flex items-center gap-1">
-                                  <Calendar className="h-3 w-3" />
-                                  Due {format(parseISO(task.dueDate), 'MMM d')}
-                                </span>
-                              )}
-                              {task.estimatedDuration && (
-                                <span className="flex items-center gap-1">
-                                  <Clock className="h-3 w-3" />
-                                  {task.estimatedDuration}m
-                                </span>
-                              )}
-                              {task.tags.length > 0 && (
-                                <div className="flex gap-1">
-                                  {task.tags.map(tag => (
-                                    <Badge key={tag} variant="outline" className="text-xs">
-                                      {tag}
-                                    </Badge>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-2">
-                            {task.status !== 'completed' && (
-                              <>
-                                <Button
-                                  size="sm"
-                                  variant="default"
-                                  onClick={() => handleMarkDone(task)}
-                                  className="bg-green-600 hover:bg-green-700"
-                                  data-testid={`button-mark-done-${task.id}`}
-                                >
-                                  <CheckCircle2 className="h-3 w-3" />
-                                </Button>
-                                
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => handleRescheduleTask(task)}
-                                  data-testid={`button-reschedule-${task.id}`}
-                                >
-                                  <Calendar className="h-3 w-3" />
-                                </Button>
-                                
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => handleStartPomodoro(task)}
-                                  data-testid={`button-start-pomodoro-${task.id}`}
-                                >
-                                  <Play className="h-3 w-3" />
-                                </Button>
-                              </>
-                            )}
-                            
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleEdit(task)}
-                              data-testid={`button-edit-task-${task.id}`}
-                            >
-                              <Edit3 className="h-3 w-3" />
-                            </Button>
-                            
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => deleteTaskMutation.mutate(task.id)}
-                              disabled={deleteTaskMutation.isPending}
-                              className="text-red-600 hover:text-red-700"
-                              data-testid={`button-delete-task-${task.id}`}
-                            >
-                              <Trash2 className="h-3 w-3" />
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+          {/* All Tasks Display */}
+          <div className="space-y-4">
+            {filteredTasks.length === 0 ? (
+              <Card>
+                <CardContent className="p-8 text-center">
+                  <Circle className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
+                  <h3 className="text-lg font-medium mb-2">No tasks found</h3>
+                  <p className="text-muted-foreground">Create your first task to get started with productivity tracking</p>
                 </CardContent>
               </Card>
-            ))}
+            ) : (
+              filteredTasks.map((task) => (
+                <Card key={task.id} className={`transition-all hover:shadow-md ${
+                  selectedTasks.includes(task.id) ? 'ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-950' : ''
+                } ${
+                  task.status === 'completed' ? 'opacity-75 bg-green-50 dark:bg-green-950' :
+                  task.priority === 'high' ? 'border-l-4 border-l-red-500 bg-red-50 dark:bg-red-950' :
+                  task.priority === 'medium' ? 'border-l-4 border-l-orange-500 bg-orange-50 dark:bg-orange-950' :
+                  'border-l-4 border-l-green-500 bg-green-50 dark:bg-green-950'
+                }`} data-testid={`card-task-${task.id}`}>
+                  <CardContent className="p-6">
+                    <div className="flex items-start gap-4">
+                      {/* Selection Checkbox */}
+                      <Checkbox
+                        checked={selectedTasks.includes(task.id)}
+                        onCheckedChange={() => handleSelectTask(task.id)}
+                        className="mt-1"
+                        data-testid={`checkbox-select-task-${task.id}`}
+                      />
+
+                      {/* Task Completion Checkbox */}
+                      <div className="flex flex-col items-center gap-1">
+                        <Checkbox
+                          checked={task.status === 'completed'}
+                          onCheckedChange={() => handleStatusToggle(task)}
+                          className="h-5 w-5"
+                          data-testid={`checkbox-task-done-${task.id}`}
+                        />
+                        <span className="text-xs text-muted-foreground">Done</span>
+                      </div>
+
+                      {/* Task Content */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-4 mb-3">
+                          <div className="flex-1">
+                            <h3 className={`text-lg font-semibold mb-2 ${
+                              task.status === 'completed' ? 'line-through text-muted-foreground' : ''
+                            }`}>
+                              {task.title}
+                            </h3>
+                            
+                            {task.description && (
+                              <p className="text-sm text-muted-foreground mb-3 leading-relaxed">
+                                {task.description}
+                              </p>
+                            )}
+                          </div>
+                          
+                          {/* Priority Badge */}
+                          <Badge 
+                            variant={task.priority === 'high' ? 'destructive' : task.priority === 'medium' ? 'default' : 'secondary'}
+                            className="text-xs font-medium"
+                          >
+                            {task.priority.toUpperCase()} PRIORITY
+                          </Badge>
+                        </div>
+
+                        {/* Task Metadata */}
+                        <div className="flex flex-wrap items-center gap-4 mb-4 text-sm">
+                          {task.category && (
+                            <div className="flex items-center gap-1">
+                              <FolderOpen className="h-4 w-4 text-muted-foreground" />
+                              <Badge variant="outline" className="text-xs">
+                                {TASK_CATEGORIES.find(c => c.value === task.category)?.label || task.category}
+                              </Badge>
+                            </div>
+                          )}
+                          
+                          {task.dueDate && (
+                            <div className="flex items-center gap-1">
+                              <Calendar className="h-4 w-4 text-muted-foreground" />
+                              <span className="text-muted-foreground">
+                                Due: {format(parseISO(task.dueDate), 'MMM d, yyyy')}
+                              </span>
+                            </div>
+                          )}
+                          
+                          {task.estimatedDuration && (
+                            <div className="flex items-center gap-1">
+                              <Clock className="h-4 w-4 text-muted-foreground" />
+                              <span className="text-muted-foreground">
+                                {task.estimatedDuration} minutes
+                              </span>
+                            </div>
+                          )}
+
+                          <div className="flex items-center gap-1">
+                            <Badge variant="outline" className={`text-xs ${
+                              task.status === 'completed' ? 'bg-green-100 text-green-800' :
+                              task.status === 'in_progress' ? 'bg-blue-100 text-blue-800' :
+                              'bg-gray-100 text-gray-800'
+                            }`}>
+                              {task.status === 'in_progress' ? 'IN PROGRESS' : task.status.toUpperCase()}
+                            </Badge>
+                          </div>
+                        </div>
+
+                        {/* Tags */}
+                        {task.tags.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mb-4">
+                            {task.tags.map(tag => (
+                              <Badge key={tag} variant="secondary" className="text-xs px-2 py-1">
+                                #{tag}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Action Buttons */}
+                        <div className="flex flex-wrap items-center gap-2">
+                          {task.status !== 'completed' && (
+                            <>
+                              <Button
+                                size="sm"
+                                onClick={() => handleMarkDone(task)}
+                                className="bg-green-600 hover:bg-green-700 text-white"
+                                data-testid={`button-mark-done-${task.id}`}
+                              >
+                                <CheckCircle2 className="h-4 w-4 mr-1" />
+                                Mark Done
+                              </Button>
+                              
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleRescheduleTask(task)}
+                                data-testid={`button-reschedule-${task.id}`}
+                              >
+                                <Calendar className="h-4 w-4 mr-1" />
+                                Reschedule
+                              </Button>
+                              
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleStartPomodoro(task)}
+                                className="bg-blue-600 hover:bg-blue-700 text-white"
+                                data-testid={`button-start-pomodoro-${task.id}`}
+                              >
+                                <Play className="h-4 w-4 mr-1" />
+                                Start Pomodoro
+                              </Button>
+                            </>
+                          )}
+                          
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleEdit(task)}
+                            data-testid={`button-edit-${task.id}`}
+                          >
+                            <Edit3 className="h-4 w-4 mr-1" />
+                            Edit
+                          </Button>
+                          
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => deleteTaskMutation.mutate(task.id)}
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                            data-testid={`button-delete-${task.id}`}
+                          >
+                            <Trash2 className="h-4 w-4 mr-1" />
+                            Delete
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
           </div>
 
           {/* Task Dialog */}
