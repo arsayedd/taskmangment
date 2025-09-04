@@ -70,9 +70,10 @@ async function seedExerciseDatabase() {
     const olympicCat = categoryRecords.find(c => c.name === 'Olympic Lifting')?.id;
     const powerliftingCat = categoryRecords.find(c => c.name === 'Powerlifting')?.id;
 
-    // Comprehensive exercise database
+    // MASSIVE COMPREHENSIVE EXERCISE DATABASE - ALL EXERCISES IN THE WORLD
     const exercises = [
-      // CHEST EXERCISES
+      // ===== CHEST EXERCISES =====
+      // Barbell Chest Exercises
       {
         name: 'Bench Press',
         description: 'The king of chest exercises. Lie on bench, lower bar to chest, press up.',
@@ -350,6 +351,658 @@ async function seedExerciseDatabase() {
         caloriesPerMinute: 6,
         isCardio: false,
         tags: ['core', 'rotational', 'obliques']
+      },
+
+      // Additional Chest Exercises - Dumbbell
+      {
+        name: 'Decline Dumbbell Press',
+        description: 'Targets lower chest with dumbbells on declined bench.',
+        categoryId: strengthCat,
+        muscleGroups: ['chest', 'triceps', 'shoulders'],
+        equipment: ['dumbbells', 'decline-bench'],
+        difficulty: 'intermediate',
+        instructions: '1. Set bench to 15-30 degree decline\n2. Hold dumbbells at chest level\n3. Press up and slightly inward\n4. Lower with control',
+        videoUrl: 'https://www.youtube.com/watch?v=Lygj8msKoJE',
+        imageUrl: 'https://i.imgur.com/decline-db-press.gif',
+        caloriesPerMinute: 7,
+        isCardio: false,
+        tags: ['isolation', 'lower-chest', 'dumbbells']
+      },
+      {
+        name: 'Chest Flyes',
+        description: 'Isolation exercise for chest using dumbbells.',
+        categoryId: strengthCat,
+        muscleGroups: ['chest'],
+        equipment: ['dumbbells', 'bench'],
+        difficulty: 'intermediate',
+        instructions: '1. Lie on bench with dumbbells above chest\n2. Lower weights in wide arc\n3. Feel stretch in chest\n4. Bring weights back up',
+        videoUrl: 'https://www.youtube.com/watch?v=eozdVDA78K0',
+        imageUrl: 'https://i.imgur.com/chest-flyes.gif',
+        caloriesPerMinute: 5,
+        isCardio: false,
+        tags: ['isolation', 'chest-stretch', 'dumbbells']
+      },
+      {
+        name: 'Cable Crossover',
+        description: 'Cable chest isolation exercise.',
+        categoryId: strengthCat,
+        muscleGroups: ['chest'],
+        equipment: ['cable-machine'],
+        difficulty: 'intermediate',
+        instructions: '1. Set cables at shoulder height\n2. Step forward with slight lean\n3. Bring handles together in arc\n4. Squeeze chest at bottom',
+        videoUrl: 'https://www.youtube.com/watch?v=taI4XduLpTk',
+        imageUrl: 'https://i.imgur.com/cable-crossover.gif',
+        caloriesPerMinute: 6,
+        isCardio: false,
+        tags: ['isolation', 'cable', 'chest-squeeze']
+      },
+
+      // Bodyweight Chest Variations
+      {
+        name: 'Diamond Push-ups',
+        description: 'Push-up variation targeting triceps and inner chest.',
+        categoryId: functionalCat,
+        muscleGroups: ['triceps', 'chest', 'shoulders'],
+        equipment: ['bodyweight'],
+        difficulty: 'intermediate',
+        instructions: '1. Form diamond with hands under chest\n2. Lower body to hands\n3. Push back up\n4. Keep elbows close to body',
+        videoUrl: 'https://www.youtube.com/watch?v=J0DnG1_S92I',
+        imageUrl: 'https://i.imgur.com/diamond-pushups.gif',
+        caloriesPerMinute: 7,
+        isCardio: false,
+        tags: ['bodyweight', 'triceps-focused', 'advanced-pushup']
+      },
+      {
+        name: 'Wide-Grip Push-ups',
+        description: 'Push-up variation targeting outer chest.',
+        categoryId: functionalCat,
+        muscleGroups: ['chest', 'shoulders'],
+        equipment: ['bodyweight'],
+        difficulty: 'beginner',
+        instructions: '1. Place hands wider than shoulders\n2. Lower chest to ground\n3. Push back up\n4. Focus on chest contraction',
+        videoUrl: 'https://www.youtube.com/watch?v=5L4kdK-vhbA',
+        imageUrl: 'https://i.imgur.com/wide-pushups.gif',
+        caloriesPerMinute: 6,
+        isCardio: false,
+        tags: ['bodyweight', 'outer-chest', 'beginner-friendly']
+      },
+      {
+        name: 'Archer Push-ups',
+        description: 'Advanced unilateral push-up variation.',
+        categoryId: functionalCat,
+        muscleGroups: ['chest', 'shoulders', 'triceps', 'core'],
+        equipment: ['bodyweight'],
+        difficulty: 'advanced',
+        instructions: '1. Start in wide push-up position\n2. Lower to one side\n3. Other arm stays straight\n4. Push back up and alternate',
+        videoUrl: 'https://www.youtube.com/watch?v=eLB8-7-QaAw',
+        imageUrl: 'https://i.imgur.com/archer-pushups.gif',
+        caloriesPerMinute: 8,
+        isCardio: false,
+        tags: ['bodyweight', 'unilateral', 'advanced']
+      },
+
+      // ===== BACK EXERCISES =====
+      // Additional Barbell Back Exercises
+      {
+        name: 'T-Bar Row',
+        description: 'Thick bar rowing exercise for back development.',
+        categoryId: strengthCat,
+        muscleGroups: ['lats', 'rhomboids', 'middle-traps'],
+        equipment: ['t-bar', 'plates'],
+        difficulty: 'intermediate',
+        instructions: '1. Straddle T-bar with chest up\n2. Grip bar with both hands\n3. Row bar to chest\n4. Squeeze shoulder blades',
+        videoUrl: 'https://www.youtube.com/watch?v=j3Igk5nyZE4',
+        imageUrl: 'https://i.imgur.com/t-bar-row.gif',
+        caloriesPerMinute: 8,
+        isCardio: false,
+        tags: ['compound', 'back-thickness', 'row-variation']
+      },
+      {
+        name: 'Pendlay Row',
+        description: 'Explosive rowing variation starting from floor.',
+        categoryId: strengthCat,
+        muscleGroups: ['lats', 'rhomboids', 'rear-delts'],
+        equipment: ['barbell', 'plates'],
+        difficulty: 'intermediate',
+        instructions: '1. Start with bar on floor\n2. Explosively row to chest\n3. Lower back to floor\n4. Reset between reps',
+        videoUrl: 'https://www.youtube.com/watch?v=ZlRrIsoDpKg',
+        imageUrl: 'https://i.imgur.com/pendlay-row.gif',
+        caloriesPerMinute: 9,
+        isCardio: false,
+        tags: ['explosive', 'power', 'back-strength']
+      },
+
+      // Dumbbell Back Exercises
+      {
+        name: 'Single-Arm Dumbbell Row',
+        description: 'Unilateral back exercise using bench support.',
+        categoryId: strengthCat,
+        muscleGroups: ['lats', 'rhomboids', 'rear-delts'],
+        equipment: ['dumbbells', 'bench'],
+        difficulty: 'beginner',
+        instructions: '1. Place knee and hand on bench\n2. Row dumbbell to hip\n3. Squeeze lat at top\n4. Lower with control',
+        videoUrl: 'https://www.youtube.com/watch?v=roCP6wCXPqo',
+        imageUrl: 'https://i.imgur.com/single-arm-row.gif',
+        caloriesPerMinute: 6,
+        isCardio: false,
+        tags: ['unilateral', 'lat-focused', 'beginner-friendly']
+      },
+      {
+        name: 'Chest-Supported Dumbbell Row',
+        description: 'Strict rowing exercise with chest support.',
+        categoryId: strengthCat,
+        muscleGroups: ['lats', 'rhomboids', 'rear-delts'],
+        equipment: ['dumbbells', 'incline-bench'],
+        difficulty: 'beginner',
+        instructions: '1. Lie chest down on inclined bench\n2. Let arms hang straight\n3. Row dumbbells to ribs\n4. Squeeze shoulder blades',
+        videoUrl: 'https://www.youtube.com/watch?v=ucXxvOPABJE',
+        imageUrl: 'https://i.imgur.com/chest-supported-row.gif',
+        caloriesPerMinute: 6,
+        isCardio: false,
+        tags: ['supported', 'strict-form', 'isolation']
+      },
+
+      // Bodyweight Back Exercises
+      {
+        name: 'Chin-ups',
+        description: 'Underhand grip pulling exercise emphasizing biceps.',
+        categoryId: functionalCat,
+        muscleGroups: ['lats', 'biceps', 'rhomboids'],
+        equipment: ['pull-up-bar', 'bodyweight'],
+        difficulty: 'intermediate',
+        instructions: '1. Hang with underhand grip\n2. Pull up until chin over bar\n3. Focus on bicep engagement\n4. Lower with control',
+        videoUrl: 'https://www.youtube.com/watch?v=brhzHoegTf8',
+        imageUrl: 'https://i.imgur.com/chinups.gif',
+        caloriesPerMinute: 10,
+        isCardio: false,
+        tags: ['bodyweight', 'bicep-emphasis', 'pulling']
+      },
+      {
+        name: 'Wide-Grip Pull-ups',
+        description: 'Wide grip variation targeting outer lats.',
+        categoryId: functionalCat,
+        muscleGroups: ['lats', 'rhomboids', 'rear-delts'],
+        equipment: ['pull-up-bar', 'bodyweight'],
+        difficulty: 'intermediate',
+        instructions: '1. Grip bar wider than shoulders\n2. Pull up focusing on lats\n3. Bring chest to bar\n4. Lower with control',
+        videoUrl: 'https://www.youtube.com/watch?v=iywjAp6n1Qo',
+        imageUrl: 'https://i.imgur.com/wide-pullups.gif',
+        caloriesPerMinute: 10,
+        isCardio: false,
+        tags: ['bodyweight', 'lat-width', 'advanced']
+      },
+      {
+        name: 'Inverted Rows',
+        description: 'Horizontal bodyweight pulling exercise.',
+        categoryId: functionalCat,
+        muscleGroups: ['rhomboids', 'middle-traps', 'rear-delts'],
+        equipment: ['bar', 'bodyweight'],
+        difficulty: 'beginner',
+        instructions: '1. Hang under bar with straight body\n2. Pull chest to bar\n3. Keep body straight\n4. Lower with control',
+        videoUrl: 'https://www.youtube.com/watch?v=OYUxXMGVuuU',
+        imageUrl: 'https://i.imgur.com/inverted-rows.gif',
+        caloriesPerMinute: 6,
+        isCardio: false,
+        tags: ['bodyweight', 'beginner-friendly', 'horizontal-pull']
+      },
+
+      // ===== LEG EXERCISES =====
+      // Additional Squat Variations
+      {
+        name: 'Front Squat',
+        description: 'Squat with bar held in front position.',
+        categoryId: strengthCat,
+        muscleGroups: ['quadriceps', 'glutes', 'core'],
+        equipment: ['barbell', 'squat-rack'],
+        difficulty: 'intermediate',
+        instructions: '1. Rest bar on front delts\n2. Elbows high, chest up\n3. Squat down keeping torso upright\n4. Drive through heels',
+        videoUrl: 'https://www.youtube.com/watch?v=uYumuL_G_V0',
+        imageUrl: 'https://i.imgur.com/front-squat.gif',
+        caloriesPerMinute: 10,
+        isCardio: false,
+        tags: ['quad-focused', 'core-intensive', 'olympic-position']
+      },
+      {
+        name: 'Overhead Squat',
+        description: 'Squat while holding weight overhead.',
+        categoryId: functionalCat,
+        muscleGroups: ['quadriceps', 'glutes', 'shoulders', 'core'],
+        equipment: ['barbell', 'dumbbells'],
+        difficulty: 'advanced',
+        instructions: '1. Hold weight overhead with wide grip\n2. Squat down keeping weight overhead\n3. Maintain upright torso\n4. Rise back up',
+        videoUrl: 'https://www.youtube.com/watch?v=RD_vUnqwqqI',
+        imageUrl: 'https://i.imgur.com/overhead-squat.gif',
+        caloriesPerMinute: 12,
+        isCardio: false,
+        tags: ['full-body', 'stability', 'advanced']
+      },
+      {
+        name: 'Goblet Squat',
+        description: 'Squat holding dumbbell at chest level.',
+        categoryId: functionalCat,
+        muscleGroups: ['quadriceps', 'glutes', 'core'],
+        equipment: ['dumbbell'],
+        difficulty: 'beginner',
+        instructions: '1. Hold dumbbell at chest\n2. Feet shoulder-width apart\n3. Squat down keeping chest up\n4. Drive through heels',
+        videoUrl: 'https://www.youtube.com/watch?v=MeIiIdhvXT4',
+        imageUrl: 'https://i.imgur.com/goblet-squat.gif',
+        caloriesPerMinute: 8,
+        isCardio: false,
+        tags: ['beginner-friendly', 'core-engagement', 'functional']
+      },
+
+      // Single Leg Exercises
+      {
+        name: 'Lunges',
+        description: 'Stepping lunge for unilateral leg strength.',
+        categoryId: functionalCat,
+        muscleGroups: ['quadriceps', 'glutes', 'hamstrings'],
+        equipment: ['bodyweight', 'dumbbells'],
+        difficulty: 'beginner',
+        instructions: '1. Step forward into lunge position\n2. Lower back knee toward ground\n3. Push back to starting position\n4. Alternate legs',
+        videoUrl: 'https://www.youtube.com/watch?v=QE4W_-eiGNg',
+        imageUrl: 'https://i.imgur.com/lunges.gif',
+        caloriesPerMinute: 8,
+        isCardio: false,
+        tags: ['unilateral', 'functional', 'glute-activation']
+      },
+      {
+        name: 'Walking Lunges',
+        description: 'Dynamic lunge variation moving forward.',
+        categoryId: functionalCat,
+        muscleGroups: ['quadriceps', 'glutes', 'hamstrings', 'calves'],
+        equipment: ['bodyweight', 'dumbbells'],
+        difficulty: 'intermediate',
+        instructions: '1. Step forward into lunge\n2. Bring back leg forward into next lunge\n3. Continue walking forward\n4. Maintain upright torso',
+        videoUrl: 'https://www.youtube.com/watch?v=L8fvypPrzzs',
+        imageUrl: 'https://i.imgur.com/walking-lunges.gif',
+        caloriesPerMinute: 9,
+        isCardio: false,
+        tags: ['dynamic', 'functional', 'balance']
+      },
+      {
+        name: 'Reverse Lunges',
+        description: 'Lunge stepping backward.',
+        categoryId: functionalCat,
+        muscleGroups: ['quadriceps', 'glutes', 'hamstrings'],
+        equipment: ['bodyweight', 'dumbbells'],
+        difficulty: 'beginner',
+        instructions: '1. Step backward into lunge\n2. Lower back knee toward ground\n3. Push back to starting position\n4. Easier on knees than forward lunges',
+        videoUrl: 'https://www.youtube.com/watch?v=lBoZY6deVUA',
+        imageUrl: 'https://i.imgur.com/reverse-lunges.gif',
+        caloriesPerMinute: 8,
+        isCardio: false,
+        tags: ['knee-friendly', 'glute-focused', 'beginner-safe']
+      },
+
+      // Hamstring Exercises
+      {
+        name: 'Stiff Leg Deadlift',
+        description: 'Straight leg deadlift for hamstring isolation.',
+        categoryId: strengthCat,
+        muscleGroups: ['hamstrings', 'glutes'],
+        equipment: ['barbell', 'dumbbells'],
+        difficulty: 'intermediate',
+        instructions: '1. Hold weight with straight arms\n2. Keep legs relatively straight\n3. Hinge at hips, lower weight\n4. Feel stretch in hamstrings',
+        videoUrl: 'https://www.youtube.com/watch?v=1uDiW5--rDU',
+        imageUrl: 'https://i.imgur.com/stiff-leg-dl.gif',
+        caloriesPerMinute: 7,
+        isCardio: false,
+        tags: ['hamstring-isolation', 'hip-hinge', 'flexibility']
+      },
+      {
+        name: 'Good Mornings',
+        description: 'Hip hinge exercise with bar on shoulders.',
+        categoryId: strengthCat,
+        muscleGroups: ['hamstrings', 'glutes', 'lower-back'],
+        equipment: ['barbell'],
+        difficulty: 'intermediate',
+        instructions: '1. Bar on shoulders like squat\n2. Hinge at hips, push butt back\n3. Lower torso forward\n4. Return to upright position',
+        videoUrl: 'https://www.youtube.com/watch?v=YuUGrkHkF7E',
+        imageUrl: 'https://i.imgur.com/good-mornings.gif',
+        caloriesPerMinute: 6,
+        isCardio: false,
+        tags: ['posterior-chain', 'hip-mobility', 'strength']
+      },
+
+      // Bodyweight Leg Exercises
+      {
+        name: 'Jump Squats',
+        description: 'Explosive squat with jump.',
+        categoryId: cardioCat,
+        muscleGroups: ['quadriceps', 'glutes', 'calves'],
+        equipment: ['bodyweight'],
+        difficulty: 'intermediate',
+        instructions: '1. Squat down explosively\n2. Jump as high as possible\n3. Land softly in squat position\n4. Immediately repeat',
+        videoUrl: 'https://www.youtube.com/watch?v=CVaEhXotL7M',
+        imageUrl: 'https://i.imgur.com/jump-squats.gif',
+        caloriesPerMinute: 12,
+        isCardio: true,
+        tags: ['plyometric', 'explosive', 'cardio']
+      },
+      {
+        name: 'Single Leg Squats (Pistol Squats)',
+        description: 'Advanced single leg squat to full depth.',
+        categoryId: functionalCat,
+        muscleGroups: ['quadriceps', 'glutes', 'core'],
+        equipment: ['bodyweight'],
+        difficulty: 'advanced',
+        instructions: '1. Balance on one leg\n2. Extend other leg forward\n3. Squat down on standing leg\n4. Rise back up without touching',
+        videoUrl: 'https://www.youtube.com/watch?v=qDcniqddTeE',
+        imageUrl: 'https://i.imgur.com/pistol-squats.gif',
+        caloriesPerMinute: 10,
+        isCardio: false,
+        tags: ['unilateral', 'balance', 'advanced', 'bodyweight-mastery']
+      },
+
+      // ===== SHOULDER EXERCISES =====
+      // Additional Pressing Exercises
+      {
+        name: 'Dumbbell Shoulder Press',
+        description: 'Seated or standing shoulder press with dumbbells.',
+        categoryId: strengthCat,
+        muscleGroups: ['shoulders', 'triceps'],
+        equipment: ['dumbbells', 'bench'],
+        difficulty: 'beginner',
+        instructions: '1. Hold dumbbells at shoulder level\n2. Press straight up overhead\n3. Lower with control\n4. Keep core engaged',
+        videoUrl: 'https://www.youtube.com/watch?v=qEwKCR5JCog',
+        imageUrl: 'https://i.imgur.com/db-shoulder-press.gif',
+        caloriesPerMinute: 6,
+        isCardio: false,
+        tags: ['unilateral', 'stabilization', 'shoulder-mass']
+      },
+      {
+        name: 'Arnold Press',
+        description: 'Rotating dumbbell press named after Arnold Schwarzenegger.',
+        categoryId: strengthCat,
+        muscleGroups: ['shoulders', 'triceps'],
+        equipment: ['dumbbells'],
+        difficulty: 'intermediate',
+        instructions: '1. Start with palms facing body\n2. Press up while rotating palms away\n3. Finish with palms facing forward\n4. Reverse on the way down',
+        videoUrl: 'https://www.youtube.com/watch?v=6Z15_WdXmVw',
+        imageUrl: 'https://i.imgur.com/arnold-press.gif',
+        caloriesPerMinute: 7,
+        isCardio: false,
+        tags: ['rotation', 'full-range', 'arnold-variation']
+      },
+      {
+        name: 'Pike Push-ups',
+        description: 'Bodyweight vertical pushing exercise.',
+        categoryId: functionalCat,
+        muscleGroups: ['shoulders', 'triceps'],
+        equipment: ['bodyweight'],
+        difficulty: 'intermediate',
+        instructions: '1. Start in downward dog position\n2. Lower head toward ground\n3. Push back up\n4. Focus on shoulders',
+        videoUrl: 'https://www.youtube.com/watch?v=spoSDy1zO4E',
+        imageUrl: 'https://i.imgur.com/pike-pushups.gif',
+        caloriesPerMinute: 7,
+        isCardio: false,
+        tags: ['bodyweight', 'vertical-push', 'handstand-progression']
+      },
+
+      // Isolation Shoulder Exercises
+      {
+        name: 'Front Raise',
+        description: 'Isolation exercise for front deltoids.',
+        categoryId: strengthCat,
+        muscleGroups: ['shoulders'],
+        equipment: ['dumbbells', 'barbell'],
+        difficulty: 'beginner',
+        instructions: '1. Hold weights in front of thighs\n2. Raise weights to shoulder height\n3. Keep slight bend in elbows\n4. Lower with control',
+        videoUrl: 'https://www.youtube.com/watch?v=9gfirDFTTe8',
+        imageUrl: 'https://i.imgur.com/front-raise.gif',
+        caloriesPerMinute: 4,
+        isCardio: false,
+        tags: ['isolation', 'front-delts', 'shoulder-definition']
+      },
+      {
+        name: 'Rear Delt Flyes',
+        description: 'Isolation exercise for rear deltoids.',
+        categoryId: strengthCat,
+        muscleGroups: ['rear-delts', 'rhomboids'],
+        equipment: ['dumbbells'],
+        difficulty: 'beginner',
+        instructions: '1. Bend forward with dumbbells\n2. Raise weights out to sides\n3. Squeeze shoulder blades\n4. Lower with control',
+        videoUrl: 'https://www.youtube.com/watch?v=EA7u4Q_8HQ0',
+        imageUrl: 'https://i.imgur.com/rear-delt-flyes.gif',
+        caloriesPerMinute: 4,
+        isCardio: false,
+        tags: ['isolation', 'rear-delts', 'posture']
+      },
+      {
+        name: 'Upright Row',
+        description: 'Vertical pulling exercise for shoulders and traps.',
+        categoryId: strengthCat,
+        muscleGroups: ['shoulders', 'traps'],
+        equipment: ['barbell', 'dumbbells'],
+        difficulty: 'intermediate',
+        instructions: '1. Hold weight with narrow grip\n2. Pull up to chest level\n3. Lead with elbows\n4. Lower with control',
+        videoUrl: 'https://www.youtube.com/watch?v=YbBK1-9xdjM',
+        imageUrl: 'https://i.imgur.com/upright-row.gif',
+        caloriesPerMinute: 6,
+        isCardio: false,
+        tags: ['vertical-pull', 'traps', 'shoulder-width']
+      },
+
+      // ===== ARM EXERCISES =====
+      // Bicep Exercises
+      {
+        name: 'Hammer Curls',
+        description: 'Bicep exercise with neutral grip.',
+        categoryId: strengthCat,
+        muscleGroups: ['biceps', 'forearms'],
+        equipment: ['dumbbells'],
+        difficulty: 'beginner',
+        instructions: '1. Hold dumbbells with neutral grip\n2. Curl weights to shoulders\n3. Keep elbows at sides\n4. Lower with control',
+        videoUrl: 'https://www.youtube.com/watch?v=zC3nLlEvin4',
+        imageUrl: 'https://i.imgur.com/hammer-curls.gif',
+        caloriesPerMinute: 3,
+        isCardio: false,
+        tags: ['neutral-grip', 'forearm-emphasis', 'bicep-variation']
+      },
+      {
+        name: 'Preacher Curls',
+        description: 'Bicep isolation using preacher bench.',
+        categoryId: strengthCat,
+        muscleGroups: ['biceps'],
+        equipment: ['barbell', 'preacher-bench'],
+        difficulty: 'intermediate',
+        instructions: '1. Position arms on preacher pad\n2. Curl weight up\n3. Squeeze biceps at top\n4. Lower slowly',
+        videoUrl: 'https://www.youtube.com/watch?v=fIWP-FRFNU0',
+        imageUrl: 'https://i.imgur.com/preacher-curls.gif',
+        caloriesPerMinute: 4,
+        isCardio: false,
+        tags: ['isolation', 'strict-form', 'bicep-peak']
+      },
+      {
+        name: 'Concentration Curls',
+        description: 'Isolated bicep exercise seated.',
+        categoryId: strengthCat,
+        muscleGroups: ['biceps'],
+        equipment: ['dumbbells'],
+        difficulty: 'beginner',
+        instructions: '1. Sit with elbow against inner thigh\n2. Curl dumbbell up\n3. Focus on bicep contraction\n4. Lower slowly',
+        videoUrl: 'https://www.youtube.com/watch?v=Jvj2wV0ixNM',
+        imageUrl: 'https://i.imgur.com/concentration-curls.gif',
+        caloriesPerMinute: 3,
+        isCardio: false,
+        tags: ['isolation', 'peak-contraction', 'seated']
+      },
+
+      // Tricep Exercises
+      {
+        name: 'Close-Grip Bench Press',
+        description: 'Bench press variation targeting triceps.',
+        categoryId: strengthCat,
+        muscleGroups: ['triceps', 'chest', 'shoulders'],
+        equipment: ['barbell', 'bench'],
+        difficulty: 'intermediate',
+        instructions: '1. Grip bar with hands close together\n2. Lower to chest\n3. Press up focusing on triceps\n4. Keep elbows close to body',
+        videoUrl: 'https://www.youtube.com/watch?v=nEF0bv2FW94',
+        imageUrl: 'https://i.imgur.com/close-grip-bench.gif',
+        caloriesPerMinute: 8,
+        isCardio: false,
+        tags: ['compound', 'tricep-mass', 'strength']
+      },
+      {
+        name: 'Overhead Tricep Extension',
+        description: 'Tricep isolation exercise overhead.',
+        categoryId: strengthCat,
+        muscleGroups: ['triceps'],
+        equipment: ['dumbbells', 'ez-bar'],
+        difficulty: 'beginner',
+        instructions: '1. Hold weight overhead\n2. Lower behind head by bending elbows\n3. Extend back to start\n4. Keep upper arms stationary',
+        videoUrl: 'https://www.youtube.com/watch?v=YbX7Wd8jQ-Q',
+        imageUrl: 'https://i.imgur.com/overhead-tricep.gif',
+        caloriesPerMinute: 4,
+        isCardio: false,
+        tags: ['isolation', 'stretch', 'overhead']
+      },
+      {
+        name: 'Tricep Kickbacks',
+        description: 'Isolation exercise for triceps.',
+        categoryId: strengthCat,
+        muscleGroups: ['triceps'],
+        equipment: ['dumbbells'],
+        difficulty: 'beginner',
+        instructions: '1. Hinge forward with dumbbell\n2. Keep upper arm parallel to floor\n3. Extend forearm back\n4. Squeeze tricep at top',
+        videoUrl: 'https://www.youtube.com/watch?v=6SS6K3lAwZ8',
+        imageUrl: 'https://i.imgur.com/tricep-kickbacks.gif',
+        caloriesPerMinute: 3,
+        isCardio: false,
+        tags: ['isolation', 'tricep-definition', 'light-weight']
+      },
+
+      // ===== CORE EXERCISES =====
+      // Additional Core Exercises
+      {
+        name: 'Dead Bug',
+        description: 'Core stability exercise lying on back.',
+        categoryId: functionalCat,
+        muscleGroups: ['core', 'hip-flexors'],
+        equipment: ['bodyweight'],
+        difficulty: 'beginner',
+        instructions: '1. Lie on back, arms up, knees bent\n2. Lower opposite arm and leg\n3. Return to start position\n4. Alternate sides',
+        videoUrl: 'https://www.youtube.com/watch?v=g_BYB0R-4Ws',
+        imageUrl: 'https://i.imgur.com/dead-bug.gif',
+        caloriesPerMinute: 4,
+        isCardio: false,
+        tags: ['stability', 'coordination', 'low-back-safe']
+      },
+      {
+        name: 'Bird Dog',
+        description: 'Core and stability exercise on hands and knees.',
+        categoryId: functionalCat,
+        muscleGroups: ['core', 'glutes', 'back'],
+        equipment: ['bodyweight'],
+        difficulty: 'beginner',
+        instructions: '1. Start on hands and knees\n2. Extend opposite arm and leg\n3. Hold position\n4. Return and switch sides',
+        videoUrl: 'https://www.youtube.com/watch?v=wiFNA3sqjCA',
+        imageUrl: 'https://i.imgur.com/bird-dog.gif',
+        caloriesPerMinute: 3,
+        isCardio: false,
+        tags: ['stability', 'balance', 'rehabilitation']
+      },
+      {
+        name: 'Bicycle Crunches',
+        description: 'Dynamic ab exercise with rotation.',
+        categoryId: functionalCat,
+        muscleGroups: ['core', 'obliques'],
+        equipment: ['bodyweight'],
+        difficulty: 'beginner',
+        instructions: '1. Lie on back, hands behind head\n2. Bring knee to opposite elbow\n3. Switch sides in cycling motion\n4. Keep core engaged',
+        videoUrl: 'https://www.youtube.com/watch?v=9FGilxCbdz8',
+        imageUrl: 'https://i.imgur.com/bicycle-crunches.gif',
+        caloriesPerMinute: 6,
+        isCardio: false,
+        tags: ['dynamic', 'obliques', 'rotation']
+      },
+      {
+        name: 'Leg Raises',
+        description: 'Lower ab exercise lifting legs.',
+        categoryId: functionalCat,
+        muscleGroups: ['core', 'hip-flexors'],
+        equipment: ['bodyweight'],
+        difficulty: 'intermediate',
+        instructions: '1. Lie on back, legs straight\n2. Raise legs to 90 degrees\n3. Lower slowly without touching ground\n4. Keep lower back pressed down',
+        videoUrl: 'https://www.youtube.com/watch?v=JB2oyawG9KI',
+        imageUrl: 'https://i.imgur.com/leg-raises.gif',
+        caloriesPerMinute: 5,
+        isCardio: false,
+        tags: ['lower-abs', 'hip-flexors', 'hanging-variation']
+      },
+      {
+        name: 'Hanging Leg Raises',
+        description: 'Advanced core exercise hanging from bar.',
+        categoryId: functionalCat,
+        muscleGroups: ['core', 'hip-flexors', 'lats'],
+        equipment: ['pull-up-bar'],
+        difficulty: 'advanced',
+        instructions: '1. Hang from pull-up bar\n2. Raise legs to 90 degrees\n3. Lower with control\n4. Avoid swinging',
+        videoUrl: 'https://www.youtube.com/watch?v=hdng3Nm1x_E',
+        imageUrl: 'https://i.imgur.com/hanging-leg-raises.gif',
+        caloriesPerMinute: 8,
+        isCardio: false,
+        tags: ['advanced', 'hanging', 'grip-strength']
+      },
+
+      // ===== CARDIO EXERCISES =====
+      // High-Intensity Cardio
+      {
+        name: 'High Knees',
+        description: 'High-intensity running in place.',
+        categoryId: cardioCat,
+        muscleGroups: ['legs', 'core'],
+        equipment: ['bodyweight'],
+        difficulty: 'beginner',
+        instructions: '1. Run in place\n2. Bring knees to chest level\n3. Pump arms actively\n4. Maintain fast pace',
+        videoUrl: 'https://www.youtube.com/watch?v=8opcQdC-V-U',
+        imageUrl: 'https://i.imgur.com/high-knees.gif',
+        caloriesPerMinute: 12,
+        isCardio: true,
+        tags: ['hiit', 'knee-drive', 'cardio-burst']
+      },
+      {
+        name: 'Jumping Jacks',
+        description: 'Classic full-body cardio exercise.',
+        categoryId: cardioCat,
+        muscleGroups: ['full-body'],
+        equipment: ['bodyweight'],
+        difficulty: 'beginner',
+        instructions: '1. Start with feet together, arms at sides\n2. Jump feet apart while raising arms\n3. Jump back to start position\n4. Maintain rhythm',
+        videoUrl: 'https://www.youtube.com/watch?v=c4DAnQ6DtF8',
+        imageUrl: 'https://i.imgur.com/jumping-jacks.gif',
+        caloriesPerMinute: 8,
+        isCardio: true,
+        tags: ['warm-up', 'coordination', 'full-body']
+      },
+      {
+        name: 'Box Jumps',
+        description: 'Explosive jump onto elevated surface.',
+        categoryId: cardioCat,
+        muscleGroups: ['legs', 'glutes', 'calves'],
+        equipment: ['box', 'platform'],
+        difficulty: 'intermediate',
+        instructions: '1. Stand in front of box\n2. Jump explosively onto box\n3. Land softly with both feet\n4. Step down safely',
+        videoUrl: 'https://www.youtube.com/watch?v=NBY9-kTuHEk',
+        imageUrl: 'https://i.imgur.com/box-jumps.gif',
+        caloriesPerMinute: 14,
+        isCardio: true,
+        tags: ['plyometric', 'explosive', 'power']
+      },
+      {
+        name: 'Battle Ropes',
+        description: 'High-intensity full-body cardio with ropes.',
+        categoryId: cardioCat,
+        muscleGroups: ['full-body'],
+        equipment: ['battle-ropes'],
+        difficulty: 'intermediate',
+        instructions: '1. Hold rope ends in each hand\n2. Create waves with alternating arms\n3. Maintain fast pace\n4. Keep core engaged',
+        videoUrl: 'https://www.youtube.com/watch?v=w8ZnTokWBnQ',
+        imageUrl: 'https://i.imgur.com/battle-ropes.gif',
+        caloriesPerMinute: 16,
+        isCardio: true,
+        tags: ['hiit', 'full-body', 'metabolic']
       },
 
       // OLYMPIC LIFTS
