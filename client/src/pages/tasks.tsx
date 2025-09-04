@@ -89,7 +89,7 @@ export default function Tasks() {
     title: '',
     description: '',
     priority: 'medium' as 'high' | 'medium' | 'low',
-    category: '',
+    category: 'work',
     project: '',
     tags: [] as string[],
     dueDate: '',
@@ -245,7 +245,7 @@ export default function Tasks() {
       title: '',
       description: '',
       priority: 'medium',
-      category: '',
+      category: 'work', // Set default instead of empty string
       project: '',
       tags: [],
       dueDate: '',
@@ -614,7 +614,7 @@ export default function Tasks() {
                                 {task.title}
                               </span>
                               
-                              {task.category && (
+                              {task.category && task.category.trim() !== '' && (
                                 <Badge 
                                   variant="outline" 
                                   className={`text-xs ${TASK_CATEGORIES.find(c => c.value === task.category)?.color} text-white border-none`}
@@ -753,8 +753,8 @@ export default function Tasks() {
 
                   <div>
                     <Label>Category</Label>
-                    <Select value={taskForm.category} onValueChange={(value) => 
-                      setTaskForm({ ...taskForm, category: value })
+                    <Select value={taskForm.category || 'work'} onValueChange={(value) => 
+                      setTaskForm({ ...taskForm, category: value || 'work' })
                     }>
                       <SelectTrigger data-testid="select-task-category">
                         <SelectValue placeholder="Select category" />
