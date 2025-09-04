@@ -254,8 +254,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/tasks', requireAuth, async (req, res) => {
     try {
       const userId = req.user!.id;
-      const taskData = insertTaskSchema.parse({ ...req.body, userId });
+      // Convert date strings to Date objects before validation
+      const processedData = { ...req.body, userId };
+      if (processedData.dueDate && typeof processedData.dueDate === 'string') {
+        processedData.dueDate = new Date(processedData.dueDate);
+      }
+      const taskData = insertTaskSchema.parse(processedData);
       const task = await storage.createTask(taskData);
+      
+      // Create notification for new task
+      await notificationService.createNotification({
+        type: 'task',
+        title: 'New Task Created',
+        description: `Task "${taskData.title}" has been added to your list.`,
+        userId,
+        priority: taskData.priority === 'high' ? 'high' : 'medium',
+        actionUrl: '/tasks',
+        actionText: 'View Tasks',
+        relatedEntityId: task.id,
+        relatedEntityType: 'task',
+        source: 'system'
+      });
+      
       res.json(task);
     } catch (error) {
       console.error("Error creating task:", error);
@@ -301,8 +321,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/meetings', requireAuth, async (req: any, res) => {
     try {
       const userId = req.user!.id;
-      const meetingData = insertMeetingSchema.parse({ ...req.body, userId });
+      // Convert date strings to Date objects before validation
+      const processedData = { ...req.body, userId };
+      if (processedData.startTime && typeof processedData.startTime === 'string') {
+        processedData.startTime = new Date(processedData.startTime);
+      }
+      if (processedData.endTime && typeof processedData.endTime === 'string') {
+        processedData.endTime = new Date(processedData.endTime);
+      }
+      if (processedData.reminderTime && typeof processedData.reminderTime === 'string') {
+        processedData.reminderTime = new Date(processedData.reminderTime);
+      }
+      
+      const meetingData = insertMeetingSchema.parse(processedData);
       const meeting = await storage.createMeeting(meetingData);
+      
+      // Create notification for new meeting
+      await notificationService.createNotification({
+        type: 'meeting',
+        title: 'New Meeting Scheduled',
+        description: `Meeting "${meetingData.title}" has been scheduled.`,
+        userId,
+        priority: 'medium',
+        actionUrl: '/meetings',
+        actionText: 'View Meeting',
+        relatedEntityId: meeting.id,
+        relatedEntityType: 'meeting',
+        source: 'system'
+      });
+      
       res.json(meeting);
     } catch (error) {
       console.error("Error creating meeting:", error);

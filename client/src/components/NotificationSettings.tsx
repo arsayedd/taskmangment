@@ -29,7 +29,10 @@ export default function NotificationSettings() {
   // Fetch current preferences
   const { data: preferences, isLoading } = useQuery<NotificationPreferences>({
     queryKey: ['/api/notifications/preferences'],
-    queryFn: async () => await apiRequest('/api/notifications/preferences', 'GET'),
+    queryFn: async () => {
+      const response = await apiRequest('/api/notifications/preferences', 'GET');
+      return response as NotificationPreferences;
+    },
   });
 
   // Update preferences
