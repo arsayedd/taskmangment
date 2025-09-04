@@ -495,36 +495,175 @@ export default function Fitness() {
                   Add Exercise
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-2xl">
+              <DialogContent className="max-w-4xl max-h-[80vh]">
                 <DialogHeader>
-                  <DialogTitle>Add Exercise</DialogTitle>
+                  <DialogTitle>Add Exercise to Workout</DialogTitle>
+                  <div className="text-sm text-muted-foreground">
+                    Choose from {filteredExercises.length} exercises in our comprehensive database
+                  </div>
                 </DialogHeader>
-                <div className="grid grid-cols-1 gap-4 max-h-96 overflow-y-auto">
-                  {exercises.map((exercise) => (
-                    <div key={exercise.id} className="flex items-center justify-between p-3 border rounded-lg">
+                
+                {/* Exercise Search and Filter */}
+                <div className="space-y-4 pb-4 border-b">
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        placeholder="Search exercises by name, muscle, equipment..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="pl-10"
+                        data-testid="input-exercise-search"
+                      />
+                    </div>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setFilterCategory('all');
+                        setFilterMuscleGroup('all');
+                        setFilterEquipment('all');
+                      }}
+                    >
+                      Clear
+                    </Button>
+                  </div>
+                  
+                  <div className="flex gap-2">
+                    <Select value={filterMuscleGroup} onValueChange={setFilterMuscleGroup}>
+                      <SelectTrigger className="w-40">
+                        <SelectValue placeholder="Muscle Group" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Muscles</SelectItem>
+                        <SelectItem value="chest">Chest</SelectItem>
+                        <SelectItem value="back">Back</SelectItem>
+                        <SelectItem value="legs">Legs</SelectItem>
+                        <SelectItem value="shoulders">Shoulders</SelectItem>
+                        <SelectItem value="arms">Arms</SelectItem>
+                        <SelectItem value="core">Core</SelectItem>
+                        <SelectItem value="full-body">Full Body</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    
+                    <Select value={filterEquipment} onValueChange={setFilterEquipment}>
+                      <SelectTrigger className="w-36">
+                        <SelectValue placeholder="Equipment" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Equipment</SelectItem>
+                        <SelectItem value="bodyweight">Bodyweight</SelectItem>
+                        <SelectItem value="gym">Gym Equipment</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    
+                    <Select value={filterCategory} onValueChange={setFilterCategory}>
+                      <SelectTrigger className="w-40">
+                        <SelectValue placeholder="Category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Categories</SelectItem>
+                        <SelectItem value="strength">Strength</SelectItem>
+                        <SelectItem value="cardio">Cardio</SelectItem>
+                        <SelectItem value="functional">Functional</SelectItem>
+                        <SelectItem value="flexibility">Flexibility</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                
+                {/* Exercise List */}
+                <div className="grid grid-cols-1 gap-3 max-h-96 overflow-y-auto">
+                  {filteredExercises.map((exercise) => (
+                    <div key={exercise.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800">
                       <div className="flex-1">
-                        <h4 className="font-medium">{exercise.name}</h4>
-                        <div className="flex gap-1 mt-1">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <h4 className="font-medium">{exercise.name}</h4>
+                            <p className="text-sm text-muted-foreground mt-1">{exercise.description}</p>
+                          </div>
+                          <Badge variant={exercise.difficulty === 'beginner' ? 'secondary' : 
+                                        exercise.difficulty === 'intermediate' ? 'default' : 'destructive'} 
+                                 className="ml-2">
+                            {exercise.difficulty}
+                          </Badge>
+                        </div>
+                        
+                        {/* Muscle Groups */}
+                        <div className="flex flex-wrap gap-1 mt-2">
                           {exercise.muscleGroups?.map((muscle) => (
-                            <Badge key={muscle} variant="outline" className="text-xs">
+                            <Badge key={muscle} variant="outline" className={`text-xs ${getMuscleGroupColor(muscle)}`}>
                               {muscle}
                             </Badge>
                           ))}
                         </div>
-                        <p className="text-sm text-muted-foreground mt-1">{exercise.description}</p>
+                        
+                        {/* Equipment */}
+                        <div className="flex flex-wrap gap-1 mt-1">
+                          {exercise.equipment?.map((eq) => (
+                            <Badge key={eq} variant="secondary" className="text-xs">
+                              {eq.replace('-', ' ')}
+                            </Badge>
+                          ))}
+                        </div>
+                        
+                        {/* Stats */}
+                        <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+                          <span>{exercise.caloriesPerMinute || 0} cal/min</span>
+                          <span>{exercise.isCardio ? 'Cardio' : 'Strength'}</span>
+                          {exercise.videoUrl && (
+                            <div className="flex items-center gap-1">
+                              <Youtube className="h-3 w-3 text-red-600" />
+                              <span>Video Available</span>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                      <Button 
-                        size="sm"
-                        onClick={() => {
-                          addExerciseToWorkout(exercise);
-                          setIsExerciseDialogOpen(false);
-                        }}
-                      >
-                        <Plus className="h-4 w-4 mr-1" />
-                        Add
-                      </Button>
+                      
+                      <div className="flex gap-2 ml-4">
+                        {exercise.videoUrl && (
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={() => window.open(exercise.videoUrl, '_blank')}
+                            className="text-red-600 hover:text-red-700"
+                          >
+                            <Youtube className="h-4 w-4" />
+                          </Button>
+                        )}
+                        
+                        <Button 
+                          size="sm"
+                          onClick={() => {
+                            addExerciseToWorkout(exercise);
+                            setIsExerciseDialogOpen(false);
+                          }}
+                          className="bg-blue-600 hover:bg-blue-700"
+                        >
+                          <Plus className="h-4 w-4 mr-1" />
+                          Add
+                        </Button>
+                      </div>
                     </div>
                   ))}
+                  
+                  {filteredExercises.length === 0 && (
+                    <div className="text-center py-8">
+                      <Search className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+                      <h3 className="text-lg font-medium mb-2">No exercises found</h3>
+                      <p className="text-muted-foreground">Try adjusting your search or filters</p>
+                    </div>
+                  )}
+                </div>
+                
+                <div className="flex justify-between items-center pt-4 border-t">
+                  <div className="text-sm text-muted-foreground">
+                    Showing {filteredExercises.length} exercises
+                  </div>
+                  <Button variant="outline" onClick={() => setIsExerciseDialogOpen(false)}>
+                    Close
+                  </Button>
                 </div>
               </DialogContent>
             </Dialog>
