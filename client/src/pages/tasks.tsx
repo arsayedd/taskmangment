@@ -471,12 +471,11 @@ export default function Tasks() {
   return (
     <div className="flex h-screen bg-background" data-testid="page-tasks">
       <Sidebar />
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
         
         <main className="flex-1 overflow-y-auto bg-muted/10">
-          <div className="h-full overflow-y-auto">
-            <div className="p-6 space-y-6">
+          <div className="max-w-full p-6 space-y-6">
               {/* Header with Smart Scheduling */}
               <div className="mb-8">
             <div className="flex justify-between items-start mb-4">
@@ -1191,7 +1190,6 @@ export default function Tasks() {
               </form>
             </DialogContent>
           </Dialog>
-            </div>
           </div>
         </main>
       </div>

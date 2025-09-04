@@ -440,10 +440,11 @@ export default function Meetings() {
   return (
     <div className="flex h-screen bg-background" data-testid="page-meetings">
       <Sidebar />
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
         
-        <main className="flex-1 overflow-y-auto p-6">
+        <main className="flex-1 overflow-y-auto bg-muted/10">
+          <div className="max-w-full p-6 space-y-6">
           {/* Header */}
           <div className="mb-8">
             <div className="flex justify-between items-start mb-4">
@@ -1035,6 +1036,7 @@ export default function Meetings() {
               </form>
             </DialogContent>
           </Dialog>
+          </div>
         </main>
       </div>
     </div>
