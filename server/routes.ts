@@ -908,34 +908,132 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = (req.user as any)?.claims?.sub;
       const timeRange = req.query.timeRange || 'week';
 
-      // Mock time analytics data - in a real app, this would be calculated from actual data
+      // Calculate date range
+      const now = new Date();
+      let startDate: Date, endDate: Date = now;
+      
+      switch (timeRange) {
+        case 'today':
+          startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          break;
+        case 'week':
+          startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+          break;
+        case 'month':
+          startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+          break;
+        case 'quarter':
+          startDate = new Date(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3, 1);
+          break;
+        default:
+          startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      }
+
+      // Get user data for real analytics
+      const tasks = await storage.getTasks(userId);
+      const meetings = await storage.getMeetings(userId);
+      const notes = await storage.getNotes(userId);
+
+      // Calculate hourly distribution from actual data
+      const hourlyDistribution = Array.from({ length: 24 }, (_, hour) => {
+        const tasksInHour = tasks.filter(task => {
+          if (!task.dueDate) return false;
+          const taskDate = new Date(task.dueDate);
+          return taskDate.getHours() === hour && taskDate >= startDate && taskDate <= endDate;
+        }).length;
+        
+        const meetingsInHour = meetings.filter(meeting => {
+          if (!meeting.startTime) return false;
+          const meetingDate = new Date(meeting.startTime);
+          return meetingDate.getHours() === hour && meetingDate >= startDate && meetingDate <= endDate;
+        }).length;
+        
+        const notesInHour = notes.filter(note => {
+          if (!note.createdAt) return false;
+          const noteDate = new Date(note.createdAt);
+          return noteDate.getHours() === hour && noteDate >= startDate && noteDate <= endDate;
+        }).length;
+        
+        return { hour, tasks: tasksInHour, meetings: meetingsInHour, notes: notesInHour };
+      }).filter(item => item.tasks > 0 || item.meetings > 0 || item.notes > 0);
+
+      // Calculate daily trends from actual data
+      const dailyTrends = [];
+      for (let i = 6; i >= 0; i--) {
+        const date = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+        const dayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+        
+        const dayTasks = tasks.filter(task => 
+          task.dueDate && new Date(task.dueDate) >= dayStart && new Date(task.dueDate) < dayEnd
+        );
+        const completedTasks = dayTasks.filter(task => task.status === 'completed');
+        
+        const productivity = dayTasks.length > 0 ? (completedTasks.length / dayTasks.length) * 100 : 0;
+        const burnoutRisk = Math.max(0, Math.min(100, 100 - productivity + (dayTasks.length > 10 ? 20 : 0)));
+        
+        dailyTrends.push({
+          date: date.toISOString().split('T')[0],
+          productivity: Math.round(productivity),
+          burnoutRisk: Math.round(burnoutRisk)
+        });
+      }
+
+      // Calculate weekly comparison
+      const thisWeekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      const lastWeekStart = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
+      const twoWeeksStart = new Date(now.getTime() - 21 * 24 * 60 * 60 * 1000);
+      
+      const thisWeekTasks = tasks.filter(task => 
+        task.dueDate && new Date(task.dueDate) >= thisWeekStart
+      );
+      const lastWeekTasks = tasks.filter(task => 
+        task.dueDate && new Date(task.dueDate) >= lastWeekStart && new Date(task.dueDate) < thisWeekStart
+      );
+      const twoWeeksAgoTasks = tasks.filter(task => 
+        task.dueDate && new Date(task.dueDate) >= twoWeeksStart && new Date(task.dueDate) < lastWeekStart
+      );
+      
+      const weeklyComparison = [
+        { 
+          week: 'This Week', 
+          completed: thisWeekTasks.filter(t => t.status === 'completed').length, 
+          created: thisWeekTasks.length 
+        },
+        { 
+          week: 'Last Week', 
+          completed: lastWeekTasks.filter(t => t.status === 'completed').length, 
+          created: lastWeekTasks.length 
+        },
+        { 
+          week: '2 Weeks Ago', 
+          completed: twoWeeksAgoTasks.filter(t => t.status === 'completed').length, 
+          created: twoWeeksAgoTasks.length 
+        },
+      ];
+
+      // Calculate category breakdown from tasks
+      const categoryTotals = tasks.reduce((acc, task) => {
+        const category = task.category || 'Uncategorized';
+        acc[category] = (acc[category] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>);
+      
+      const totalTasks = tasks.length;
+      const categoryBreakdown = Object.entries(categoryTotals)
+        .map(([category, count]) => ({
+          category,
+          time: count * 30, // Estimated 30 minutes per task
+          percentage: totalTasks > 0 ? Math.round((count / totalTasks) * 100) : 0
+        }))
+        .sort((a, b) => b.time - a.time)
+        .slice(0, 6); // Top 6 categories
+
       const timeAnalytics = {
-        hourlyDistribution: [
-          { hour: 9, tasks: 8, meetings: 2, notes: 3 },
-          { hour: 10, tasks: 12, meetings: 1, notes: 5 },
-          { hour: 11, tasks: 15, meetings: 3, notes: 2 },
-          { hour: 14, tasks: 10, meetings: 2, notes: 4 },
-          { hour: 15, tasks: 18, meetings: 1, notes: 6 },
-          { hour: 16, tasks: 14, meetings: 2, notes: 3 },
-        ],
-        dailyTrends: [
-          { date: '2024-01-01', productivity: 85, burnoutRisk: 20 },
-          { date: '2024-01-02', productivity: 92, burnoutRisk: 15 },
-          { date: '2024-01-03', productivity: 78, burnoutRisk: 35 },
-          { date: '2024-01-04', productivity: 95, burnoutRisk: 10 },
-          { date: '2024-01-05', productivity: 88, burnoutRisk: 25 },
-        ],
-        weeklyComparison: [
-          { week: 'This Week', completed: 47, created: 52 },
-          { week: 'Last Week', completed: 38, created: 45 },
-          { week: '2 Weeks Ago', completed: 42, created: 48 },
-        ],
-        categoryBreakdown: [
-          { category: 'Development', time: 240, percentage: 45 },
-          { category: 'Meetings', time: 120, percentage: 22 },
-          { category: 'Planning', time: 90, percentage: 17 },
-          { category: 'Learning', time: 85, percentage: 16 },
-        ],
+        hourlyDistribution,
+        dailyTrends,
+        weeklyComparison,
+        categoryBreakdown,
       };
 
       res.json(timeAnalytics);

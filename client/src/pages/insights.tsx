@@ -1,5 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect, useState } from "react";
 import { isUnauthorizedError } from "@/lib/authUtils";
@@ -39,7 +39,8 @@ import {
   Star,
   ArrowUp,
   ArrowDown,
-  Minus
+  Minus,
+  Settings
 } from "lucide-react";
 import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays, subWeeks, subMonths } from "date-fns";
 
@@ -87,8 +88,13 @@ interface StreakData {
 export default function Insights() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading } = useAuth();
+  const queryClient = useQueryClient();
   const [timeRange, setTimeRange] = useState('week');
   const [selectedMetric, setSelectedMetric] = useState('productivity');
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [showCustomization, setShowCustomization] = useState(false);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
 
   // Auth check
   useEffect(() => {
@@ -230,6 +236,69 @@ export default function Insights() {
   const displayAIInsights = aiInsights || mockAIInsights;
   const displayStreaks = streaks || mockStreaks;
 
+  // Refresh data function
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["/api/analytics/productivity"] }),
+        queryClient.invalidateQueries({ queryKey: ["/api/analytics/time"] }),
+        queryClient.invalidateQueries({ queryKey: ["/api/analytics/ai-insights"] }),
+        queryClient.invalidateQueries({ queryKey: ["/api/analytics/streaks"] }),
+      ]);
+      toast({
+        title: "Data refreshed",
+        description: "Analytics data has been updated with the latest information.",
+      });
+    } catch (error) {
+      toast({
+        title: "Refresh failed",
+        description: "Could not refresh analytics data. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  // Export data function
+  const handleExport = async () => {
+    setIsExporting(true);
+    try {
+      const exportData = {
+        timeRange,
+        generatedAt: new Date().toISOString(),
+        metrics: displayMetrics,
+        timeAnalytics: displayTimeAnalytics,
+        aiInsights: displayAIInsights,
+        streaks: displayStreaks,
+      };
+
+      const dataStr = JSON.stringify(exportData, null, 2);
+      const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+      
+      const exportFileDefaultName = `productivity-report-${timeRange}-${format(new Date(), 'yyyy-MM-dd')}.json`;
+      
+      const linkElement = document.createElement('a');
+      linkElement.setAttribute('href', dataUri);
+      linkElement.setAttribute('download', exportFileDefaultName);
+      linkElement.click();
+
+      toast({
+        title: "Report exported",
+        description: "Your productivity report has been downloaded.",
+      });
+    } catch (error) {
+      toast({
+        title: "Export failed",
+        description: "Could not export report. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   const getTrendIcon = (current: number, previous: number) => {
     if (current > previous) return <ArrowUp className="h-4 w-4 text-green-500" />;
     if (current < previous) return <ArrowDown className="h-4 w-4 text-red-500" />;
@@ -296,18 +365,125 @@ export default function Insights() {
                   </SelectContent>
                 </Select>
                 
-                <Button variant="outline" data-testid="button-refresh">
-                  <RefreshCw className="h-4 w-4 mr-2" />
-                  Refresh
+                <Button 
+                  variant="outline" 
+                  onClick={handleRefresh}
+                  disabled={isRefreshing}
+                  data-testid="button-refresh"
+                >
+                  <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
+                  {isRefreshing ? 'Refreshing...' : 'Refresh'}
                 </Button>
                 
-                <Button variant="outline" data-testid="button-export">
+                <Button 
+                  variant="outline" 
+                  onClick={handleExport}
+                  disabled={isExporting}
+                  data-testid="button-export"
+                >
                   <Download className="h-4 w-4 mr-2" />
-                  Export Report
+                  {isExporting ? 'Exporting...' : 'Export Report'}
+                </Button>
+                
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowCustomization(!showCustomization)}
+                  data-testid="button-customize"
+                >
+                  <Settings className="h-4 w-4 mr-2" />
+                  Customize
                 </Button>
               </div>
             </div>
           </div>
+
+          {/* Customization Panel */}
+          {showCustomization && (
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Settings className="h-5 w-5" />
+                  Analytics Customization
+                </CardTitle>
+                <CardDescription>Customize your analytics view and set productivity goals</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {/* Category Filter */}
+                  <div>
+                    <Label className="text-sm font-medium mb-2 block">Filter by Categories</Label>
+                    <div className="space-y-2">
+                      {displayTimeAnalytics.categoryBreakdown.map((category) => (
+                        <div key={category.category} className="flex items-center space-x-2">
+                          <input
+                            type="checkbox"
+                            id={category.category}
+                            checked={selectedCategories.length === 0 || selectedCategories.includes(category.category)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setSelectedCategories(prev => [...prev.filter(c => c !== category.category), category.category]);
+                              } else {
+                                setSelectedCategories(prev => prev.filter(c => c !== category.category));
+                              }
+                            }}
+                            className="rounded"
+                          />
+                          <label htmlFor={category.category} className="text-sm">{category.category}</label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  {/* Productivity Goals */}
+                  <div>
+                    <Label className="text-sm font-medium mb-2 block">Productivity Goals</Label>
+                    <div className="space-y-3">
+                      <div>
+                        <Label htmlFor="completionGoal" className="text-xs">Task Completion Rate (%)</Label>
+                        <Input id="completionGoal" type="number" placeholder="90" min="0" max="100" />
+                      </div>
+                      <div>
+                        <Label htmlFor="focusGoal" className="text-xs">Daily Focus Time (hours)</Label>
+                        <Input id="focusGoal" type="number" placeholder="6" min="0" max="24" />
+                      </div>
+                      <Button size="sm" variant="outline" className="w-full">
+                        Save Goals
+                      </Button>
+                    </div>
+                  </div>
+                  
+                  {/* Display Options */}
+                  <div>
+                    <Label className="text-sm font-medium mb-2 block">Display Options</Label>
+                    <div className="space-y-2">
+                      <div className="flex items-center space-x-2">
+                        <input type="checkbox" id="showTrends" defaultChecked className="rounded" />
+                        <label htmlFor="showTrends" className="text-sm">Show trend indicators</label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <input type="checkbox" id="showPredictions" defaultChecked className="rounded" />
+                        <label htmlFor="showPredictions" className="text-sm">Show AI predictions</label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <input type="checkbox" id="showComparisons" defaultChecked className="rounded" />
+                        <label htmlFor="showComparisons" className="text-sm">Show period comparisons</label>
+                      </div>
+                      <Select defaultValue="standard">
+                        <SelectTrigger className="w-full mt-2">
+                          <SelectValue placeholder="Chart style" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="standard">Standard Charts</SelectItem>
+                          <SelectItem value="minimal">Minimal View</SelectItem>
+                          <SelectItem value="detailed">Detailed Analytics</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           <Tabs defaultValue="overview" className="space-y-6">
             <TabsList className="grid w-full grid-cols-5">
