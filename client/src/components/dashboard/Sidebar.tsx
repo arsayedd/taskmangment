@@ -159,18 +159,6 @@ export default function Sidebar() {
             <span>Course Management</span>
           </Link>
 
-          <Link 
-            to="/ai-coach"
-            className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
-              location === '/ai-coach' 
-                ? 'bg-primary text-primary-foreground' 
-                : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-            }`}
-            data-testid="nav-ai-coach"
-          >
-            <i className="fas fa-brain w-5"></i>
-            <span>AI Life Coach</span>
-          </Link>
 
           <Link 
             to="/pomodoro-history"

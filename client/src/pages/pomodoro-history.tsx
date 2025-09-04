@@ -134,6 +134,18 @@ export default function PomodoroHistory() {
       </div>
 
       {/* Statistics Overview */}
+      <div className="mb-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 bg-orange-100 dark:bg-orange-900/20 rounded-lg">
+            <span className="text-xl">🍅</span>
+          </div>
+          <div>
+            <h2 className="text-xl font-semibold text-foreground">Pomodoro History & Analytics</h2>
+            <p className="text-sm text-muted-foreground">Track your focus sessions and productivity patterns</p>
+          </div>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <Card data-testid="card-total-sessions">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

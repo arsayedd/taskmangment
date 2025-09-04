@@ -21,7 +21,6 @@ import Pomodoro from "@/pages/pomodoro";
 import Courses from "@/pages/courses";
 import Kanban from "@/pages/kanban";
 import Habits from "@/pages/habits";
-import AICoach from "@/pages/ai-coach";
 import Insights from "@/pages/insights";
 import AIAssistant from "@/pages/ai-assistant";
 
@@ -50,7 +49,6 @@ function Router() {
           <Route path="/courses" component={Courses} />
           <Route path="/kanban" component={Kanban} />
           <Route path="/habits" component={Habits} />
-          <Route path="/ai-coach" component={AICoach} />
           <Route path="/insights" component={Insights} />
           <Route path="/ai-assistant" component={AIAssistant} />
           <Route path="/settings" component={Settings} />
