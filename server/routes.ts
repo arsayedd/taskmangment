@@ -1198,6 +1198,326 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Nutrition API Routes
+  app.get('/api/nutrition/goals', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.id;
+      // Return mock data for now
+      res.json({
+        id: '1',
+        userId,
+        goalType: 'maintenance',
+        targetCalories: 2000,
+        targetProtein: 150,
+        targetCarbs: 200,
+        targetFat: 65,
+        currentWeight: 70.0,
+        targetWeight: 68.0,
+        height: 175.0,
+        age: 30,
+        gender: 'male',
+        activityLevel: 'moderate'
+      });
+    } catch (error) {
+      console.error('Error fetching nutrition goals:', error);
+      res.status(500).json({ error: 'Failed to fetch nutrition goals' });
+    }
+  });
+
+  app.get('/api/nutrition/daily-summary', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.id;
+      const date = req.query.date as string || new Date().toISOString().split('T')[0];
+      
+      // Return mock daily summary data
+      res.json({
+        date,
+        totalCalories: 1650,
+        totalProtein: 120,
+        totalCarbs: 180,
+        totalFat: 55,
+        targetCalories: 2000,
+        targetProtein: 150,
+        targetCarbs: 200,
+        targetFat: 65
+      });
+    } catch (error) {
+      console.error('Error fetching daily summary:', error);
+      res.status(500).json({ error: 'Failed to fetch daily summary' });
+    }
+  });
+
+  app.get('/api/nutrition/meals', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.id;
+      
+      // Return mock meals data
+      res.json([
+        {
+          id: '1',
+          userId,
+          name: 'Greek Yogurt with Berries',
+          description: 'Protein-rich breakfast with antioxidants',
+          calories: 250,
+          protein: 20,
+          carbs: 25,
+          fat: 8,
+          fiber: 4,
+          portionSize: 200,
+          mealType: 'breakfast',
+          isFavorite: true,
+          tags: ['high-protein', 'quick']
+        },
+        {
+          id: '2',
+          userId,
+          name: 'Grilled Chicken Salad',
+          description: 'Lean protein with mixed vegetables',
+          calories: 350,
+          protein: 35,
+          carbs: 15,
+          fat: 12,
+          fiber: 8,
+          portionSize: 300,
+          mealType: 'lunch',
+          isFavorite: false,
+          tags: ['low-carb', 'healthy']
+        }
+      ]);
+    } catch (error) {
+      console.error('Error fetching meals:', error);
+      res.status(500).json({ error: 'Failed to fetch meals' });
+    }
+  });
+
+  app.get('/api/nutrition/logs/:date', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.id;
+      const { date } = req.params;
+      
+      // Return mock nutrition logs
+      res.json([
+        {
+          id: '1',
+          userId,
+          mealId: '1',
+          logDate: date,
+          quantity: 1.0,
+          actualCalories: 250,
+          actualProtein: 20,
+          actualCarbs: 25,
+          actualFat: 8,
+          mealTime: '08:30'
+        }
+      ]);
+    } catch (error) {
+      console.error('Error fetching nutrition logs:', error);
+      res.status(500).json({ error: 'Failed to fetch nutrition logs' });
+    }
+  });
+
+  // Fitness API Routes
+  app.get('/api/fitness/workout-templates', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.id;
+      
+      // Return mock workout templates
+      res.json([
+        {
+          id: '1',
+          userId,
+          name: 'Push Day',
+          description: 'Chest, shoulders, and triceps workout',
+          category: 'strength',
+          estimatedDuration: 75,
+          difficulty: 'intermediate',
+          muscleGroups: ['chest', 'shoulders', 'arms'],
+          exercises: [
+            {
+              exerciseId: '1',
+              exerciseName: 'Bench Press',
+              sets: 4,
+              reps: 8,
+              weight: 80,
+              restTime: 120
+            },
+            {
+              exerciseId: '2', 
+              exerciseName: 'Shoulder Press',
+              sets: 3,
+              reps: 10,
+              weight: 25,
+              restTime: 90
+            }
+          ],
+          usageCount: 5,
+          tags: ['strength', 'upper-body']
+        },
+        {
+          id: '2',
+          userId,
+          name: 'Full Body Circuit',
+          description: 'High-intensity full body workout',
+          category: 'mixed',
+          estimatedDuration: 45,
+          difficulty: 'beginner',
+          muscleGroups: ['full-body'],
+          exercises: [
+            {
+              exerciseId: '3',
+              exerciseName: 'Burpees',
+              sets: 3,
+              reps: 10,
+              restTime: 60
+            }
+          ],
+          usageCount: 12,
+          tags: ['cardio', 'hiit']
+        }
+      ]);
+    } catch (error) {
+      console.error('Error fetching workout templates:', error);
+      res.status(500).json({ error: 'Failed to fetch workout templates' });
+    }
+  });
+
+  app.get('/api/fitness/exercises', requireAuth, async (req: any, res) => {
+    try {
+      // Return mock exercises
+      res.json([
+        {
+          id: '1',
+          name: 'Bench Press',
+          description: 'Chest exercise using barbell',
+          categoryId: '1',
+          muscleGroups: ['chest', 'shoulders', 'arms'],
+          equipment: ['barbell', 'bench'],
+          difficulty: 'intermediate',
+          instructions: 'Lie on bench, grip bar with hands wider than shoulders...',
+          caloriesPerMinute: 8,
+          isCardio: false,
+          tags: ['compound', 'strength']
+        },
+        {
+          id: '2',
+          name: 'Push-ups',
+          description: 'Bodyweight chest exercise',
+          categoryId: '1',
+          muscleGroups: ['chest', 'shoulders', 'arms'],
+          equipment: ['bodyweight'],
+          difficulty: 'beginner',
+          instructions: 'Start in plank position, lower body to ground...',
+          caloriesPerMinute: 6,
+          isCardio: false,
+          tags: ['bodyweight', 'compound']
+        },
+        {
+          id: '3',
+          name: 'Running',
+          description: 'Cardiovascular exercise',
+          categoryId: '2',
+          muscleGroups: ['legs', 'core'],
+          equipment: ['none'],
+          difficulty: 'beginner',
+          instructions: 'Maintain steady pace, land midfoot...',
+          caloriesPerMinute: 12,
+          isCardio: true,
+          tags: ['cardio', 'endurance']
+        }
+      ]);
+    } catch (error) {
+      console.error('Error fetching exercises:', error);
+      res.status(500).json({ error: 'Failed to fetch exercises' });
+    }
+  });
+
+  app.get('/api/fitness/workout-sessions/:date', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.id;
+      const { date } = req.params;
+      
+      // Return mock workout sessions
+      res.json([
+        {
+          id: '1',
+          userId,
+          templateId: '1',
+          name: 'Morning Push Session',
+          sessionDate: date,
+          startTime: new Date().toISOString(),
+          duration: 65,
+          totalVolume: 2400,
+          caloriesBurned: 380,
+          rating: 4,
+          isCompleted: true
+        }
+      ]);
+    } catch (error) {
+      console.error('Error fetching workout sessions:', error);
+      res.status(500).json({ error: 'Failed to fetch workout sessions' });
+    }
+  });
+
+  app.get('/api/fitness/goals', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.id;
+      
+      // Return mock fitness goals
+      res.json([
+        {
+          id: '1',
+          userId,
+          goalType: 'strength',
+          title: 'Bench Press 100kg',
+          description: 'Increase bench press to 100kg',
+          targetValue: 100,
+          currentValue: 80,
+          unit: 'kg',
+          targetDate: '2025-12-31',
+          isAchieved: false,
+          priority: 'high',
+          category: 'strength',
+          exerciseId: '1'
+        },
+        {
+          id: '2',
+          userId,
+          goalType: 'endurance',
+          title: 'Run 10k in 45 minutes',
+          description: 'Improve 10k running time',
+          targetValue: 45,
+          currentValue: 52,
+          unit: 'minutes',
+          targetDate: '2025-10-01',
+          isAchieved: false,
+          priority: 'medium',
+          category: 'cardio',
+          exerciseId: '3'
+        }
+      ]);
+    } catch (error) {
+      console.error('Error fetching fitness goals:', error);
+      res.status(500).json({ error: 'Failed to fetch fitness goals' });
+    }
+  });
+
+  app.get('/api/fitness/weekly-stats', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user!.id;
+      
+      // Return mock weekly stats
+      res.json({
+        workoutsCompleted: 4,
+        totalVolume: 8500,
+        caloriesBurned: 1420,
+        avgDuration: 62
+      });
+    } catch (error) {
+      console.error('Error fetching weekly stats:', error);
+      res.status(500).json({ error: 'Failed to fetch weekly stats' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

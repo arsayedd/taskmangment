@@ -23,6 +23,8 @@ import Kanban from "@/pages/kanban";
 import Habits from "@/pages/habits";
 import Insights from "@/pages/insights";
 import AIAssistant from "@/pages/ai-assistant";
+import Nutrition from "@/pages/nutrition";
+import Fitness from "@/pages/fitness";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -51,6 +53,8 @@ function Router() {
           <Route path="/habits" component={Habits} />
           <Route path="/insights" component={Insights} />
           <Route path="/ai-assistant" component={AIAssistant} />
+          <Route path="/nutrition" component={Nutrition} />
+          <Route path="/fitness" component={Fitness} />
           <Route path="/settings" component={Settings} />
         </>
       )}

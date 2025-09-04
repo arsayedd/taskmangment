@@ -200,6 +200,39 @@ export default function Sidebar() {
           </Link>
         </div>
 
+        {/* Health & Wellness Section */}
+        <div className="pt-4 border-t border-border">
+          <div className="px-3 mb-2">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Health & Wellness</span>
+          </div>
+          
+          <Link 
+            to="/nutrition"
+            className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
+              location === '/nutrition' 
+                ? 'bg-primary text-primary-foreground' 
+                : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+            }`}
+            data-testid="nav-nutrition"
+          >
+            <i className="fas fa-apple-alt w-5"></i>
+            <span>Diet & Nutrition</span>
+          </Link>
+
+          <Link 
+            to="/fitness"
+            className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
+              location === '/fitness' 
+                ? 'bg-primary text-primary-foreground' 
+                : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+            }`}
+            data-testid="nav-fitness"
+          >
+            <i className="fas fa-dumbbell w-5"></i>
+            <span>Exercise & Fitness</span>
+          </Link>
+        </div>
+
         <Link 
           to="/integrations"
           className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
