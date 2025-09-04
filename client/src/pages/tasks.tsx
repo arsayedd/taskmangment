@@ -844,6 +844,15 @@ export default function Tasks() {
             </Select>
           </div>
 
+          {/* Debug Information */}
+          <div className="mb-4 p-3 bg-gray-100 dark:bg-gray-800 rounded text-sm">
+            <p><strong>Debug Info:</strong> Total tasks: {tasks.length}, Filtered tasks: {filteredTasks.length}</p>
+            <p><strong>Current filters:</strong> Status: {filter}, Category: {categoryFilter}, Search: "{searchQuery}"</p>
+            {tasks.length > 0 && (
+              <p><strong>Sample task:</strong> {tasks[0]?.title} (Status: {tasks[0]?.status})</p>
+            )}
+          </div>
+
           {/* All Tasks Display */}
           <div className="space-y-4">
             {filteredTasks.length === 0 ? (
@@ -851,7 +860,24 @@ export default function Tasks() {
                 <CardContent className="p-8 text-center">
                   <Circle className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
                   <h3 className="text-lg font-medium mb-2">No tasks found</h3>
-                  <p className="text-muted-foreground">Create your first task to get started with productivity tracking</p>
+                  <p className="text-muted-foreground">
+                    {tasks.length === 0 
+                      ? "Create your first task to get started with productivity tracking"
+                      : "No tasks match your current filters. Try adjusting the status or category filter above."
+                    }
+                  </p>
+                  {tasks.length > 0 && (
+                    <Button 
+                      onClick={() => {
+                        setFilter('all');
+                        setCategoryFilter('all');
+                        setSearchQuery('');
+                      }}
+                      className="mt-4"
+                    >
+                      Clear All Filters
+                    </Button>
+                  )}
                 </CardContent>
               </Card>
             ) : (
@@ -962,63 +988,70 @@ export default function Tasks() {
                           </div>
                         )}
 
-                        {/* Action Buttons */}
-                        <div className="flex flex-wrap items-center gap-2">
-                          {task.status !== 'completed' && (
-                            <>
-                              <Button
-                                size="sm"
-                                onClick={() => handleMarkDone(task)}
-                                className="bg-green-600 hover:bg-green-700 text-white"
-                                data-testid={`button-mark-done-${task.id}`}
-                              >
-                                <CheckCircle2 className="h-4 w-4 mr-1" />
-                                Mark Done
-                              </Button>
-                              
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleRescheduleTask(task)}
-                                data-testid={`button-reschedule-${task.id}`}
-                              >
-                                <Calendar className="h-4 w-4 mr-1" />
-                                Reschedule
-                              </Button>
-                              
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleStartPomodoro(task)}
-                                className="bg-blue-600 hover:bg-blue-700 text-white"
-                                data-testid={`button-start-pomodoro-${task.id}`}
-                              >
-                                <Play className="h-4 w-4 mr-1" />
-                                Start Pomodoro
-                              </Button>
-                            </>
-                          )}
+                        {/* Enhanced Action Buttons - Always Visible */}
+                        <div className="mt-4 p-3 bg-muted/30 rounded-lg border">
+                          <div className="flex flex-wrap items-center gap-2">
+                            {task.status !== 'completed' && (
+                              <>
+                                <Button
+                                  size="sm"
+                                  onClick={() => handleMarkDone(task)}
+                                  className="bg-green-600 hover:bg-green-700 text-white font-medium"
+                                  data-testid={`button-mark-done-${task.id}`}
+                                >
+                                  <CheckCircle2 className="h-4 w-4 mr-1" />
+                                  ✅ Mark Done
+                                </Button>
+                                
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleRescheduleTask(task)}
+                                  className="border-blue-300 text-blue-700 hover:bg-blue-50"
+                                  data-testid={`button-reschedule-${task.id}`}
+                                >
+                                  <Calendar className="h-4 w-4 mr-1" />
+                                  📅 Reschedule
+                                </Button>
+                                
+                                <Button
+                                  size="sm"
+                                  onClick={() => handleStartPomodoro(task)}
+                                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                                  data-testid={`button-start-pomodoro-${task.id}`}
+                                >
+                                  <Play className="h-4 w-4 mr-1" />
+                                  🍅 Pomodoro
+                                </Button>
+                              </>
+                            )}
+                            
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleEdit(task)}
+                              className="border-orange-300 text-orange-700 hover:bg-orange-50"
+                              data-testid={`button-edit-${task.id}`}
+                            >
+                              <Edit3 className="h-4 w-4 mr-1" />
+                              ✏️ Edit
+                            </Button>
+                            
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => deleteTaskMutation.mutate(task.id)}
+                              className="border-red-300 text-red-700 hover:bg-red-50"
+                              data-testid={`button-delete-${task.id}`}
+                            >
+                              <Trash2 className="h-4 w-4 mr-1" />
+                              🗑️ Delete
+                            </Button>
+                          </div>
                           
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleEdit(task)}
-                            data-testid={`button-edit-${task.id}`}
-                          >
-                            <Edit3 className="h-4 w-4 mr-1" />
-                            Edit
-                          </Button>
-                          
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => deleteTaskMutation.mutate(task.id)}
-                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                            data-testid={`button-delete-${task.id}`}
-                          >
-                            <Trash2 className="h-4 w-4 mr-1" />
-                            Delete
-                          </Button>
+                          <div className="mt-2 text-xs text-muted-foreground">
+                            <strong>Task Controls:</strong> Use checkboxes above for completion/selection, buttons for actions
+                          </div>
                         </div>
                       </div>
                     </div>
