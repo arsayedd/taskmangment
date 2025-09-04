@@ -30,15 +30,15 @@ export default function NotificationSettings() {
   const { data: preferences, isLoading } = useQuery<NotificationPreferences>({
     queryKey: ['/api/notifications/preferences'],
     queryFn: async () => {
-      const response = await apiRequest('/api/notifications/preferences', 'GET');
-      return response as NotificationPreferences;
+      const response = await apiRequest('GET', '/api/notifications/preferences');
+      return response as unknown as NotificationPreferences;
     },
   });
 
   // Update preferences
   const updatePreferencesMutation = useMutation({
     mutationFn: async (updates: Partial<NotificationPreferences>) => {
-      return await apiRequest('/api/notifications/preferences', 'PATCH', updates);
+      return await apiRequest('PATCH', '/api/notifications/preferences', updates);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/notifications/preferences'] });

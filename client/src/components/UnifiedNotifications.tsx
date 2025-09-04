@@ -50,7 +50,7 @@ export default function UnifiedNotifications() {
     queryFn: async () => {
       const params = new URLSearchParams(getFilterParams());
       const url = `/api/notifications${params.toString() ? '?' + params.toString() : ''}`;
-      const response = await apiRequest(url, 'GET');
+      const response = await apiRequest('GET', url);
       return Array.isArray(response) ? response : [];
     },
   });
@@ -58,7 +58,7 @@ export default function UnifiedNotifications() {
   const { data: counts } = useQuery<NotificationCounts>({
     queryKey: ['/api/notifications/counts'],
     queryFn: async () => {
-      const response = await apiRequest('/api/notifications/counts', 'GET');
+      const response = await apiRequest('GET', '/api/notifications/counts');
       return response as unknown as NotificationCounts;
     },
   });
@@ -66,7 +66,7 @@ export default function UnifiedNotifications() {
   // Mark notification as read
   const markAsReadMutation = useMutation({
     mutationFn: async (notificationId: string) => {
-      return await apiRequest(`/api/notifications/${notificationId}/read`, 'PATCH');
+      return await apiRequest('PATCH', `/api/notifications/${notificationId}/read`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
@@ -77,7 +77,7 @@ export default function UnifiedNotifications() {
   // Mark all as read
   const markAllAsReadMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('/api/notifications/read-all', 'PATCH');
+      return await apiRequest('PATCH', '/api/notifications/read-all');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
@@ -92,7 +92,7 @@ export default function UnifiedNotifications() {
   // Delete notification
   const deleteNotificationMutation = useMutation({
     mutationFn: async (notificationId: string) => {
-      return await apiRequest(`/api/notifications/${notificationId}`, 'DELETE');
+      return await apiRequest('DELETE', `/api/notifications/${notificationId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });

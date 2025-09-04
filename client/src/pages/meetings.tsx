@@ -184,7 +184,7 @@ export default function Meetings() {
   // Mutations
   const createMeetingMutation = useMutation({
     mutationFn: async (data: Partial<Meeting>) => {
-      return await apiRequest('/api/meetings', 'POST', data);
+      return await apiRequest('POST', '/api/meetings', data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/meetings"] });
@@ -199,7 +199,7 @@ export default function Meetings() {
 
   const updateMeetingMutation = useMutation({
     mutationFn: async ({ id, ...data }: Partial<Meeting> & { id: string }) => {
-      return await apiRequest(`/api/meetings/${id}`, 'PATCH', data);
+      return await apiRequest('PATCH', `/api/meetings/${id}`, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/meetings"] });
@@ -214,7 +214,7 @@ export default function Meetings() {
 
   const deleteMeetingMutation = useMutation({
     mutationFn: async (meetingId: string) => {
-      return await apiRequest(`/api/meetings/${meetingId}`, 'DELETE');
+      return await apiRequest('DELETE', `/api/meetings/${meetingId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/meetings"] });
@@ -227,7 +227,7 @@ export default function Meetings() {
 
   const syncGoogleCalendarMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('/api/meetings/sync-google-calendar', 'POST');
+      return await apiRequest('POST', '/api/meetings/sync-google-calendar');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/meetings"] });
@@ -240,7 +240,7 @@ export default function Meetings() {
 
   const generateSmartAgendaMutation = useMutation({
     mutationFn: async (meetingData: any) => {
-      return await apiRequest('/api/meetings/generate-agenda', 'POST', meetingData);
+      return await apiRequest('POST', '/api/meetings/generate-agenda', meetingData);
     },
     onSuccess: (data: any) => {
       setMeetingForm(prev => ({
