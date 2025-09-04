@@ -55,6 +55,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Attach user to request
   app.use(attachUser);
 
+  // Legacy compatibility - redirect old login endpoint to signin page
+  app.get('/api/login', (req, res) => {
+    res.redirect('/signin');
+  });
+
   // Custom Authentication Routes
   
   // Register new user
