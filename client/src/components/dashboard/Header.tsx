@@ -242,7 +242,7 @@ function QuickTaskForm({ onClose }: { onClose: () => void }) {
           variant: "destructive",
         });
         setTimeout(() => {
-          window.location.href = "/api/login";
+          window.location.href = "/signin";
         }, 500);
         return;
       }
@@ -369,7 +369,7 @@ function QuickMeetingForm({ onClose }: { onClose: () => void }) {
           variant: "destructive",
         });
         setTimeout(() => {
-          window.location.href = "/api/login";
+          window.location.href = "/signin";
         }, 500);
         return;
       }

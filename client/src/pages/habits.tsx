@@ -121,7 +121,7 @@ export default function Habits() {
         variant: "destructive",
       });
       setTimeout(() => {
-        window.location.href = "/api/login";
+        window.location.href = "/signin";
       }, 500);
       return;
     }
@@ -175,7 +175,7 @@ export default function Habits() {
           variant: "destructive",
         });
         setTimeout(() => {
-          window.location.href = "/api/login";
+          window.location.href = "/signin";
         }, 500);
         return;
       }

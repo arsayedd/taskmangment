@@ -99,7 +99,7 @@ export default function Insights() {
         variant: "destructive",
       });
       setTimeout(() => {
-        window.location.href = "/api/login";
+        window.location.href = "/signin";
       }, 500);
       return;
     }

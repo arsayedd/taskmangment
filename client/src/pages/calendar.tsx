@@ -41,7 +41,7 @@ export default function Calendar() {
         variant: "destructive",
       });
       setTimeout(() => {
-        window.location.href = "/api/login";
+        window.location.href = "/signin";
       }, 500);
       return;
     }
@@ -61,7 +61,7 @@ export default function Calendar() {
         variant: "destructive",
       });
       setTimeout(() => {
-        window.location.href = "/api/login";
+        window.location.href = "/signin";
       }, 500);
     }
   }, [error, toast]);
