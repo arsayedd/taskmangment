@@ -34,9 +34,8 @@ function Router() {
       <Route path="/signin" component={SignIn} />
       <Route path="/register" component={Register} />
       
-      {isLoading || !isAuthenticated ? (
-        <Route path="/" component={Landing} />
-      ) : (
+      {/* Protected routes - always show for authenticated users */}
+      {isAuthenticated && (
         <>
           <Route path="/" component={Dashboard} />
           <Route path="/dashboard" component={Dashboard} />
@@ -57,6 +56,12 @@ function Router() {
           <Route path="/settings" component={Settings} />
         </>
       )}
+      
+      {/* Landing page for unauthenticated users or loading */}
+      {!isAuthenticated && (
+        <Route path="/" component={Landing} />
+      )}
+      
       <Route component={NotFound} />
     </Switch>
   );
