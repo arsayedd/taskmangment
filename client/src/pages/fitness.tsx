@@ -102,6 +102,7 @@ export default function Fitness() {
   const [editingExercise, setEditingExercise] = useState<Exercise | null>(null);
   const [editingWorkout, setEditingWorkout] = useState<WorkoutTemplate | null>(null);
   const [editingGoal, setEditingGoal] = useState<FitnessGoal | null>(null);
+  const [isSettingsDialogOpen, setIsSettingsDialogOpen] = useState(false);
   const [selectedExercises, setSelectedExercises] = useState<string[]>([]);
   const [selectedWorkouts, setSelectedWorkouts] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -109,6 +110,15 @@ export default function Fitness() {
   const [filterMuscleGroup, setFilterMuscleGroup] = useState('all');
   const [filterEquipment, setFilterEquipment] = useState('all');
   const [selectedExerciseForDemo, setSelectedExerciseForDemo] = useState<Exercise | null>(null);
+  const [goalForm, setGoalForm] = useState({
+    title: '',
+    description: '',
+    type: 'weight_loss' as const,
+    targetValue: 0,
+    currentValue: 0,
+    unit: '',
+    targetDate: '',
+  });
   const [workoutForm, setWorkoutForm] = useState<WorkoutForm>({
     name: '',
     description: '',
@@ -148,7 +158,7 @@ export default function Fitness() {
   // Mutations
   const createWorkoutTemplateMutation = useMutation({
     mutationFn: async (template: Partial<InsertWorkoutTemplate>) => {
-      return await apiRequest('POST', '/api/fitness/workout-templates', template);
+      return await apiRequest('/api/fitness/workout-templates', { method: 'POST', body: JSON.stringify(template), headers: { 'Content-Type': 'application/json' } });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/fitness/workout-templates'] });
@@ -159,7 +169,7 @@ export default function Fitness() {
 
   const startWorkoutMutation = useMutation({
     mutationFn: async (sessionData: Partial<InsertWorkoutSession>) => {
-      return await apiRequest('POST', '/api/fitness/workout-sessions', sessionData);
+      return await apiRequest('/api/fitness/workout-sessions', { method: 'POST', body: JSON.stringify(sessionData), headers: { 'Content-Type': 'application/json' } });
     },
     onSuccess: (session: any) => {
       queryClient.invalidateQueries({ queryKey: ['/api/fitness/workout-sessions'] });
@@ -176,7 +186,7 @@ export default function Fitness() {
 
   const logExerciseSetMutation = useMutation({
     mutationFn: async (progressData: Partial<ExerciseProgress>) => {
-      return await apiRequest('POST', '/api/fitness/exercise-progress', progressData);
+      return await apiRequest('/api/fitness/exercise-progress', { method: 'POST', body: JSON.stringify(progressData), headers: { 'Content-Type': 'application/json' } });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/fitness/exercise-progress'] });
@@ -269,7 +279,7 @@ export default function Fitness() {
   // Delete mutations
   const deleteExerciseMutation = useMutation({
     mutationFn: async (exerciseId: string) => {
-      return await apiRequest('DELETE', `/api/fitness/exercises/${exerciseId}`);
+      return await apiRequest(`/api/fitness/exercises/${exerciseId}`, { method: 'DELETE' });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/fitness/exercises'] });
@@ -279,11 +289,44 @@ export default function Fitness() {
 
   const deleteWorkoutMutation = useMutation({
     mutationFn: async (workoutId: string) => {
-      return await apiRequest('DELETE', `/api/fitness/workout-templates/${workoutId}`);
+      return await apiRequest(`/api/fitness/workout-templates/${workoutId}`, { method: 'DELETE' });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/fitness/workout-templates'] });
       toast({ title: "Workout Deleted", description: "Workout template removed successfully" });
+    },
+  });
+
+  // Goals mutations
+  const createGoalMutation = useMutation({
+    mutationFn: async (goal: Partial<InsertFitnessGoal>) => {
+      return await apiRequest('/api/fitness/goals', { method: 'POST', body: JSON.stringify(goal), headers: { 'Content-Type': 'application/json' } });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/fitness/goals'] });
+      toast({ title: "Goal Created", description: "New fitness goal added successfully" });
+      setIsGoalDialogOpen(false);
+    },
+  });
+
+  const updateGoalMutation = useMutation({
+    mutationFn: async ({ id, ...goal }: Partial<FitnessGoal>) => {
+      return await apiRequest(`/api/fitness/goals/${id}`, { method: 'PUT', body: JSON.stringify(goal), headers: { 'Content-Type': 'application/json' } });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/fitness/goals'] });
+      toast({ title: "Goal Updated", description: "Fitness goal updated successfully" });
+      setIsGoalDialogOpen(false);
+    },
+  });
+
+  const deleteGoalMutation = useMutation({
+    mutationFn: async (goalId: string) => {
+      return await apiRequest(`/api/fitness/goals/${goalId}`, { method: 'DELETE' });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/fitness/goals'] });
+      toast({ title: "Goal Deleted", description: "Fitness goal removed successfully" });
     },
   });
 
