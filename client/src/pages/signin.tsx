@@ -33,10 +33,7 @@ export default function SignIn() {
 
   const signInMutation = useMutation({
     mutationFn: async (data: SignInForm) => {
-      return await apiRequest('/api/auth/signin', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      });
+      return await apiRequest('POST', '/api/auth/signin', data);
     },
     onSuccess: () => {
       toast({

@@ -47,9 +47,7 @@ export default function Header() {
 
   const signOutMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('/api/auth/signout', {
-        method: 'POST',
-      });
+      return await apiRequest('POST', '/api/auth/signout');
     },
     onSuccess: () => {
       // Invalidate all queries and redirect to landing
