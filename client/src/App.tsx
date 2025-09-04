@@ -29,14 +29,26 @@ import Fitness from "@/pages/fitness";
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
+  // Show loading state while checking authentication
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <Switch>
       {/* Always accessible auth routes */}
       <Route path="/signin" component={SignIn} />
       <Route path="/register" component={Register} />
       
-      {/* Protected routes - always show for authenticated users */}
-      {isAuthenticated && (
+      {/* Protected routes - only show for authenticated users */}
+      {isAuthenticated ? (
         <>
           <Route path="/" component={Dashboard} />
           <Route path="/dashboard" component={Dashboard} />
@@ -57,10 +69,8 @@ function Router() {
           <Route path="/fitness" component={Fitness} />
           <Route path="/settings" component={Settings} />
         </>
-      )}
-      
-      {/* Landing page for unauthenticated users or loading */}
-      {!isAuthenticated && (
+      ) : (
+        /* Landing page for unauthenticated users */
         <Route path="/" component={Landing} />
       )}
       
