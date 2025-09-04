@@ -25,8 +25,8 @@ export default function Landing() {
               <Button 
                 size="lg" 
                 onClick={() => window.location.href = '/api/login'}
-                data-testid="button-login"
-                className="text-lg px-8 py-3"
+                data-testid="button-get-started"
+                className="text-lg px-8 py-3 bg-primary hover:bg-primary/90"
               >
                 Get Started
                 <i className="fas fa-arrow-right ml-2"></i>
@@ -34,10 +34,12 @@ export default function Landing() {
               <Button 
                 variant="outline" 
                 size="lg"
-                data-testid="button-learn-more"
+                onClick={() => window.location.href = '/api/login'}
+                data-testid="button-sign-in"
                 className="text-lg px-8 py-3"
               >
-                Learn More
+                Sign In
+                <i className="fas fa-sign-in-alt ml-2"></i>
               </Button>
             </div>
           </div>
@@ -150,9 +152,9 @@ export default function Landing() {
             variant="secondary"
             onClick={() => window.location.href = '/api/login'}
             data-testid="button-get-started-cta"
-            className="text-lg px-8 py-3"
+            className="text-lg px-8 py-3 bg-white text-primary hover:bg-white/90"
           >
-            Get Started Now
+            Start Your Free Account
             <i className="fas fa-arrow-right ml-2"></i>
           </Button>
         </div>
