@@ -24,7 +24,7 @@ export default function Landing() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button 
                 size="lg" 
-                onClick={() => window.location.href = '/api/login'}
+                onClick={() => window.location.href = '/register'}
                 data-testid="button-get-started"
                 className="text-lg px-8 py-3 bg-primary hover:bg-primary/90"
               >
@@ -34,7 +34,7 @@ export default function Landing() {
               <Button 
                 variant="outline" 
                 size="lg"
-                onClick={() => window.location.href = '/api/login'}
+                onClick={() => window.location.href = '/signin'}
                 data-testid="button-sign-in"
                 className="text-lg px-8 py-3"
               >
