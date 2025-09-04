@@ -5,6 +5,13 @@ import {
   reminders,
   prayerTimes,
   notes,
+  pomodoroSessions,
+  courses,
+  courseTopics,
+  studySessions,
+  habits,
+  habitLogs,
+  journalEntries,
   type User,
   type UpsertUser,
   type Task,
@@ -16,6 +23,20 @@ import {
   type PrayerTime,
   type Note,
   type InsertNote,
+  type PomodoroSession,
+  type InsertPomodoroSession,
+  type Course,
+  type InsertCourse,
+  type CourseTopic,
+  type InsertCourseTopic,
+  type StudySession,
+  type InsertStudySession,
+  type Habit,
+  type InsertHabit,
+  type HabitLog,
+  type InsertHabitLog,
+  type JournalEntry,
+  type InsertJournalEntry,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, gte, lte, desc } from "drizzle-orm";
@@ -62,6 +83,19 @@ export interface IStorage {
   saveIntegrationCredentials(userId: string, integration: string, credentials: any): Promise<void>;
   getIntegrationCredentials(userId: string, integration: string): Promise<any>;
   removeIntegrationCredentials(userId: string, integration: string): Promise<void>;
+  
+  // Pomodoro operations
+  getPomodoroSessions(userId: string): Promise<PomodoroSession[]>;
+  createPomodoroSession(session: InsertPomodoroSession): Promise<PomodoroSession>;
+  getPomodoroStats(userId: string): Promise<any>;
+  
+  // Course operations  
+  getCourses(userId: string): Promise<Course[]>;
+  createCourse(course: InsertCourse): Promise<Course>;
+  getStudyStats(userId: string): Promise<any>;
+  
+  // Course topic operations
+  createCourseTopic(topic: InsertCourseTopic): Promise<CourseTopic>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -302,6 +336,79 @@ export class DatabaseStorage implements IStorage {
   async removeIntegrationCredentials(userId: string, integration: string): Promise<void> {
     const key = `${userId}-${integration}`;
     this.integrationCredentials.delete(key);
+  }
+  
+  // Pomodoro operations
+  async getPomodoroSessions(userId: string): Promise<PomodoroSession[]> {
+    // Return empty array for now - will be implemented when database tables are ready
+    return [];
+  }
+  
+  async createPomodoroSession(session: InsertPomodoroSession): Promise<PomodoroSession> {
+    // Stub implementation - will be replaced with real database operations
+    return {
+      ...session,
+      id: crypto.randomUUID(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    } as PomodoroSession;
+  }
+  
+  async getPomodoroStats(userId: string): Promise<any> {
+    return {
+      totalSessions: 0,
+      completedSessions: 0,
+      totalFocusTime: 0,
+      averageSessionLength: 0,
+      currentStreak: 0,
+      longestStreak: 0,
+      sessionsToday: 0,
+      focusTimeToday: 0,
+      categoryBreakdown: [],
+    };
+  }
+  
+  // Course operations
+  async getCourses(userId: string): Promise<Course[]> {
+    // Return empty array for now - will be implemented when database tables are ready
+    return [];
+  }
+  
+  async createCourse(course: InsertCourse): Promise<Course> {
+    // Stub implementation - will be replaced with real database operations
+    return {
+      ...course,
+      id: crypto.randomUUID(),
+      hoursStudied: 0,
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    } as Course;
+  }
+  
+  async getStudyStats(userId: string): Promise<any> {
+    return {
+      totalHoursThisWeek: 0,
+      avgHoursPerDay: 0,
+      currentStreak: 0,
+      longestStreak: 0,
+      completionRate: 0,
+      mostStudiedCourse: '',
+    };
+  }
+  
+  // Course topic operations
+  async createCourseTopic(topic: InsertCourseTopic): Promise<CourseTopic> {
+    // Stub implementation - will be replaced with real database operations
+    return {
+      ...topic,
+      id: crypto.randomUUID(),
+      actualHours: 0,
+      isCompleted: false,
+      completedAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    } as CourseTopic;
   }
 }
 
