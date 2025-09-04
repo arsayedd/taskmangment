@@ -474,9 +474,11 @@ export default function Tasks() {
       <div className="flex-1 overflow-hidden">
         <Header />
         
-        <main className="flex-1 overflow-y-auto p-6">
-          {/* Header with Smart Scheduling */}
-          <div className="mb-8">
+        <main className="flex-1 overflow-y-auto bg-muted/10">
+          <div className="h-full overflow-y-auto">
+            <div className="p-6 space-y-6">
+              {/* Header with Smart Scheduling */}
+              <div className="mb-8">
             <div className="flex justify-between items-start mb-4">
               <div>
                 <h1 className="text-3xl font-bold mb-2" data-testid="title-tasks">
@@ -1156,6 +1158,8 @@ export default function Tasks() {
               </form>
             </DialogContent>
           </Dialog>
+            </div>
+          </div>
         </main>
       </div>
     </div>
