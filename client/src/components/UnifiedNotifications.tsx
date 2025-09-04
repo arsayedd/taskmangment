@@ -178,12 +178,12 @@ export default function UnifiedNotifications() {
           <Button 
             size="sm" 
             variant="outline" 
-            className="text-xs" 
+            className="text-xs whitespace-nowrap" 
             data-testid="button-mark-all-read"
             onClick={() => markAllAsReadMutation.mutate()}
             disabled={markAllAsReadMutation.isPending}
           >
-            <i className="fas fa-check-double mr-1"></i>
+            <i className="fas fa-check-double mr-2"></i>
             Mark All Read
           </Button>
           <Dialog>
