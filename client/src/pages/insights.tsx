@@ -138,105 +138,11 @@ export default function Insights() {
     enabled: isAuthenticated,
   });
 
-  // Mock data for demonstration (would be replaced by real API data)
-  const mockMetrics: ProductivityMetrics = {
-    tasksCompleted: 47,
-    tasksCreated: 52,
-    completionRate: 90.4,
-    averageCompletionTime: 2.3,
-    productivityScore: 8.7,
-    focusTime: 156,
-    meetings: 12,
-    notes: 28,
-    pomodoroSessions: 34,
-  };
-
-  const mockTimeAnalytics: TimeAnalytics = {
-    hourlyDistribution: [
-      { hour: 9, tasks: 8, meetings: 2, notes: 3 },
-      { hour: 10, tasks: 12, meetings: 1, notes: 5 },
-      { hour: 11, tasks: 15, meetings: 3, notes: 2 },
-      { hour: 14, tasks: 10, meetings: 2, notes: 4 },
-      { hour: 15, tasks: 18, meetings: 1, notes: 6 },
-      { hour: 16, tasks: 14, meetings: 2, notes: 3 },
-    ],
-    dailyTrends: [
-      { date: '2024-01-01', productivity: 85, burnoutRisk: 20 },
-      { date: '2024-01-02', productivity: 92, burnoutRisk: 15 },
-      { date: '2024-01-03', productivity: 78, burnoutRisk: 35 },
-      { date: '2024-01-04', productivity: 95, burnoutRisk: 10 },
-      { date: '2024-01-05', productivity: 88, burnoutRisk: 25 },
-    ],
-    weeklyComparison: [
-      { week: 'This Week', completed: 47, created: 52 },
-      { week: 'Last Week', completed: 38, created: 45 },
-      { week: '2 Weeks Ago', completed: 42, created: 48 },
-    ],
-    categoryBreakdown: [
-      { category: 'Development', time: 240, percentage: 45 },
-      { category: 'Meetings', time: 120, percentage: 22 },
-      { category: 'Planning', time: 90, percentage: 17 },
-      { category: 'Learning', time: 85, percentage: 16 },
-    ],
-  };
-
-  const mockAIInsights: AIInsights = {
-    recommendations: [
-      {
-        id: '1',
-        type: 'optimization',
-        title: 'Peak Productivity Window Detected',
-        description: 'Your highest productivity occurs between 10-11 AM. Schedule complex tasks during this time.',
-        impact: 'high',
-        action: 'Block 10-11 AM for deep work',
-      },
-      {
-        id: '2',
-        type: 'warning',
-        title: 'Increasing Meeting Load',
-        description: 'Your meeting time has increased 40% this week, potentially affecting deep work.',
-        impact: 'medium',
-        action: 'Review and consolidate meetings',
-      },
-      {
-        id: '3',
-        type: 'suggestion',
-        title: 'Note-Taking Opportunity',
-        description: 'Meetings without notes have 60% less follow-up completion. Consider taking notes.',
-        impact: 'medium',
-        action: 'Enable meeting note templates',
-      },
-    ],
-    burnoutRisk: 25,
-    peakHours: [
-      { hour: 10, productivity: 95 },
-      { hour: 15, productivity: 88 },
-      { hour: 11, productivity: 85 },
-    ],
-    nextBestActions: [
-      { action: 'Complete high-priority development tasks', priority: 1, reason: 'Peak productivity time approaching' },
-      { action: 'Schedule team standup meeting', priority: 2, reason: 'Best collaboration window' },
-      { action: 'Review and plan tomorrow\'s priorities', priority: 3, reason: 'End-of-day optimization' },
-    ],
-    optimizedSchedule: [
-      { time: '09:00', activity: 'Email review and quick responses', reason: 'Low cognitive load start' },
-      { time: '10:00', activity: 'Deep work on complex tasks', reason: 'Peak productivity window' },
-      { time: '14:00', activity: 'Meetings and collaboration', reason: 'Post-lunch social energy' },
-      { time: '16:00', activity: 'Administrative tasks and planning', reason: 'Declining focus period' },
-    ],
-  };
-
-  const mockStreaks: StreakData[] = [
-    { current: 12, longest: 18, type: 'Daily Tasks', lastActive: '2024-01-05' },
-    { current: 5, longest: 8, type: 'Meeting Notes', lastActive: '2024-01-05' },
-    { current: 23, longest: 23, type: 'Pomodoro Sessions', lastActive: '2024-01-05' },
-  ];
-
-  // Use mock data if real data is not available
-  const displayMetrics = metrics || mockMetrics;
-  const displayTimeAnalytics = timeAnalytics || mockTimeAnalytics;
-  const displayAIInsights = aiInsights || mockAIInsights;
-  const displayStreaks = streaks || mockStreaks;
+  // Use only real data - no fallback mock data
+  const displayMetrics = metrics;
+  const displayTimeAnalytics = timeAnalytics;
+  const displayAIInsights = aiInsights;
+  const displayStreaks = streaks;
 
   // Refresh data function
   const handleRefresh = async () => {
@@ -331,8 +237,50 @@ export default function Insights() {
     }
   };
 
-  if (isLoading) {
-    return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+  if (isLoading || metricsLoading || timeLoading || aiLoading) {
+    return (
+      <div className="flex h-screen bg-background">
+        <Sidebar />
+        <div className="flex-1 overflow-hidden">
+          <Header />
+          <main className="flex-1 overflow-y-auto p-6">
+            <div className="flex items-center justify-center h-96">
+              <div className="text-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+                <p className="text-muted-foreground">Loading your productivity data...</p>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  // Show empty state if no data is available
+  if (!displayMetrics || !displayTimeAnalytics || !displayAIInsights) {
+    return (
+      <div className="flex h-screen bg-background">
+        <Sidebar />
+        <div className="flex-1 overflow-hidden">
+          <Header />
+          <main className="flex-1 overflow-y-auto p-6">
+            <div className="text-center py-16">
+              <BarChart3 className="h-16 w-16 mx-auto mb-4 text-muted-foreground opacity-50" />
+              <h2 className="text-2xl font-semibold mb-2">No Data Yet</h2>
+              <p className="text-muted-foreground mb-6">
+                Start creating tasks, meetings, and notes to see your productivity analytics.
+              </p>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <p>• Create tasks to track completion rates</p>
+                <p>• Schedule meetings to analyze time patterns</p>
+                <p>• Take notes to improve productivity insights</p>
+                <p>• Use pomodoro sessions to track focus time</p>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -415,7 +363,7 @@ export default function Insights() {
                   <div>
                     <Label className="text-sm font-medium mb-2 block">Filter by Categories</Label>
                     <div className="space-y-2">
-                      {displayTimeAnalytics.categoryBreakdown.map((category) => (
+                      {displayTimeAnalytics?.categoryBreakdown?.map((category) => (
                         <div key={category.category} className="flex items-center space-x-2">
                           <input
                             type="checkbox"
@@ -505,8 +453,8 @@ export default function Insights() {
                       <div>
                         <p className="text-sm font-medium text-muted-foreground">Productivity Score</p>
                         <div className="flex items-center gap-2">
-                          <p className="text-3xl font-bold">{displayMetrics.productivityScore}/10</p>
-                          {getTrendIcon(displayMetrics.productivityScore, 8.2)}
+                          <p className="text-3xl font-bold">{displayMetrics?.productivityScore || 0}/10</p>
+                          {getTrendIcon(displayMetrics?.productivityScore || 0, 8.2)}
                         </div>
                       </div>
                       <div className="h-12 w-12 bg-blue-50 rounded-lg flex items-center justify-center">
@@ -522,8 +470,8 @@ export default function Insights() {
                       <div>
                         <p className="text-sm font-medium text-muted-foreground">Completion Rate</p>
                         <div className="flex items-center gap-2">
-                          <p className="text-3xl font-bold">{displayMetrics.completionRate}%</p>
-                          {getTrendIcon(displayMetrics.completionRate, 87)}
+                          <p className="text-3xl font-bold">{displayMetrics?.completionRate || 0}%</p>
+                          {getTrendIcon(displayMetrics?.completionRate || 0, 87)}
                         </div>
                       </div>
                       <div className="h-12 w-12 bg-green-50 rounded-lg flex items-center justify-center">
@@ -539,8 +487,8 @@ export default function Insights() {
                       <div>
                         <p className="text-sm font-medium text-muted-foreground">Focus Time</p>
                         <div className="flex items-center gap-2">
-                          <p className="text-3xl font-bold">{displayMetrics.focusTime}h</p>
-                          {getTrendIcon(displayMetrics.focusTime, 142)}
+                          <p className="text-3xl font-bold">{displayMetrics?.focusTime || 0}h</p>
+                          {getTrendIcon(displayMetrics?.focusTime || 0, 142)}
                         </div>
                       </div>
                       <div className="h-12 w-12 bg-purple-50 rounded-lg flex items-center justify-center">
@@ -556,9 +504,9 @@ export default function Insights() {
                       <div>
                         <p className="text-sm font-medium text-muted-foreground">Burnout Risk</p>
                         <div className="flex items-center gap-2">
-                          <p className="text-3xl font-bold">{displayAIInsights.burnoutRisk}%</p>
-                          <Badge className={getBurnoutColor(displayAIInsights.burnoutRisk)}>
-                            {displayAIInsights.burnoutRisk < 30 ? 'Low' : displayAIInsights.burnoutRisk < 60 ? 'Medium' : 'High'}
+                          <p className="text-3xl font-bold">{displayAIInsights?.burnoutRisk || 0}%</p>
+                          <Badge className={getBurnoutColor(displayAIInsights?.burnoutRisk || 0)}>
+                            {(displayAIInsights?.burnoutRisk || 0) < 30 ? 'Low' : (displayAIInsights?.burnoutRisk || 0) < 60 ? 'Medium' : 'High'}
                           </Badge>
                         </div>
                       </div>
@@ -688,7 +636,7 @@ export default function Insights() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {displayTimeAnalytics.hourlyDistribution.map((hour, index) => (
+                    {displayTimeAnalytics?.hourlyDistribution?.map((hour, index) => (
                       <div key={index} className="flex items-center gap-4">
                         <div className="w-16 text-sm font-medium">
                           {hour.hour}:00
@@ -726,7 +674,7 @@ export default function Insights() {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
-                      {displayAIInsights.recommendations.map((rec) => (
+                      {displayAIInsights?.recommendations?.map((rec) => (
                         <div key={rec.id} className="border rounded-lg p-4 space-y-2">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
@@ -757,7 +705,7 @@ export default function Insights() {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
-                      {displayAIInsights.nextBestActions.map((action, index) => (
+                      {displayAIInsights?.nextBestActions?.map((action, index) => (
                         <div key={index} className="flex items-start gap-3 p-3 border rounded-lg">
                           <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-xs font-bold text-blue-600">
                             {action.priority}
