@@ -27,7 +27,13 @@ import {
   insertStudySessionSchema,
   insertHabitSchema,
   insertHabitLogSchema,
-  insertJournalEntrySchema
+  insertJournalEntrySchema,
+  insertExerciseSchema,
+  insertWorkoutTemplateSchema,
+  insertWorkoutSessionSchema,
+  insertExerciseProgressSchema,
+  insertBodyMeasurementSchema,
+  insertFitnessGoalSchema
 } from "@shared/schema";
 import { format } from 'date-fns';
 // Removed Replit Auth dependency - using custom authentication only
@@ -1814,61 +1820,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/fitness/workout-templates', attachUser, async (req: any, res) => {
     try {
       const userId = req.user.id;
-      
-      // Return mock workout templates
-      res.json([
-        {
-          id: '1',
-          userId,
-          name: 'Push Day',
-          description: 'Chest, shoulders, and triceps workout',
-          category: 'strength',
-          estimatedDuration: 75,
-          difficulty: 'intermediate',
-          muscleGroups: ['chest', 'shoulders', 'arms'],
-          exercises: [
-            {
-              exerciseId: '1',
-              exerciseName: 'Bench Press',
-              sets: 4,
-              reps: 8,
-              weight: 80,
-              restTime: 120
-            },
-            {
-              exerciseId: '2', 
-              exerciseName: 'Shoulder Press',
-              sets: 3,
-              reps: 10,
-              weight: 25,
-              restTime: 90
-            }
-          ],
-          usageCount: 5,
-          tags: ['strength', 'upper-body']
-        },
-        {
-          id: '2',
-          userId,
-          name: 'Full Body Circuit',
-          description: 'High-intensity full body workout',
-          category: 'mixed',
-          estimatedDuration: 45,
-          difficulty: 'beginner',
-          muscleGroups: ['full-body'],
-          exercises: [
-            {
-              exerciseId: '3',
-              exerciseName: 'Burpees',
-              sets: 3,
-              reps: 10,
-              restTime: 60
-            }
-          ],
-          usageCount: 12,
-          tags: ['cardio', 'hiit']
-        }
-      ]);
+      const templates = await storage.getWorkoutTemplates(userId);
+      res.json(templates);
     } catch (error) {
       console.error('Error fetching workout templates:', error);
       res.status(500).json({ error: 'Failed to fetch workout templates' });
@@ -1877,51 +1830,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/fitness/exercises', attachUser, async (req: any, res) => {
     try {
-      // Return mock exercises
-      res.json([
-        {
-          id: '1',
-          name: 'Bench Press',
-          description: 'Chest exercise using barbell',
-          categoryId: '1',
-          muscleGroups: ['chest', 'shoulders', 'arms'],
-          equipment: ['barbell', 'bench'],
-          difficulty: 'intermediate',
-          instructions: 'Lie on bench, grip bar with hands wider than shoulders...',
-          caloriesPerMinute: 8,
-          isCardio: false,
-          tags: ['compound', 'strength']
-        },
-        {
-          id: '2',
-          name: 'Push-ups',
-          description: 'Bodyweight chest exercise',
-          categoryId: '1',
-          muscleGroups: ['chest', 'shoulders', 'arms'],
-          equipment: ['bodyweight'],
-          difficulty: 'beginner',
-          instructions: 'Start in plank position, lower body to ground...',
-          caloriesPerMinute: 6,
-          isCardio: false,
-          tags: ['bodyweight', 'compound']
-        },
-        {
-          id: '3',
-          name: 'Running',
-          description: 'Cardiovascular exercise',
-          categoryId: '2',
-          muscleGroups: ['legs', 'core'],
-          equipment: ['none'],
-          difficulty: 'beginner',
-          instructions: 'Maintain steady pace, land midfoot...',
-          caloriesPerMinute: 12,
-          isCardio: true,
-          tags: ['cardio', 'endurance']
-        }
-      ]);
+      const exercises = await storage.getExercises();
+      res.json(exercises);
     } catch (error) {
       console.error('Error fetching exercises:', error);
       res.status(500).json({ error: 'Failed to fetch exercises' });
+    }
+  });
+
+  app.post('/api/fitness/exercises', attachUser, async (req: any, res) => {
+    try {
+      const exercise = await storage.createExercise(req.body);
+      res.status(201).json(exercise);
+    } catch (error) {
+      console.error('Error creating exercise:', error);
+      res.status(500).json({ error: 'Failed to create exercise' });
+    }
+  });
+
+  app.patch('/api/fitness/exercises/:id', attachUser, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const exercise = await storage.updateExercise(id, req.body);
+      res.json(exercise);
+    } catch (error) {
+      console.error('Error updating exercise:', error);
+      res.status(500).json({ error: 'Failed to update exercise' });
+    }
+  });
+
+  app.delete('/api/fitness/exercises/:id', attachUser, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteExercise(id);
+      res.json({ message: 'Exercise deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting exercise:', error);
+      res.status(500).json({ error: 'Failed to delete exercise' });
     }
   });
 
@@ -1929,86 +1874,138 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.id;
       const { date } = req.params;
-      
-      // Return mock workout sessions
-      res.json([
-        {
-          id: '1',
-          userId,
-          templateId: '1',
-          name: 'Morning Push Session',
-          sessionDate: date,
-          startTime: new Date().toISOString(),
-          duration: 65,
-          totalVolume: 2400,
-          caloriesBurned: 380,
-          rating: 4,
-          isCompleted: true
-        }
-      ]);
+      const sessions = await storage.getWorkoutSessions(userId, date);
+      res.json(sessions);
     } catch (error) {
       console.error('Error fetching workout sessions:', error);
       res.status(500).json({ error: 'Failed to fetch workout sessions' });
     }
   });
 
+  app.post('/api/fitness/workout-sessions', attachUser, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const sessionData = { ...req.body, userId };
+      const session = await storage.createWorkoutSession(sessionData);
+      res.status(201).json(session);
+    } catch (error) {
+      console.error('Error creating workout session:', error);
+      res.status(500).json({ error: 'Failed to create workout session' });
+    }
+  });
+
+  app.patch('/api/fitness/workout-sessions/:id', attachUser, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const session = await storage.updateWorkoutSession(id, req.body);
+      res.json(session);
+    } catch (error) {
+      console.error('Error updating workout session:', error);
+      res.status(500).json({ error: 'Failed to update workout session' });
+    }
+  });
+
   app.get('/api/fitness/goals', attachUser, async (req: any, res) => {
     try {
       const userId = req.user.id;
-      
-      // Return mock fitness goals
-      res.json([
-        {
-          id: '1',
-          userId,
-          goalType: 'strength',
-          title: 'Bench Press 100kg',
-          description: 'Increase bench press to 100kg',
-          targetValue: 100,
-          currentValue: 80,
-          unit: 'kg',
-          targetDate: '2025-12-31',
-          isAchieved: false,
-          priority: 'high',
-          category: 'strength',
-          exerciseId: '1'
-        },
-        {
-          id: '2',
-          userId,
-          goalType: 'endurance',
-          title: 'Run 10k in 45 minutes',
-          description: 'Improve 10k running time',
-          targetValue: 45,
-          currentValue: 52,
-          unit: 'minutes',
-          targetDate: '2025-10-01',
-          isAchieved: false,
-          priority: 'medium',
-          category: 'cardio',
-          exerciseId: '3'
-        }
-      ]);
+      const goals = await storage.getFitnessGoals(userId);
+      res.json(goals);
     } catch (error) {
       console.error('Error fetching fitness goals:', error);
       res.status(500).json({ error: 'Failed to fetch fitness goals' });
     }
   });
 
+  app.post('/api/fitness/goals', attachUser, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const goalData = { ...req.body, userId };
+      const goal = await storage.createFitnessGoal(goalData);
+      res.status(201).json(goal);
+    } catch (error) {
+      console.error('Error creating fitness goal:', error);
+      res.status(500).json({ error: 'Failed to create fitness goal' });
+    }
+  });
+
+  app.patch('/api/fitness/goals/:id', attachUser, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const goal = await storage.updateFitnessGoal(id, req.body);
+      res.json(goal);
+    } catch (error) {
+      console.error('Error updating fitness goal:', error);
+      res.status(500).json({ error: 'Failed to update fitness goal' });
+    }
+  });
+
+  app.delete('/api/fitness/goals/:id', attachUser, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteFitnessGoal(id);
+      res.json({ message: 'Fitness goal deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting fitness goal:', error);
+      res.status(500).json({ error: 'Failed to delete fitness goal' });
+    }
+  });
+
   app.get('/api/fitness/weekly-stats', attachUser, async (req: any, res) => {
     try {
       const userId = req.user.id;
-      
-      // Return mock weekly stats
-      res.json({
-        workoutsCompleted: 4,
-        totalVolume: 8500,
-        caloriesBurned: 1420,
-        avgDuration: 62
-      });
+      const stats = await storage.getFitnessStats(userId);
+      res.json(stats);
     } catch (error) {
       console.error('Error fetching weekly stats:', error);
       res.status(500).json({ error: 'Failed to fetch weekly stats' });
+    }
+  });
+
+  // Additional fitness routes for weight tracking
+  app.post('/api/fitness/exercise-progress', attachUser, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const progressData = { ...req.body, userId };
+      const progress = await storage.createExerciseProgress(progressData);
+      res.status(201).json(progress);
+    } catch (error) {
+      console.error('Error creating exercise progress:', error);
+      res.status(500).json({ error: 'Failed to create exercise progress' });
+    }
+  });
+
+  app.get('/api/fitness/exercise-progress/:exerciseId', attachUser, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const { exerciseId } = req.params;
+      const progress = await storage.getExerciseProgress(userId, exerciseId);
+      res.json(progress);
+    } catch (error) {
+      console.error('Error fetching exercise progress:', error);
+      res.status(500).json({ error: 'Failed to fetch exercise progress' });
+    }
+  });
+
+  app.post('/api/fitness/body-measurements', attachUser, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const measurementData = { ...req.body, userId };
+      const measurement = await storage.createBodyMeasurement(measurementData);
+      res.status(201).json(measurement);
+    } catch (error) {
+      console.error('Error creating body measurement:', error);
+      res.status(500).json({ error: 'Failed to create body measurement' });
+    }
+  });
+
+  app.get('/api/fitness/body-measurements', attachUser, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const measurements = await storage.getBodyMeasurements(userId);
+      res.json(measurements);
+    } catch (error) {
+      console.error('Error fetching body measurements:', error);
+      res.status(500).json({ error: 'Failed to fetch body measurements' });
     }
   });
 

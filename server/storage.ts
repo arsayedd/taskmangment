@@ -58,6 +58,26 @@ import {
   type InsertInvestmentPortfolio,
   type Investment,
   type InsertInvestment,
+  exercises,
+  exerciseCategories,
+  workoutTemplates,
+  workoutSessions,
+  exerciseProgress,
+  bodyMeasurements,
+  fitnessGoals,
+  type Exercise,
+  type InsertExercise,
+  type ExerciseCategory,
+  type WorkoutTemplate,
+  type InsertWorkoutTemplate,
+  type WorkoutSession,
+  type InsertWorkoutSession,
+  type ExerciseProgress,
+  type InsertExerciseProgress,
+  type BodyMeasurement,
+  type InsertBodyMeasurement,
+  type FitnessGoal,
+  type InsertFitnessGoal,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, gte, lte, desc } from "drizzle-orm";
@@ -154,6 +174,37 @@ export interface IStorage {
   deleteInvestment(id: string): Promise<void>;
   
   getFinancialStats(userId: string, month?: string): Promise<any>;
+  
+  // Fitness operations
+  getExercises(): Promise<Exercise[]>;
+  createExercise(exercise: InsertExercise): Promise<Exercise>;
+  updateExercise(id: string, exercise: Partial<InsertExercise>): Promise<Exercise>;
+  deleteExercise(id: string): Promise<void>;
+  
+  getExerciseCategories(): Promise<ExerciseCategory[]>;
+  
+  getWorkoutTemplates(userId: string): Promise<WorkoutTemplate[]>;
+  createWorkoutTemplate(template: InsertWorkoutTemplate): Promise<WorkoutTemplate>;
+  updateWorkoutTemplate(id: string, template: Partial<InsertWorkoutTemplate>): Promise<WorkoutTemplate>;
+  deleteWorkoutTemplate(id: string): Promise<void>;
+  
+  getWorkoutSessions(userId: string, date?: string): Promise<WorkoutSession[]>;
+  createWorkoutSession(session: InsertWorkoutSession): Promise<WorkoutSession>;
+  updateWorkoutSession(id: string, session: Partial<InsertWorkoutSession>): Promise<WorkoutSession>;
+  deleteWorkoutSession(id: string): Promise<void>;
+  
+  getExerciseProgress(userId: string, exerciseId?: string): Promise<ExerciseProgress[]>;
+  createExerciseProgress(progress: InsertExerciseProgress): Promise<ExerciseProgress>;
+  
+  getBodyMeasurements(userId: string): Promise<BodyMeasurement[]>;
+  createBodyMeasurement(measurement: InsertBodyMeasurement): Promise<BodyMeasurement>;
+  
+  getFitnessGoals(userId: string): Promise<FitnessGoal[]>;
+  createFitnessGoal(goal: InsertFitnessGoal): Promise<FitnessGoal>;
+  updateFitnessGoal(id: string, goal: Partial<InsertFitnessGoal>): Promise<FitnessGoal>;
+  deleteFitnessGoal(id: string): Promise<void>;
+  
+  getFitnessStats(userId: string): Promise<any>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -864,6 +915,168 @@ export class DatabaseStorage implements IStorage {
       budgetUtilization: Math.min(budgetUtilization, 100),
       goalProgress: Math.min(goalProgress, 100),
       investmentReturns: 0, // Placeholder - would need market data integration
+    };
+  }
+  
+  // Fitness operations
+  async getExercises(): Promise<Exercise[]> {
+    return await db.select().from(exercises).orderBy(exercises.name);
+  }
+
+  async createExercise(exercise: InsertExercise): Promise<Exercise> {
+    const [newExercise] = await db.insert(exercises).values(exercise).returning();
+    return newExercise;
+  }
+
+  async updateExercise(id: string, exercise: Partial<InsertExercise>): Promise<Exercise> {
+    const [updatedExercise] = await db
+      .update(exercises)
+      .set({ ...exercise, updatedAt: new Date() })
+      .where(eq(exercises.id, id))
+      .returning();
+    return updatedExercise;
+  }
+
+  async deleteExercise(id: string): Promise<void> {
+    await db.delete(exercises).where(eq(exercises.id, id));
+  }
+
+  async getExerciseCategories(): Promise<ExerciseCategory[]> {
+    return await db.select().from(exerciseCategories).orderBy(exerciseCategories.name);
+  }
+
+  async getWorkoutTemplates(userId: string): Promise<WorkoutTemplate[]> {
+    return await db
+      .select()
+      .from(workoutTemplates)
+      .where(eq(workoutTemplates.userId, userId))
+      .orderBy(desc(workoutTemplates.createdAt));
+  }
+
+  async createWorkoutTemplate(template: InsertWorkoutTemplate): Promise<WorkoutTemplate> {
+    const [newTemplate] = await db.insert(workoutTemplates).values(template).returning();
+    return newTemplate;
+  }
+
+  async updateWorkoutTemplate(id: string, template: Partial<InsertWorkoutTemplate>): Promise<WorkoutTemplate> {
+    const [updatedTemplate] = await db
+      .update(workoutTemplates)
+      .set({ ...template, updatedAt: new Date() })
+      .where(eq(workoutTemplates.id, id))
+      .returning();
+    return updatedTemplate;
+  }
+
+  async deleteWorkoutTemplate(id: string): Promise<void> {
+    await db.delete(workoutTemplates).where(eq(workoutTemplates.id, id));
+  }
+
+  async getWorkoutSessions(userId: string, date?: string): Promise<WorkoutSession[]> {
+    let query = db
+      .select()
+      .from(workoutSessions)
+      .where(eq(workoutSessions.userId, userId));
+
+    if (date) {
+      query = query.where(eq(workoutSessions.sessionDate, date));
+    }
+
+    return await query.orderBy(desc(workoutSessions.createdAt));
+  }
+
+  async createWorkoutSession(session: InsertWorkoutSession): Promise<WorkoutSession> {
+    const [newSession] = await db.insert(workoutSessions).values(session).returning();
+    return newSession;
+  }
+
+  async updateWorkoutSession(id: string, session: Partial<InsertWorkoutSession>): Promise<WorkoutSession> {
+    const [updatedSession] = await db
+      .update(workoutSessions)
+      .set({ ...session, updatedAt: new Date() })
+      .where(eq(workoutSessions.id, id))
+      .returning();
+    return updatedSession;
+  }
+
+  async deleteWorkoutSession(id: string): Promise<void> {
+    await db.delete(workoutSessions).where(eq(workoutSessions.id, id));
+  }
+
+  async getExerciseProgress(userId: string, exerciseId?: string): Promise<ExerciseProgress[]> {
+    let query = db
+      .select()
+      .from(exerciseProgress)
+      .where(eq(exerciseProgress.userId, userId));
+
+    if (exerciseId) {
+      query = query.where(eq(exerciseProgress.exerciseId, exerciseId));
+    }
+
+    return await query.orderBy(desc(exerciseProgress.date));
+  }
+
+  async createExerciseProgress(progress: InsertExerciseProgress): Promise<ExerciseProgress> {
+    const [newProgress] = await db.insert(exerciseProgress).values(progress).returning();
+    return newProgress;
+  }
+
+  async getBodyMeasurements(userId: string): Promise<BodyMeasurement[]> {
+    return await db
+      .select()
+      .from(bodyMeasurements)
+      .where(eq(bodyMeasurements.userId, userId))
+      .orderBy(desc(bodyMeasurements.date));
+  }
+
+  async createBodyMeasurement(measurement: InsertBodyMeasurement): Promise<BodyMeasurement> {
+    const [newMeasurement] = await db.insert(bodyMeasurements).values(measurement).returning();
+    return newMeasurement;
+  }
+
+  async getFitnessGoals(userId: string): Promise<FitnessGoal[]> {
+    return await db
+      .select()
+      .from(fitnessGoals)
+      .where(eq(fitnessGoals.userId, userId))
+      .orderBy(desc(fitnessGoals.createdAt));
+  }
+
+  async createFitnessGoal(goal: InsertFitnessGoal): Promise<FitnessGoal> {
+    const [newGoal] = await db.insert(fitnessGoals).values(goal).returning();
+    return newGoal;
+  }
+
+  async updateFitnessGoal(id: string, goal: Partial<InsertFitnessGoal>): Promise<FitnessGoal> {
+    const [updatedGoal] = await db
+      .update(fitnessGoals)
+      .set({ ...goal, updatedAt: new Date() })
+      .where(eq(fitnessGoals.id, id))
+      .returning();
+    return updatedGoal;
+  }
+
+  async deleteFitnessGoal(id: string): Promise<void> {
+    await db.delete(fitnessGoals).where(eq(fitnessGoals.id, id));
+  }
+
+  async getFitnessStats(userId: string): Promise<any> {
+    const sessions = await this.getWorkoutSessions(userId);
+    const goals = await this.getFitnessGoals(userId);
+    
+    const thisWeek = sessions.filter(session => {
+      const sessionDate = new Date(session.sessionDate);
+      const weekStart = new Date();
+      weekStart.setDate(weekStart.getDate() - weekStart.getDay());
+      return sessionDate >= weekStart;
+    });
+
+    return {
+      workoutsCompleted: thisWeek.filter(s => s.isCompleted).length,
+      totalVolume: thisWeek.reduce((sum, s) => sum + (s.totalVolume || 0), 0),
+      caloriesBurned: thisWeek.reduce((sum, s) => sum + (s.caloriesBurned || 0), 0),
+      avgDuration: thisWeek.length > 0 ? thisWeek.reduce((sum, s) => sum + (s.duration || 0), 0) / thisWeek.length : 0,
+      activeGoals: goals.filter(g => g.status === 'active').length,
+      completedGoals: goals.filter(g => g.status === 'completed').length,
     };
   }
 }
