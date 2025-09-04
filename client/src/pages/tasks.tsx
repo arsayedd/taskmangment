@@ -35,7 +35,8 @@ import {
   Zap,
   BarChart3,
   GripVertical,
-  Play
+  Play,
+  Sun
 } from "lucide-react";
 import { format, parseISO, addDays } from "date-fns";
 
@@ -114,6 +115,20 @@ export default function Tasks() {
     queryKey: ["/api/tasks"],
     retry: false,
     enabled: isAuthenticated,
+  });
+
+  // Fetch smart insights
+  const { data: insights } = useQuery({
+    queryKey: ["/api/tasks/insights"],
+    enabled: isAuthenticated,
+    refetchInterval: 30000, // Refresh every 30 seconds
+  });
+
+  // Fetch smart recommendations
+  const { data: recommendations } = useQuery({
+    queryKey: ["/api/tasks/recommendations"],
+    enabled: isAuthenticated,
+    refetchInterval: 60000, // Refresh every minute
   });
 
   // Handle unauthorized errors
@@ -200,9 +215,27 @@ export default function Tasks() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks/insights"] });
       toast({
         title: "Smart Scheduling Applied",
         description: "AI has optimized your task deadlines based on workload and priorities.",
+      });
+    },
+  });
+
+  // Smart prioritization mutation
+  const smartPrioritizeMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('/api/tasks/smart-prioritize', {
+        method: 'POST',
+      });
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks/insights"] });
+      toast({
+        title: "Smart Prioritization Applied",
+        description: `AI re-prioritized ${data.updatedCount} tasks based on urgency and workload.`,
       });
     },
   });
@@ -317,6 +350,16 @@ export default function Tasks() {
                 </p>
               </div>
               <div className="flex gap-2">
+                <Button
+                  onClick={() => smartPrioritizeMutation.mutate()}
+                  disabled={smartPrioritizeMutation.isPending}
+                  variant="outline"
+                  data-testid="button-smart-prioritize"
+                >
+                  <BarChart3 className="h-4 w-4 mr-2" />
+                  {smartPrioritizeMutation.isPending ? 'Prioritizing...' : 'Smart Prioritize'}
+                </Button>
+                
                 <Button 
                   onClick={() => smartScheduleMutation.mutate()}
                   disabled={smartScheduleMutation.isPending}
@@ -412,6 +455,95 @@ export default function Tasks() {
             </Card>
           </div>
 
+          {/* Smart Recommendations Panel */}
+          {recommendations && recommendations.recommendations?.length > 0 && (
+            <Card className="mb-6 border-purple-200 bg-purple-50 dark:bg-purple-950">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-purple-700 dark:text-purple-300">
+                  <Zap className="h-5 w-5" />
+                  Smart Recommendations
+                </CardTitle>
+                <CardDescription className="text-purple-600 dark:text-purple-400">
+                  AI-suggested actions based on your current workflow
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {recommendations.recommendations.map((rec, index) => (
+                    <div key={index} className="bg-white dark:bg-gray-800 rounded-lg p-4 border">
+                      <div className="flex items-start gap-3 mb-3">
+                        {rec.icon === 'sun' && <Sun className="h-5 w-5 text-orange-500 mt-0.5" />}
+                        {rec.icon === 'zap' && <Zap className="h-5 w-5 text-yellow-500 mt-0.5" />}
+                        {rec.icon === 'alert-circle' && <AlertCircle className="h-5 w-5 text-red-500 mt-0.5" />}
+                        {rec.icon === 'target' && <Target className="h-5 w-5 text-blue-500 mt-0.5" />}
+                        <div className="flex-1">
+                          <h4 className="font-medium text-sm mb-1">{rec.title}</h4>
+                          <p className="text-xs text-muted-foreground mb-2">{rec.description}</p>
+                          <div className="space-y-1">
+                            {rec.tasks.map((task, taskIndex) => (
+                              <div key={taskIndex} className="flex items-center justify-between text-xs bg-gray-50 dark:bg-gray-700 rounded px-2 py-1">
+                                <span className="truncate">{task.title}</span>
+                                {task.duration && <span className="text-muted-foreground ml-2">{task.duration}m</span>}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Smart Insights Panel */}
+          {insights && insights.recommendations?.length > 0 && (
+            <Card className="mb-6 border-blue-200 bg-blue-50 dark:bg-blue-950">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-blue-700 dark:text-blue-300">
+                  <BarChart3 className="h-5 w-5" />
+                  Smart Insights
+                </CardTitle>
+                <CardDescription className="text-blue-600 dark:text-blue-400">
+                  AI-powered recommendations based on your task patterns
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {insights.recommendations.map((rec, index) => (
+                    <div key={index} className="bg-white dark:bg-gray-800 rounded-lg p-3 border">
+                      <div className="flex items-start gap-2 mb-2">
+                        {rec.type === 'urgent' && <AlertCircle className="h-4 w-4 text-red-500 mt-0.5" />}
+                        {rec.type === 'productivity' && <Target className="h-4 w-4 text-orange-500 mt-0.5" />}
+                        {rec.type === 'deadline' && <Calendar className="h-4 w-4 text-yellow-500 mt-0.5" />}
+                        <div>
+                          <p className="font-medium text-sm">{rec.title}</p>
+                          <p className="text-xs text-muted-foreground">{rec.action}</p>
+                        </div>
+                      </div>
+                      <Badge variant={rec.priority === 'high' ? 'destructive' : 'secondary'} className="text-xs">
+                        {rec.priority} priority
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+                
+                {insights.upcomingDeadlines?.length > 0 && (
+                  <div className="mt-4 pt-4 border-t">
+                    <h4 className="font-medium text-sm mb-2 text-blue-700 dark:text-blue-300">Upcoming Deadlines</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {insights.upcomingDeadlines.map((task) => (
+                        <Badge key={task.id} variant="outline" className="text-xs">
+                          {task.title} - {format(parseISO(task.dueDate), 'MMM d')}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
           {/* Filters and Search */}
           <div className="flex flex-wrap gap-4 mb-6">
             <div className="flex items-center gap-2">
@@ -445,7 +577,7 @@ export default function Tasks() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
-                {TASK_CATEGORIES.map(cat => (
+                {TASK_CATEGORIES.filter(cat => cat.value).map(cat => (
                   <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>
                 ))}
               </SelectContent>
@@ -628,7 +760,7 @@ export default function Tasks() {
                         <SelectValue placeholder="Select category" />
                       </SelectTrigger>
                       <SelectContent>
-                        {TASK_CATEGORIES.map(cat => (
+                        {TASK_CATEGORIES.filter(cat => cat.value).map(cat => (
                           <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>
                         ))}
                       </SelectContent>

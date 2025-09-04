@@ -270,6 +270,297 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Smart task prioritization
+  app.post('/api/tasks/smart-prioritize', isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const tasks = await storage.getTasks(userId);
+      
+      // AI-powered prioritization logic
+      const prioritizedTasks = tasks.map(task => {
+        let priorityScore = 0;
+        
+        // Due date urgency
+        if (task.dueDate) {
+          const daysUntilDue = Math.ceil((new Date(task.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+          if (daysUntilDue <= 1) priorityScore += 50;
+          else if (daysUntilDue <= 3) priorityScore += 30;
+          else if (daysUntilDue <= 7) priorityScore += 15;
+        }
+        
+        // Current priority weight
+        if (task.priority === 'high') priorityScore += 30;
+        else if (task.priority === 'medium') priorityScore += 15;
+        
+        // Task age (older tasks get higher priority)
+        const daysSinceCreated = Math.ceil((Date.now() - new Date(task.createdAt).getTime()) / (1000 * 60 * 60 * 24));
+        priorityScore += Math.min(daysSinceCreated, 10);
+        
+        // Estimated duration (shorter tasks get slight boost)
+        if (task.estimatedDuration && task.estimatedDuration <= 30) priorityScore += 5;
+        
+        return { ...task, priorityScore };
+      });
+      
+      // Update tasks with new priorities
+      const updates = prioritizedTasks
+        .sort((a, b) => b.priorityScore - a.priorityScore)
+        .map((task, index) => ({
+          id: task.id,
+          priority: index < Math.ceil(tasks.length * 0.3) ? 'high' : 
+                   index < Math.ceil(tasks.length * 0.7) ? 'medium' : 'low',
+          sortOrder: index
+        }));
+      
+      // Apply updates
+      await Promise.all(updates.map(update => 
+        storage.updateTask(update.id, { priority: update.priority, sortOrder: update.sortOrder })
+      ));
+      
+      res.json({ 
+        message: 'Tasks re-prioritized using AI',
+        updatedCount: updates.length,
+        recommendations: prioritizedTasks.slice(0, 5).map(t => ({
+          title: t.title,
+          reason: `Priority score: ${t.priorityScore}`,
+          newPriority: updates.find(u => u.id === t.id)?.priority
+        }))
+      });
+    } catch (error) {
+      console.error("Error in smart prioritization:", error);
+      res.status(500).json({ message: "Failed to prioritize tasks" });
+    }
+  });
+
+  // Smart task scheduling
+  app.post('/api/tasks/smart-schedule', isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const tasks = await storage.getTasks(userId).then(tasks => 
+        tasks.filter(t => t.status !== 'completed' && !t.dueDate)
+      );
+      
+      if (tasks.length === 0) {
+        return res.json({ message: 'No tasks to schedule', updatedCount: 0 });
+      }
+      
+      // Smart scheduling logic
+      const today = new Date();
+      const updates = tasks.map((task, index) => {
+        let daysToAdd = 1; // Default: tomorrow
+        
+        // Priority-based scheduling
+        if (task.priority === 'high') daysToAdd = 1;
+        else if (task.priority === 'medium') daysToAdd = 3;
+        else daysToAdd = 7;
+        
+        // Workload distribution
+        const baseDate = new Date(today);
+        baseDate.setDate(today.getDate() + daysToAdd + Math.floor(index / 3));
+        
+        // Skip weekends for work tasks
+        if (task.category === 'work' && (baseDate.getDay() === 0 || baseDate.getDay() === 6)) {
+          baseDate.setDate(baseDate.getDate() + (baseDate.getDay() === 0 ? 1 : 2));
+        }
+        
+        return {
+          id: task.id,
+          dueDate: baseDate
+        };
+      });
+      
+      // Apply updates
+      await Promise.all(updates.map(update => 
+        storage.updateTask(update.id, { dueDate: update.dueDate })
+      ));
+      
+      res.json({ 
+        message: 'Smart scheduling applied',
+        updatedCount: updates.length,
+        nextActions: tasks.slice(0, 3).map(t => t.title)
+      });
+    } catch (error) {
+      console.error("Error in smart scheduling:", error);
+      res.status(500).json({ message: "Failed to schedule tasks" });
+    }
+  });
+
+  // Get smart task recommendations
+  app.get('/api/tasks/recommendations', isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const tasks = await storage.getTasks(userId);
+      
+      const recommendations = [];
+      
+      // Based on time of day
+      const hour = new Date().getHours();
+      if (hour >= 9 && hour <= 11) {
+        const highPriorityTasks = tasks.filter(t => t.priority === 'high' && t.status === 'pending');
+        if (highPriorityTasks.length > 0) {
+          recommendations.push({
+            type: 'optimal_time',
+            title: 'Peak productivity time',
+            description: 'Focus on high-priority tasks during your morning energy boost',
+            tasks: highPriorityTasks.slice(0, 3).map(t => ({ id: t.id, title: t.title })),
+            icon: 'sun'
+          });
+        }
+      }
+      
+      // Quick wins
+      const quickTasks = tasks.filter(t => 
+        t.status === 'pending' && 
+        t.estimatedDuration && 
+        t.estimatedDuration <= 15
+      );
+      if (quickTasks.length > 0) {
+        recommendations.push({
+          type: 'quick_wins',
+          title: 'Quick wins available',
+          description: 'Knock out these short tasks to build momentum',
+          tasks: quickTasks.slice(0, 3).map(t => ({ 
+            id: t.id, 
+            title: t.title, 
+            duration: t.estimatedDuration 
+          })),
+          icon: 'zap'
+        });
+      }
+      
+      // Overdue tasks
+      const overdueTasks = tasks.filter(t => 
+        t.dueDate && 
+        new Date(t.dueDate) < new Date() && 
+        t.status !== 'completed'
+      );
+      if (overdueTasks.length > 0) {
+        recommendations.push({
+          type: 'urgent',
+          title: 'Overdue items need attention',
+          description: 'These tasks are past their deadlines',
+          tasks: overdueTasks.slice(0, 3).map(t => ({ 
+            id: t.id, 
+            title: t.title, 
+            dueDate: t.dueDate 
+          })),
+          icon: 'alert-circle'
+        });
+      }
+      
+      // Category focus
+      const categoryBreakdown = tasks.reduce((acc, task) => {
+        if (task.status === 'pending') {
+          const cat = task.category || 'uncategorized';
+          if (!acc[cat]) acc[cat] = [];
+          acc[cat].push(task);
+        }
+        return acc;
+      }, {} as Record<string, any[]>);
+      
+      const largestCategory = Object.entries(categoryBreakdown)
+        .sort(([,a], [,b]) => b.length - a.length)[0];
+      
+      if (largestCategory && largestCategory[1].length >= 3) {
+        recommendations.push({
+          type: 'focus_session',
+          title: `Focus on ${largestCategory[0]} tasks`,
+          description: `You have ${largestCategory[1].length} pending ${largestCategory[0]} tasks`,
+          tasks: largestCategory[1].slice(0, 3).map(t => ({ id: t.id, title: t.title })),
+          icon: 'target'
+        });
+      }
+      
+      res.json({ recommendations });
+    } catch (error) {
+      console.error("Error fetching task recommendations:", error);
+      res.status(500).json({ message: "Failed to fetch recommendations" });
+    }
+  });
+
+  // Get smart task insights
+  app.get('/api/tasks/insights', isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const tasks = await storage.getTasks(userId);
+      
+      // Calculate insights
+      const totalTasks = tasks.length;
+      const completedTasks = tasks.filter(t => t.status === 'completed').length;
+      const overdueTasks = tasks.filter(t => 
+        t.dueDate && new Date(t.dueDate) < new Date() && t.status !== 'completed'
+      ).length;
+      
+      const categoryBreakdown = tasks.reduce((acc, task) => {
+        const cat = task.category || 'uncategorized';
+        if (!acc[cat]) acc[cat] = { total: 0, completed: 0 };
+        acc[cat].total++;
+        if (task.status === 'completed') acc[cat].completed++;
+        return acc;
+      }, {} as Record<string, { total: number; completed: number }>);
+      
+      const averageCompletionTime = tasks
+        .filter(t => t.actualDuration)
+        .reduce((sum, t) => sum + (t.actualDuration || 0), 0) / 
+        Math.max(tasks.filter(t => t.actualDuration).length, 1);
+      
+      // Smart recommendations
+      const recommendations = [];
+      
+      if (overdueTasks > 0) {
+        recommendations.push({
+          type: 'urgent',
+          title: `${overdueTasks} overdue tasks need attention`,
+          action: 'Review and reschedule overdue tasks',
+          priority: 'high'
+        });
+      }
+      
+      if (completedTasks / totalTasks < 0.7) {
+        recommendations.push({
+          type: 'productivity',
+          title: 'Consider breaking down large tasks',
+          action: 'Split complex tasks into smaller, manageable subtasks',
+          priority: 'medium'
+        });
+      }
+      
+      const upcomingDeadlines = tasks.filter(t => {
+        if (!t.dueDate || t.status === 'completed') return false;
+        const daysUntil = Math.ceil((new Date(t.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+        return daysUntil <= 3 && daysUntil >= 0;
+      });
+      
+      if (upcomingDeadlines.length > 0) {
+        recommendations.push({
+          type: 'deadline',
+          title: `${upcomingDeadlines.length} tasks due soon`,
+          action: 'Focus on upcoming deadlines this week',
+          priority: 'high'
+        });
+      }
+      
+      res.json({
+        totalTasks,
+        completedTasks,
+        completionRate: Math.round((completedTasks / Math.max(totalTasks, 1)) * 100),
+        overdueTasks,
+        categoryBreakdown,
+        averageCompletionTime: Math.round(averageCompletionTime),
+        recommendations,
+        upcomingDeadlines: upcomingDeadlines.map(t => ({
+          id: t.id,
+          title: t.title,
+          dueDate: t.dueDate,
+          priority: t.priority
+        }))
+      });
+    } catch (error) {
+      console.error("Error fetching task insights:", error);
+      res.status(500).json({ message: "Failed to fetch insights" });
+    }
+  });
+
   app.patch('/api/tasks/:id', isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
