@@ -39,6 +39,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import Sidebar from "@/components/dashboard/Sidebar";
+import Header from "@/components/dashboard/Header";
 
 // Types
 import type { 
@@ -204,7 +206,14 @@ export default function Nutrition() {
   };
 
   return (
-    <div className="container mx-auto p-6 space-y-8">
+    <div className="flex h-screen overflow-hidden bg-background text-foreground">
+      <Sidebar />
+      
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <Header />
+        
+        <main className="flex-1 overflow-auto">
+          <div className="container mx-auto p-6 space-y-8">
       {/* Enhanced Header */}
       <div className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-lg p-6 border border-green-200 dark:border-green-800">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -490,6 +499,9 @@ export default function Nutrition() {
       {/* Rest of the page content would go here */}
       <div className="text-center text-muted-foreground py-8">
         <p>Enhanced nutrition page with comprehensive header controls</p>
+      </div>
+          </div>
+        </main>
       </div>
     </div>
   );

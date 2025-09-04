@@ -45,6 +45,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import Sidebar from "@/components/dashboard/Sidebar";
+import Header from "@/components/dashboard/Header";
 
 // Types
 import type { 
@@ -213,7 +215,14 @@ export default function Fitness() {
   };
 
   return (
-    <div className="container mx-auto p-6 space-y-8">
+    <div className="flex h-screen overflow-hidden bg-background text-foreground">
+      <Sidebar />
+      
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <Header />
+        
+        <main className="flex-1 overflow-auto">
+          <div className="container mx-auto p-6 space-y-8">
       {/* Enhanced Header */}
       <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-lg p-6 border border-blue-200 dark:border-blue-800">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -894,6 +903,9 @@ export default function Fitness() {
           </div>
         </TabsContent>
       </Tabs>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
