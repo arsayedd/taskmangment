@@ -30,6 +30,7 @@ import {
   FileText,
   Zap,
   CheckSquare,
+  CheckCircle2,
   MoreHorizontal,
   ExternalLink,
   RefreshCw,
@@ -57,6 +58,7 @@ interface Meeting {
   actionItems: ActionItem[];
   reminderSent: boolean;
   reminderTime?: string;
+  status?: 'scheduled' | 'completed' | 'cancelled';
   source: string;
   externalId?: string;
   createdAt: string;
@@ -353,6 +355,36 @@ export default function Meetings() {
     });
   };
 
+  const handleMarkMeetingDone = (meeting: Meeting) => {
+    updateMeetingMutation.mutate({ 
+      id: meeting.id, 
+      status: 'completed'
+    });
+    toast({
+      title: "Meeting Completed",
+      description: `"${meeting.title}" has been marked as completed!`,
+    });
+  };
+
+  const handleRescheduleMeeting = (meeting: Meeting) => {
+    const newStartTime = prompt('Enter new start time (YYYY-MM-DD HH:MM):');
+    if (newStartTime && newStartTime.trim()) {
+      const startTime = new Date(newStartTime);
+      const duration = new Date(meeting.endTime).getTime() - new Date(meeting.startTime).getTime();
+      const endTime = new Date(startTime.getTime() + duration);
+      
+      updateMeetingMutation.mutate({ 
+        id: meeting.id, 
+        startTime: startTime.toISOString(),
+        endTime: endTime.toISOString()
+      });
+      toast({
+        title: "Meeting Rescheduled",
+        description: `"${meeting.title}" has been rescheduled to ${newStartTime}`,
+      });
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -634,6 +666,29 @@ export default function Meetings() {
                       </div>
 
                       <div className="flex items-center gap-2">
+                        {meeting.status !== 'completed' && !isPast(parseISO(meeting.endTime)) && (
+                          <>
+                            <Button
+                              size="sm"
+                              variant="default"
+                              onClick={() => handleMarkMeetingDone(meeting)}
+                              className="bg-green-600 hover:bg-green-700"
+                              data-testid={`button-mark-meeting-done-${meeting.id}`}
+                            >
+                              <CheckCircle2 className="h-3 w-3" />
+                            </Button>
+                            
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleRescheduleMeeting(meeting)}
+                              data-testid={`button-reschedule-meeting-${meeting.id}`}
+                            >
+                              <CalendarIcon className="h-3 w-3" />
+                            </Button>
+                          </>
+                        )}
+
                         {meeting.meetingUrl && (
                           <Button 
                             size="sm" 
@@ -660,6 +715,7 @@ export default function Meetings() {
                           variant="outline"
                           onClick={() => deleteMeetingMutation.mutate(meeting.id)}
                           disabled={deleteMeetingMutation.isPending}
+                          className="text-red-600 hover:text-red-700"
                           data-testid={`button-delete-meeting-${meeting.id}`}
                         >
                           <Trash2 className="h-4 w-4" />

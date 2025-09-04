@@ -293,6 +293,32 @@ export default function Tasks() {
     window.location.href = `/pomodoro?taskId=${task.id}`;
   };
 
+  const handleRescheduleTask = (task: Task) => {
+    const newDate = prompt('Enter new due date (YYYY-MM-DD):');
+    if (newDate && newDate.trim()) {
+      updateTaskMutation.mutate({ 
+        id: task.id, 
+        dueDate: new Date(newDate).toISOString()
+      });
+      toast({
+        title: "Task Rescheduled",
+        description: `"${task.title}" has been rescheduled to ${newDate}`,
+      });
+    }
+  };
+
+  const handleMarkDone = (task: Task) => {
+    updateTaskMutation.mutate({ 
+      id: task.id, 
+      status: 'completed',
+      actualDuration: task.estimatedDuration // Use estimated as actual if not tracked
+    });
+    toast({
+      title: "Task Completed",
+      description: `"${task.title}" has been marked as done!`,
+    });
+  };
+
   // Filter tasks based on current filters
   const filteredTasks = tasks.filter(task => {
     const matchesStatus = filter === 'all' || 
@@ -661,15 +687,37 @@ export default function Tasks() {
                           </div>
 
                           <div className="flex items-center gap-2">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleStartPomodoro(task)}
-                              disabled={task.status === 'completed'}
-                              data-testid={`button-start-pomodoro-${task.id}`}
-                            >
-                              <Play className="h-3 w-3" />
-                            </Button>
+                            {task.status !== 'completed' && (
+                              <>
+                                <Button
+                                  size="sm"
+                                  variant="default"
+                                  onClick={() => handleMarkDone(task)}
+                                  className="bg-green-600 hover:bg-green-700"
+                                  data-testid={`button-mark-done-${task.id}`}
+                                >
+                                  <CheckCircle2 className="h-3 w-3" />
+                                </Button>
+                                
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleRescheduleTask(task)}
+                                  data-testid={`button-reschedule-${task.id}`}
+                                >
+                                  <Calendar className="h-3 w-3" />
+                                </Button>
+                                
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleStartPomodoro(task)}
+                                  data-testid={`button-start-pomodoro-${task.id}`}
+                                >
+                                  <Play className="h-3 w-3" />
+                                </Button>
+                              </>
+                            )}
                             
                             <Button
                               size="sm"
@@ -685,6 +733,7 @@ export default function Tasks() {
                               variant="outline"
                               onClick={() => deleteTaskMutation.mutate(task.id)}
                               disabled={deleteTaskMutation.isPending}
+                              className="text-red-600 hover:text-red-700"
                               data-testid={`button-delete-task-${task.id}`}
                             >
                               <Trash2 className="h-3 w-3" />
