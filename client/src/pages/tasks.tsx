@@ -577,7 +577,7 @@ export default function Tasks() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
-                {TASK_CATEGORIES.filter(cat => cat.value).map(cat => (
+                {TASK_CATEGORIES.map(cat => (
                   <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>
                 ))}
               </SelectContent>
@@ -760,7 +760,7 @@ export default function Tasks() {
                         <SelectValue placeholder="Select category" />
                       </SelectTrigger>
                       <SelectContent>
-                        {TASK_CATEGORIES.filter(cat => cat.value).map(cat => (
+                        {TASK_CATEGORIES.map(cat => (
                           <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>
                         ))}
                       </SelectContent>
