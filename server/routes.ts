@@ -1,0 +1,297 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import { googleCalendarService } from "./services/googleCalendar";
+import { openAIService } from "./services/openai";
+import { prayerTimesService } from "./services/prayerTimes";
+import { 
+  insertTaskSchema, 
+  insertMeetingSchema, 
+  insertReminderSchema, 
+  insertNoteSchema 
+} from "@shared/schema";
+import { format } from 'date-fns';
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Dashboard data route
+  app.get('/api/dashboard', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const today = format(new Date(), 'yyyy-MM-dd');
+      
+      // Fetch all dashboard data
+      const [tasks, meetings, reminders, prayerTimes] = await Promise.all([
+        storage.getTasksForDate(userId, today),
+        storage.getMeetingsForDate(userId, today),
+        storage.getRemindersForDate(userId, today),
+        storage.getPrayerTimesForDate(userId, today),
+      ]);
+
+      // Get or calculate prayer times for today
+      let todaysPrayerTimes = prayerTimes;
+      if (!todaysPrayerTimes) {
+        const calculatedTimes = await prayerTimesService.getPrayerTimes(today);
+        todaysPrayerTimes = await storage.upsertPrayerTimes({
+          userId,
+          date: today,
+          location: null,
+          ...calculatedTimes,
+        });
+      }
+
+      // Generate AI summary
+      const user = await storage.getUser(userId);
+      const aiSummary = await openAIService.generateDailySummary({
+        meetings,
+        tasks,
+        reminders,
+        userName: user?.firstName || 'there',
+      });
+
+      res.json({
+        tasks,
+        meetings,
+        reminders,
+        prayerTimes: todaysPrayerTimes,
+        aiSummary,
+        date: today,
+      });
+    } catch (error) {
+      console.error("Error fetching dashboard data:", error);
+      res.status(500).json({ message: "Failed to fetch dashboard data" });
+    }
+  });
+
+  // Task routes
+  app.get('/api/tasks', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const tasks = await storage.getTasks(userId);
+      res.json(tasks);
+    } catch (error) {
+      console.error("Error fetching tasks:", error);
+      res.status(500).json({ message: "Failed to fetch tasks" });
+    }
+  });
+
+  app.post('/api/tasks', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const taskData = insertTaskSchema.parse({ ...req.body, userId });
+      const task = await storage.createTask(taskData);
+      res.json(task);
+    } catch (error) {
+      console.error("Error creating task:", error);
+      res.status(400).json({ message: "Failed to create task" });
+    }
+  });
+
+  app.patch('/api/tasks/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const task = await storage.updateTask(id, updates);
+      res.json(task);
+    } catch (error) {
+      console.error("Error updating task:", error);
+      res.status(400).json({ message: "Failed to update task" });
+    }
+  });
+
+  app.delete('/api/tasks/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteTask(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting task:", error);
+      res.status(400).json({ message: "Failed to delete task" });
+    }
+  });
+
+  // Meeting routes
+  app.get('/api/meetings', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const meetings = await storage.getMeetings(userId);
+      res.json(meetings);
+    } catch (error) {
+      console.error("Error fetching meetings:", error);
+      res.status(500).json({ message: "Failed to fetch meetings" });
+    }
+  });
+
+  app.post('/api/meetings', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const meetingData = insertMeetingSchema.parse({ ...req.body, userId });
+      const meeting = await storage.createMeeting(meetingData);
+      res.json(meeting);
+    } catch (error) {
+      console.error("Error creating meeting:", error);
+      res.status(400).json({ message: "Failed to create meeting" });
+    }
+  });
+
+  // Reminder routes
+  app.get('/api/reminders', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const reminders = await storage.getReminders(userId);
+      res.json(reminders);
+    } catch (error) {
+      console.error("Error fetching reminders:", error);
+      res.status(500).json({ message: "Failed to fetch reminders" });
+    }
+  });
+
+  app.post('/api/reminders', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const reminderData = insertReminderSchema.parse({ ...req.body, userId });
+      const reminder = await storage.createReminder(reminderData);
+      res.json(reminder);
+    } catch (error) {
+      console.error("Error creating reminder:", error);
+      res.status(400).json({ message: "Failed to create reminder" });
+    }
+  });
+
+  // Note routes
+  app.get('/api/notes', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const notes = await storage.getNotes(userId);
+      res.json(notes);
+    } catch (error) {
+      console.error("Error fetching notes:", error);
+      res.status(500).json({ message: "Failed to fetch notes" });
+    }
+  });
+
+  app.post('/api/notes', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const noteData = insertNoteSchema.parse({ ...req.body, userId });
+      const note = await storage.createNote(noteData);
+      res.json(note);
+    } catch (error) {
+      console.error("Error creating note:", error);
+      res.status(400).json({ message: "Failed to create note" });
+    }
+  });
+
+  // AI natural language processing route
+  app.post('/api/ai/parse-command', isAuthenticated, async (req: any, res) => {
+    try {
+      const { input } = req.body;
+      const parsedCommand = await openAIService.parseNaturalLanguageCommand(input);
+      res.json(parsedCommand);
+    } catch (error) {
+      console.error("Error parsing natural language command:", error);
+      res.status(500).json({ message: "Failed to parse command" });
+    }
+  });
+
+  app.post('/api/ai/execute-command', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { command } = req.body;
+
+      let result;
+      switch (command.action) {
+        case 'create_task':
+          const taskData = insertTaskSchema.parse({
+            userId,
+            title: command.title,
+            description: command.description,
+            priority: command.priority || 'medium',
+            dueDate: command.datetime ? new Date(command.datetime) : undefined,
+          });
+          result = await storage.createTask(taskData);
+          break;
+
+        case 'create_reminder':
+          const reminderData = insertReminderSchema.parse({
+            userId,
+            title: command.title,
+            description: command.description,
+            reminderTime: command.datetime ? new Date(command.datetime) : new Date(),
+          });
+          result = await storage.createReminder(reminderData);
+          break;
+
+        case 'schedule_meeting':
+          const meetingData = insertMeetingSchema.parse({
+            userId,
+            title: command.title,
+            description: command.description,
+            startTime: command.datetime ? new Date(command.datetime) : new Date(),
+            endTime: command.datetime ? new Date(new Date(command.datetime).getTime() + 60 * 60 * 1000) : new Date(Date.now() + 60 * 60 * 1000),
+            location: command.location,
+          });
+          result = await storage.createMeeting(meetingData);
+          break;
+
+        case 'create_note':
+          const noteData = insertNoteSchema.parse({
+            userId,
+            title: command.title,
+            content: command.description || '',
+          });
+          result = await storage.createNote(noteData);
+          break;
+
+        default:
+          throw new Error('Unknown command action');
+      }
+
+      res.json({ success: true, result });
+    } catch (error) {
+      console.error("Error executing AI command:", error);
+      res.status(400).json({ message: "Failed to execute command" });
+    }
+  });
+
+  // Google Calendar integration routes
+  app.get('/api/calendar/auth-url', isAuthenticated, (req, res) => {
+    try {
+      const authUrl = googleCalendarService.getAuthUrl();
+      res.json({ authUrl });
+    } catch (error) {
+      console.error("Error getting calendar auth URL:", error);
+      res.status(500).json({ message: "Failed to get calendar auth URL" });
+    }
+  });
+
+  app.post('/api/calendar/callback', isAuthenticated, async (req, res) => {
+    try {
+      const { code } = req.body;
+      const tokens = await googleCalendarService.getTokenFromCode(code);
+      // In a real app, you'd store these tokens securely for the user
+      res.json({ success: true, tokens });
+    } catch (error) {
+      console.error("Error handling calendar callback:", error);
+      res.status(400).json({ message: "Failed to authenticate with Google Calendar" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
