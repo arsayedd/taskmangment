@@ -27,7 +27,7 @@ export default function Sidebar() {
         </div>
       </div>
 
-      <nav className="flex-1 px-4 py-6 space-y-2">
+      <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
         <Link
           to="/"
           className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
