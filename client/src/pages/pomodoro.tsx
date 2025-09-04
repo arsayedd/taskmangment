@@ -422,7 +422,7 @@ export default function Pomodoro() {
                     <SelectValue placeholder="Choose a task to work on" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">No specific task</SelectItem>
+                    <SelectItem value="none">No specific task</SelectItem>
                     {tasks.filter(t => t.status !== "completed").map((task) => (
                       <SelectItem key={task.id} value={task.id}>
                         <div className="flex items-center gap-2">
